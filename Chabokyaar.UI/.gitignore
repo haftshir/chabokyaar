@@ -1,0 +1,11 @@
+*.exe
+*.dll
+*.nupkg
+*.zip
+*.txt
+
+**/obj/
+**/bin/
+**/debug/
+**/.vs
+**/tmp/

@@ -1,0 +1,76 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ═══ Surfaces ═══ -->
+    <SolidColorBrush x:Key="Bg"        Color="#FFF4F7F4" />
+    <SolidColorBrush x:Key="Surface"   Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Surface2"  Color="#FFF6F9F6" />
+    <SolidColorBrush x:Key="Surface3"  Color="#FFEEF4EF" />
+    <SolidColorBrush x:Key="Glass"         Color="#9EFFFFFF" />
+    <SolidColorBrush x:Key="GlassStrong"   Color="#D1FFFFFF" />
+
+    <!-- ═══ Borders ═══ -->
+    <SolidColorBrush x:Key="Border"       Color="#12162D20" />
+    <SolidColorBrush x:Key="BorderStrong" Color="#FF758C82" />
+
+    <!-- ═══ Text ═══ -->
+    <SolidColorBrush x:Key="Text"  Color="#FF10241A" />
+    <SolidColorBrush x:Key="Text2" Color="#FF4A5F52" />
+    <SolidColorBrush x:Key="Text3" Color="#FF526B61" />
+
+    <!-- ═══ Green scale ═══ -->
+    <SolidColorBrush x:Key="Green50"  Color="#FFE9F5EE" />
+    <SolidColorBrush x:Key="Green100" Color="#FFC8E6D4" />
+    <SolidColorBrush x:Key="Green200" Color="#FF9DD4B5" />
+    <SolidColorBrush x:Key="Green300" Color="#FF6ABF91" />
+    <SolidColorBrush x:Key="Green400" Color="#FF3EA874" />
+    <SolidColorBrush x:Key="Green500" Color="#FF1F8F5C" />
+    <SolidColorBrush x:Key="Green600" Color="#FF14724A" />
+    <SolidColorBrush x:Key="Green700" Color="#FF0E5A3B" />
+    <SolidColorBrush x:Key="Green800" Color="#FF0A4530" />
+    <SolidColorBrush x:Key="Accent"     Color="#FF176B60" />
+    <SolidColorBrush x:Key="Accent2"    Color="#FF216F67" />
+    <SolidColorBrush x:Key="AccentSoft" Color="#1A176B60" />
+    <SolidColorBrush x:Key="AccentRing" Color="#FF176B60" />
+
+    <!-- ═══ Semantic ═══ -->
+    <SolidColorBrush x:Key="Mint"        Color="#FFD8F3E5" />
+    <SolidColorBrush x:Key="MintText"    Color="#FF0E6B44" />
+    <SolidColorBrush x:Key="Warn"        Color="#FF916000" />
+    <SolidColorBrush x:Key="WarnSoft"    Color="#1A916000" />
+    <SolidColorBrush x:Key="Danger"      Color="#FFB8503A" />
+    <SolidColorBrush x:Key="DangerSoft"  Color="#17B8503A" />
+    <SolidColorBrush x:Key="Success"     Color="#FF14724A" />
+    <SolidColorBrush x:Key="SuccessSoft" Color="#1A14724A" />
+
+    <!-- Foreground for Accent and Gradient.Primary; Info for text/icons on light surfaces. -->
+    <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFFFF" />
+    <SolidColorBrush x:Key="Info" Color="#FF17658A" />
+    <SolidColorBrush x:Key="InfoSoft" Color="#1A17658A" />
+
+    <!-- ═══ Aurora ═══ -->
+    <SolidColorBrush x:Key="AuroraTop"    Color="#1A1F8F5C" />
+    <SolidColorBrush x:Key="AuroraBottom" Color="#141F8F5C" />
+
+    <!-- ═══ Gradients ═══ -->
+    <LinearGradientBrush x:Key="Gradient.Primary" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF176B60" Offset="0" />
+        <GradientStop Color="#FF216F67" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="Gradient.CardHero" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0" />
+        <GradientStop Color="#FFF6F9F6" Offset="0.55" />
+        <GradientStop Color="#FFEEF4EF" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="Gradient.Brand" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF1F8F5C" Offset="0" />
+        <GradientStop Color="#FF6ABF91" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="Gradient.Avatar" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF14724A" Offset="0" />
+        <GradientStop Color="#FF0A4530" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

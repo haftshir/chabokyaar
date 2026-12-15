@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- فونت یکپارچه فارسی با Fallback استاندارد -->
+    <FontFamily x:Key="Font.Family">Vazirmatn, Vazir, IRANSansX, Segoe UI</FontFamily>
+
+    <sys:Double x:Key="Font.Size.Xs">11</sys:Double>
+    <sys:Double x:Key="Font.Size.Sm">12.5</sys:Double>
+    <sys:Double x:Key="Font.Size.Base">14</sys:Double>
+    <sys:Double x:Key="Font.Size.Md">15.5</sys:Double>
+    <sys:Double x:Key="Font.Size.Lg">18</sys:Double>
+    <sys:Double x:Key="Font.Size.Xl">22</sys:Double>
+    <sys:Double x:Key="Font.Size.Xxl">28</sys:Double>
+    <sys:Double x:Key="Font.Size.Display">34</sys:Double>
+
+    <FontWeight x:Key="Font.Weight.Regular">Normal</FontWeight>
+    <FontWeight x:Key="Font.Weight.Medium">Medium</FontWeight>
+    <FontWeight x:Key="Font.Weight.SemiBold">SemiBold</FontWeight>
+    <FontWeight x:Key="Font.Weight.Bold">Bold</FontWeight>
+    <FontWeight x:Key="Font.Weight.ExtraBold">ExtraBold</FontWeight>
+</ResourceDictionary>

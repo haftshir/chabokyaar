@@ -1,0 +1,45 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Reminder icon box (رنگ پس‌زمینه بر اساس Severity) -->
+    <Style x:Key="ReminderIconBox" TargetType="Border">
+        <Setter Property="Width"  Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="CornerRadius" Value="{DynamicResource Radius.Sm}" />
+        <Setter Property="Background" Value="{DynamicResource WarnSoft}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Severity}" Value="danger">
+                <Setter Property="Background" Value="{DynamicResource DangerSoft}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!--
+        ⚠️ Setter.Value فقط DynamicResource را قبول می‌کند، نه StaticResource.
+        دلیل: StaticResource در زمان parse setter نمی‌تواند به یک شیء قابل اشتراک
+        در چند Setter تبدیل شود. DynamicResource در زمان runtime resolve می‌شود.
+    -->
+    <Style x:Key="ReminderIconPath" TargetType="Path">
+        <Setter Property="Width"  Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="Fill" Value="Transparent" />
+        <Setter Property="Stroke" Value="{DynamicResource Warn}" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="StrokeStartLineCap" Value="Round" />
+        <Setter Property="StrokeEndLineCap"   Value="Round" />
+        <Setter Property="StrokeLineJoin"     Value="Round" />
+        <Setter Property="Data" Value="{DynamicResource Icon.Calendar}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Severity}" Value="danger">
+                <Setter Property="Stroke" Value="{DynamicResource Danger}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IconKey}" Value="warning">
+                <Setter Property="Data" Value="{DynamicResource Icon.Warning}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IconKey}" Value="bottle">
+                <Setter Property="Data" Value="{DynamicResource Icon.Bottle}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>
