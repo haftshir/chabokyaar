@@ -13,4 +13,8 @@
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.22" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Chabokyaar.Application\Chabokyaar.Application.csproj" />
+  </ItemGroup>
+
 </Project>

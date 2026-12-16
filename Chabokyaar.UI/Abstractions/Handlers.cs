@@ -1,11 +1,9 @@
 namespace Chabokyaar.UI.Abstractions;
 
-public interface IQueryHandler<in TQuery, TResult>
-{
-    Task<TResult> HandleAsync(TQuery query, CancellationToken cancellationToken = default);
-}
+/// <summary>
+/// سازگاری یکپارچه با قراردادهای CQRS در Chabokyaar.Application.Abstractions.
+/// همچنین قابل استفاده مستقل در ViewModelهای پوسته.
+/// </summary>
+public interface IQueryHandler<in TQuery, TResult> : Chabokyaar.Application.Abstractions.IQueryHandler<TQuery, TResult>;
 
-public interface ICommandHandler<in TCommand, TResult>
-{
-    Task<TResult> HandleAsync(TCommand command, CancellationToken cancellationToken = default);
-}
+public interface ICommandHandler<in TCommand, TResult> : Chabokyaar.Application.Abstractions.ICommandHandler<TCommand, TResult>;

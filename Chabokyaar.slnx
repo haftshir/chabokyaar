@@ -1,3 +1,19 @@
 <Solution>
-  <Project Path="Chabokyaar.UI/Chabokyaar.UI.csproj" />
+  <Folder Name="/1. Core/">
+    <Project Path="Core.SharedKernel/Core.SharedKernel.csproj" />
+    <Project Path="Core.Catalog/Core.Catalog.csproj" />
+    <Project Path="Core.Inventory/Core.Inventory.csproj" />
+    <Project Path="Core.Commerce/Core.Commerce.csproj" />
+    <Project Path="Core.Treasury/Core.Treasury.csproj" />
+    <Project Path="Core.Accounting/Core.Accounting.csproj" />
+  </Folder>
+  <Folder Name="/2. Application/">
+    <Project Path="Chabokyaar.Application/Chabokyaar.Application.csproj" />
+  </Folder>
+  <Folder Name="/3. Presentation/">
+    <Project Path="Chabokyaar.UI/Chabokyaar.UI.csproj" />
+  </Folder>
+  <Folder Name="/4. Infrastructure/">
+    <Project Path="Chabokyaar.Infrastructure/Chabokyaar.Infrastructure.csproj" />
+  </Folder>
 </Solution>
