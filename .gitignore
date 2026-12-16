@@ -9,3 +9,28 @@
 **/debug/
 **/.vs
 **/tmp/
+
+# .NET / Visual Studio / Rider / VS Code
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.swp
