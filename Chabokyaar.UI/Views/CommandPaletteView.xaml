@@ -1,0 +1,168 @@
+<UserControl x:Class="Chabokyaar.UI.Views.CommandPaletteView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels"
+             xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:CommandPaletteViewModel, IsDesignTimeCreatable=True}"
+             FlowDirection="RightToLeft"
+             FontFamily="{DynamicResource Font.Family}">
+
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisInv" Invert="True"/>
+    </UserControl.Resources>
+
+    <!-- Overlay background -->
+    <Grid Background="#66000000" MouseDown="OnOverlayMouseDown">
+        <!-- Dialog -->
+        <Border Width="600" MaxHeight="480"
+                Background="{DynamicResource Surface}"
+                BorderBrush="{DynamicResource Border}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource Radius.Lg}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,80,0,0"
+                Effect="{DynamicResource Shadow.Lg}"
+                MouseDown="OnDialogMouseDown">
+
+            <DockPanel>
+                <!-- Search -->
+                <Border DockPanel.Dock="Top" Padding="16"
+                        BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Path Grid.Column="0" Data="{DynamicResource Icon.Search}"
+                              Stroke="{DynamicResource Text3}" StrokeThickness="2" Fill="Transparent"
+                              Stretch="Uniform" Width="16" Height="16"
+                              VerticalAlignment="Center" Margin="0,0,10,0"/>
+
+                        <TextBox x:Name="SearchBox"
+                                 Grid.Column="1"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 FontSize="{DynamicResource Font.Size.Base}"
+                                 Foreground="{DynamicResource Text}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 VerticalContentAlignment="Center"
+                                 AutomationProperties.Name="جستجوی دستورات"
+                                 PreviewKeyDown="OnSearchKeyDown"/>
+
+                        <Border Grid.Column="2"
+                                Background="{DynamicResource Surface2}"
+                                BorderBrush="{DynamicResource Border}"
+                                BorderThickness="1"
+                                CornerRadius="6" Padding="6,2">
+                            <TextBlock Text="Esc" FontSize="10" FontWeight="Bold"
+                                       Foreground="{DynamicResource Text2}"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Results Area -->
+                <Grid>
+                    <ListBox x:Name="ResultsList"
+                             ItemsSource="{Binding Results}"
+                             SelectedIndex="{Binding SelectedIndex, Mode=TwoWay}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             MaxHeight="380"
+                             Visibility="{Binding HasResults, Converter={StaticResource BoolToVis}}"
+                             MouseLeftButtonUp="OnResultMouseUp">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="10,8"/>
+                                <Setter Property="Cursor" Value="Hand"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Surface2}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0" Width="28" Height="28"
+                                            Background="{DynamicResource Surface2}"
+                                            CornerRadius="6" Margin="0,0,10,0"
+                                            VerticalAlignment="Center">
+                                        <Path Data="{Binding Icon}" Stroke="{DynamicResource Text2}"
+                                              StrokeThickness="2" Fill="Transparent" Stretch="Uniform"
+                                              Width="14" Height="14"
+                                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}"
+                                                   FontSize="{DynamicResource Font.Size.Sm}"
+                                                   Foreground="{DynamicResource Text}"/>
+                                        <TextBlock Text="{Binding Category}"
+                                                   FontSize="10"
+                                                   Foreground="{DynamicResource Text3}"/>
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Column="2" Text="{Binding Shortcut}"
+                                               FontSize="10"
+                                               FontFamily="Consolas"
+                                               Foreground="{DynamicResource Text3}"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Margin="24" HorizontalAlignment="Center"
+                                Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="دستوری با این متن پیدا نشد"
+                                   FontSize="{DynamicResource Font.Size.Sm}"
+                                   Foreground="{DynamicResource Text2}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="مثلاً «انبارگردانی» یا «سند جدید»"
+                                   FontSize="10"
+                                   Foreground="{DynamicResource Text3}"
+                                   HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Footer hint -->
+                <Border DockPanel.Dock="Bottom" Padding="12,8"
+                        BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0"
+                        Background="{DynamicResource Surface2}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="↑↓ پیمایش" FontSize="10" Foreground="{DynamicResource Text3}" Margin="0,0,12,0"/>
+                        <TextBlock Text="↵ اجرا" FontSize="10" Foreground="{DynamicResource Text3}" Margin="0,0,12,0"/>
+                        <TextBlock Text="Esc بستن" FontSize="10" Foreground="{DynamicResource Text3}"/>
+                    </StackPanel>
+                </Border>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

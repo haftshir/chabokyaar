@@ -1,0 +1,157 @@
+<UserControl x:Class="Chabokyaar.UI.Views.Components.PersianDatePicker"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="42" d:DesignWidth="150"
+             FlowDirection="RightToLeft"
+             FontFamily="{DynamicResource Font.Family}">
+
+    <Grid>
+        <!-- Input Field -->
+        <Border x:Name="InputBorder"
+                Background="{DynamicResource Surface}"
+                BorderBrush="{DynamicResource Border}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource Radius.Md}"
+                Height="{DynamicResource Control.Height.Input}"
+                Cursor="Hand"
+                MouseDown="OnInputMouseDown">
+            <Grid>
+                <!-- Date Text -->
+                <TextBlock x:Name="DateTextBlock" 
+                           Text="انتخاب تاریخ..."
+                           Foreground="{DynamicResource Text3}"
+                           VerticalAlignment="Center" 
+                           Margin="32,0,16,0"/>
+
+                <!-- Calendar Icon -->
+                <Path Data="{DynamicResource Icon.Calendar}" 
+                      Stroke="{DynamicResource Text3}"
+                      StrokeThickness="2" Fill="Transparent"
+                      HorizontalAlignment="Left" VerticalAlignment="Center"
+                      Margin="12,0,0,0" Width="16" Height="16" Stretch="Uniform"/>
+            </Grid>
+        </Border>
+
+        <!-- Custom Popup Calendar -->
+        <Popup x:Name="PART_Popup" 
+               AllowsTransparency="True" 
+               Placement="Bottom" 
+               StaysOpen="False"
+               Opened="OnPopupOpened"
+               Closed="OnPopupClosed">
+            <Border Background="{DynamicResource Surface}"
+                    BorderBrush="{DynamicResource Border}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource Radius.Md}"
+                    Margin="0,4,0,0"
+                    Width="280"
+                    Effect="{DynamicResource Shadow.Lg}">
+                <StackPanel Margin="12">
+
+                    <!-- Header (Month, Year, Navigation) -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0" Style="{StaticResource Button.Icon.Small}" Width="28" Height="28" Command="{Binding NextMonthCommand}" Click="OnNextMonthClick">
+                            <Path Data="{DynamicResource Icon.ChevronLeft}" Stroke="{DynamicResource Text2}" StrokeThickness="2" Width="14" Height="14" Stretch="Uniform"/>
+                        </Button>
+
+                        <TextBlock Grid.Column="1" x:Name="HeaderText" 
+                                   Text="فروردین ۱۴۰۵" 
+                                   FontSize="{DynamicResource Font.Size.Base}" 
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource Text}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                        <Button Grid.Column="2" Style="{StaticResource Button.Icon.Small}" Width="28" Height="28" Command="{Binding PrevMonthCommand}" Click="OnPrevMonthClick">
+                            <Path Data="{DynamicResource Icon.ChevronRight}" Stroke="{DynamicResource Text2}" StrokeThickness="2" Width="14" Height="14" Stretch="Uniform"/>
+                        </Button>
+                    </Grid>
+
+                    <!-- Week Days Header -->
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="ش" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Text3}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="1" Text="ی" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Text3}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="2" Text="د" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Text3}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="3" Text="س" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Text3}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="4" Text="چ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Text3}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="5" Text="پ" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Text3}" HorizontalAlignment="Center"/>
+                        <TextBlock Grid.Column="6" Text="ج" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Text3}" HorizontalAlignment="Center"/>
+                    </Grid>
+
+                    <!-- Days Grid -->
+                    <ItemsControl x:Name="DaysItemsControl">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="7" Rows="6" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Click="OnDayClick" Tag="{Binding Date}" IsEnabled="{Binding IsCurrentMonth}">
+                                    <Button.Style>
+                                        <Style TargetType="Button">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="0"/>
+                                            <Setter Property="Cursor" Value="Hand"/>
+                                            <Setter Property="Margin" Value="2"/>
+                                            <Setter Property="Height" Value="32"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Surface2}"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource Accent}"/>
+                                                    <!-- 🔴 رفع مشکل دارک مود: رنگ متن روی Accent -->
+                                                    <Setter Property="Foreground" Value="{DynamicResource Bg}"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                                                    <Setter Property="FontWeight" Value="Bold"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                                                    <Setter Property="Opacity" Value="0.3"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Button.Style>
+                                    <TextBlock Text="{Binding DayText}" 
+                                               FontSize="{DynamicResource Font.Size.Sm}"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </Popup>
+    </Grid>
+</UserControl>

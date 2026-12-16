@@ -1,0 +1,211 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Media;
+using Chabokyaar.UI.Helpers;
+using Chabokyaar.UI.Services;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using WpfApp = System.Windows.Application;
+
+namespace Chabokyaar.UI.ViewModels;
+
+public partial class HubViewModel : ObservableObject
+{
+    private readonly IModuleEventBus _events;
+    private readonly INavigationService? _nav;
+
+    [ObservableProperty] private string greetingName = "سامی";
+    [ObservableProperty] private string todayLabel = "";
+
+    // ─── 4 Hero KPIs (Tabular Numbers) ───
+    [ObservableProperty] private string salesTodayLabel = "۰";
+    [ObservableProperty] private string salesTodayDeltaLabel = "+۰٪";
+    [ObservableProperty] private bool isSalesPositive = true;
+
+    [ObservableProperty] private string lowStockLabel = "۰";
+    [ObservableProperty] private bool hasLowStock;
+
+    [ObservableProperty] private string treasuryBalanceLabel = "۰";
+    [ObservableProperty] private string upcomingChequesLabel = "۰";
+
+    // ─── Lists ───
+    public RangeObservableCollection<HubModuleCard> Modules { get; } = new();
+    public RangeObservableCollection<HubAttentionItem> AttentionItems { get; } = new();
+    public RangeObservableCollection<HubActivityItem> RecentActivities { get; } = new();
+
+    public bool HasAttentionItems => AttentionItems.Count > 0;
+    public bool HasRecentActivities => RecentActivities.Count > 0;
+
+    // Design-time constructor
+    public HubViewModel()
+        : this(new ModuleEventBus(), null)
+    {
+    }
+
+    public HubViewModel(IModuleEventBus events, INavigationService? nav)
+    {
+        _events = events;
+        _nav = nav;
+
+        TodayLabel = BuildTodayLabel();
+        BuildModules();
+
+        _events.Subscribe<NotificationToastEvent>(evt =>
+        {
+            RecentActivities.Insert(0, new HubActivityItem
+            {
+                AccentColor = evt.Severity == "danger" ? "#C93B3B" : "#1F8F5C",
+                Message = evt.Message,
+                RelativeTime = "هم‌اکنون"
+            });
+            OnPropertyChanged(nameof(HasRecentActivities));
+        });
+
+        LoadMockData();
+    }
+
+    [RelayCommand]
+    private Task ReloadAsync()
+    {
+        LoadMockData();
+        return Task.CompletedTask;
+    }
+
+    [RelayCommand] private void GoToModules() => _nav?.NavigateToModule("analytics");
+    [RelayCommand] private void GoToAllActivities() => _nav?.NavigateToPage("analytics", "reports");
+
+    [RelayCommand]
+    private void NavigateToModule(string? moduleKey)
+    {
+        if (!string.IsNullOrWhiteSpace(moduleKey))
+            _nav?.NavigateToModule(moduleKey);
+    }
+
+    private void BuildModules()
+    {
+        Modules.Clear();
+        Modules.Add(new HubModuleCard
+        {
+            Key = "operations",
+            Title = "عملیات و سفارش‌ها",
+            Subtitle = "ثبت سفارش، پیگیری و مشتریان",
+            StatusLabel = "۱۲ سفارش فعال",
+            StatusKind = "mint",
+            IconKey = "Icon.Sales",
+            IconBrush = MakeGradient("#1F8F5C", "#6ABF91")
+        });
+        Modules.Add(new HubModuleCard
+        {
+            Key = "resources",
+            Title = "منابع و موجودی",
+            Subtitle = "موجودی، آستانه‌ها و کاتالوگ",
+            StatusLabel = "۳ هشدار آستانه",
+            StatusKind = "warn",
+            IconKey = "Icon.Warehouse",
+            IconBrush = MakeGradient("#3EA874", "#1F8F5C")
+        });
+        Modules.Add(new HubModuleCard
+        {
+            Key = "finance",
+            Title = "مالی و تسویه",
+            Subtitle = "خزانه، دفاتر و سررسیدها",
+            StatusLabel = "تراز پایدار",
+            StatusKind = "surface",
+            IconKey = "Icon.Treasury",
+            IconBrush = MakeGradient("#14724A", "#1F8F5C")
+        });
+        Modules.Add(new HubModuleCard
+        {
+            Key = "analytics",
+            Title = "پایش و گزارش‌ها",
+            Subtitle = "داشبورد عملیاتی و روندها",
+            StatusLabel = "به‌روزرسانی زنده",
+            StatusKind = "mint",
+            IconKey = "Icon.Dashboard",
+            IconBrush = MakeGradient("#2E8B57", "#1F8F5C")
+        });
+        Modules.Add(new HubModuleCard
+        {
+            Key = "assistant",
+            Title = "دستیار هوشمند",
+            Subtitle = "پیشنهادها و جریان‌های خودکار",
+            StatusLabel = "۳ پیشنهاد آماده",
+            StatusKind = "accent",
+            IconKey = "Icon.Sparkles",
+            IconBrush = MakeGradient("#6ABF91", "#3EA874")
+        });
+    }
+
+    private static string BuildTodayLabel()
+    {
+        var pc = new PersianCalendar();
+        var today = DateTime.Today;
+        int y = pc.GetYear(today), m = pc.GetMonth(today), d = pc.GetDayOfMonth(today);
+        var dayName = today.DayOfWeek switch
+        {
+            DayOfWeek.Saturday => "شنبه",
+            DayOfWeek.Sunday => "یکشنبه",
+            DayOfWeek.Monday => "دوشنبه",
+            DayOfWeek.Tuesday => "سه‌شنبه",
+            DayOfWeek.Wednesday => "چهارشنبه",
+            DayOfWeek.Thursday => "پنجشنبه",
+            DayOfWeek.Friday => "جمعه",
+            _ => ""
+        };
+        return $"{dayName} {PersianDigits.FormatNumber(d)} {GetMonthName(m)} {PersianDigits.FormatNumber(y)}";
+    }
+
+    private static string GetMonthName(int m) => m switch
+    {
+        1 => "فروردین", 2 => "اردیبهشت", 3 => "خرداد", 4 => "تیر",
+        5 => "مرداد", 6 => "شهریور", 7 => "مهر", 8 => "آبان",
+        9 => "آذر", 10 => "دی", 11 => "بهمن", 12 => "اسفند", _ => ""
+    };
+
+    internal static LinearGradientBrush MakeGradient(string from, string to) => new()
+    {
+        StartPoint = new Point(0, 0),
+        EndPoint = new Point(1, 1),
+        GradientStops = new GradientStopCollection
+        {
+            new GradientStop((Color)ColorConverter.ConvertFromString(from), 0),
+            new GradientStop((Color)ColorConverter.ConvertFromString(to), 1)
+        }
+    };
+
+    partial void OnLowStockLabelChanged(string value)
+    {
+        HasLowStock = LowStockLabel != "۰";
+    }
+}
+
+public sealed class HubModuleCard
+{
+    public string Key { get; init; } = "";
+    public string Title { get; init; } = "";
+    public string Subtitle { get; init; } = "";
+    public string StatusLabel { get; init; } = "";
+    public string StatusKind { get; init; } = "mint"; // mint|warn|danger|accent|surface
+    public string IconKey { get; init; } = "";
+    public Brush IconBrush { get; init; } = Brushes.Gray;
+
+    private Geometry? _icon;
+    public Geometry Icon => _icon ??= (WpfApp.Current?.TryFindResource(IconKey) as Geometry ?? Geometry.Empty);
+}
+
+public sealed class HubAttentionItem
+{
+    public string Kind { get; init; } = "warn"; // warn|danger|info
+    public string Title { get; init; } = "";
+    public string Subtitle { get; init; } = "";
+    public string ActionLabel { get; init; } = "بررسی";
+    public string ActionKind { get; init; } = "primary"; // primary|outline
+    public Action? OnAction { get; init; }
+}
+
+public sealed class HubActivityItem
+{
+    public string AccentColor { get; init; } = "#1F8F5C";
+    public string Message { get; init; } = "";
+    public string RelativeTime { get; init; } = "";
+}
