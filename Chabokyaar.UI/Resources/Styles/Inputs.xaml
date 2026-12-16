@@ -132,4 +132,5 @@
         </Setter>
     </Style>
 
+    <Style x:Key="Input.Combo" TargetType="ComboBox" BasedOn="{StaticResource ModernComboBox}" />
 </ResourceDictionary>

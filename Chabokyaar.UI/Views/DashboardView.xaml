@@ -54,7 +54,7 @@
                                    FontSize="{DynamicResource Font.Size.Xs}"
                                    Foreground="{DynamicResource Text3}"
                                    Margin="0,12,0,4" />
-                        <TextBlock Text="{Binding PerfumeCount, Converter={StaticResource PersianNum}}"
+                        <TextBlock Style="{StaticResource Text.TabularNumber}" Text="{Binding PerfumeCount, Converter={StaticResource PersianNum}}"
                                    FontSize="{DynamicResource Font.Size.Xxl}"
                                    FontWeight="{DynamicResource Font.Weight.ExtraBold}"
                                    Foreground="{DynamicResource Text}" />
@@ -65,7 +65,7 @@
                                   Width="10" Height="10" Stretch="Uniform"
                                   VerticalAlignment="Center" />
                             <TextBlock Text="{Binding PerfumeDelta, StringFormat='+{0} این ماه', Converter={StaticResource PersianNum}}"
-                                       FontSize="10"
+                                       FontSize="{DynamicResource Font.Size.Xs}"
                                        Foreground="{DynamicResource Success}"
                                        Margin="4,0,0,0" />
                         </StackPanel>
@@ -96,7 +96,7 @@
                                    Foreground="{DynamicResource Text3}"
                                    Margin="0,12,0,4" />
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding InventoryGrams, Converter={StaticResource PersianNum}}"
+                            <TextBlock Style="{StaticResource Text.TabularNumber}" Text="{Binding InventoryGrams, Converter={StaticResource PersianNum}}"
                                        FontSize="{DynamicResource Font.Size.Xxl}"
                                        FontWeight="{DynamicResource Font.Weight.ExtraBold}"
                                        Foreground="{DynamicResource Text}" />
@@ -107,7 +107,7 @@
                                        VerticalAlignment="Bottom" />
                         </StackPanel>
                         <TextBlock Text="{Binding InventoryBottles, StringFormat='معادل {0} شیشه ۵۰ml', Converter={StaticResource PersianNum}}"
-                                   FontSize="10"
+                                   FontSize="{DynamicResource Font.Size.Xs}"
                                    Foreground="{DynamicResource Text3}"
                                    Margin="0,8,0,0" />
                     </StackPanel>
@@ -137,7 +137,7 @@
                                    Foreground="{DynamicResource Text3}"
                                    Margin="0,12,0,4" />
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{Binding FixatorGrams, Converter={StaticResource PersianNum}}"
+                            <TextBlock Style="{StaticResource Text.TabularNumber}" Text="{Binding FixatorGrams, Converter={StaticResource PersianNum}}"
                                        FontSize="{DynamicResource Font.Size.Xxl}"
                                        FontWeight="{DynamicResource Font.Weight.ExtraBold}"
                                        Foreground="{DynamicResource Text}" />
@@ -148,7 +148,7 @@
                                        VerticalAlignment="Bottom" />
                         </StackPanel>
                         <TextBlock Text="ذخیره کافی برای ۳ ماه"
-                                   FontSize="10"
+                                   FontSize="{DynamicResource Font.Size.Xs}"
                                    Foreground="{DynamicResource Success}"
                                    Margin="0,8,0,0" />
                     </StackPanel>
@@ -177,12 +177,12 @@
                                    FontSize="{DynamicResource Font.Size.Xs}"
                                    Foreground="{DynamicResource Text3}"
                                    Margin="0,12,0,4" />
-                        <TextBlock Text="{Binding ChecksDueCount, Converter={StaticResource PersianNum}}"
+                        <TextBlock Style="{StaticResource Text.TabularNumber}" Text="{Binding ChecksDueCount, Converter={StaticResource PersianNum}}"
                                    FontSize="{DynamicResource Font.Size.Xxl}"
                                    FontWeight="{DynamicResource Font.Weight.ExtraBold}"
                                    Foreground="{DynamicResource Text}" />
                         <TextBlock Text="{Binding NearestChequeDays, StringFormat='نزدیک‌ترین: {0} روز آینده', Converter={StaticResource PersianNum}}"
-                                   FontSize="10"
+                                   FontSize="{DynamicResource Font.Size.Xs}"
                                    Foreground="{DynamicResource Warn}"
                                    Margin="0,8,0,0" />
                     </StackPanel>
@@ -255,7 +255,7 @@
                                                            Foreground="{DynamicResource Text}"
                                                            TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Text="{Binding Subtitle}"
-                                                           FontSize="10"
+                                                           FontSize="{DynamicResource Font.Size.Xs}"
                                                            Foreground="{DynamicResource Text3}"
                                                            TextTrimming="CharacterEllipsis" />
                                             </StackPanel>

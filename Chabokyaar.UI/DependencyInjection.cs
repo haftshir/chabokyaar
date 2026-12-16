@@ -1,3 +1,5 @@
+using Chabokyaar.UI.Abstractions;
+using Chabokyaar.UI.Modules;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,17 +17,20 @@ public static class DependencyInjection
         services.AddSingleton<IDraftService, DraftService>();
         services.AddSingleton<IModuleEventBus, ModuleEventBus>();
         services.AddSingleton<CommandPaletteService>();
+        services.AddSingleton<ToastService>();
+        services.AddSingleton<IToastService>(sp => sp.GetRequiredService<ToastService>());
+        services.AddSingleton<IConfirmationService, ConfirmationService>();
         return services;
     }
 
-    public static IServiceCollection AddAppShellViewModels(this IServiceCollection services)
+    public static IServiceCollection AddAppShellViewModels(this IServiceCollection services, params IUIModule[] additionalModules)
     {
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<INavigationService>(sp => sp.GetRequiredService<MainViewModel>());
 
-        services.AddSingleton<HubViewModel>();
-        services.AddSingleton<DashboardViewModel>();
-        services.AddTransient<SettingsViewModel>();
+        var modules = BuiltInModules.All.Concat(additionalModules).ToArray();
+        foreach (var module in modules) module.RegisterServices(services);
+        services.AddSingleton<IPageRegistry>(BuiltInModules.CreateRegistry(modules));
 
         return services;
     }

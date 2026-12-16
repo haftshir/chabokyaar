@@ -5,7 +5,7 @@
     <!-- فونت یکپارچه فارسی با Fallback استاندارد -->
     <FontFamily x:Key="Font.Family">Vazirmatn, Vazir, IRANSansX, Segoe UI</FontFamily>
 
-    <sys:Double x:Key="Font.Size.Xs">11</sys:Double>
+    <sys:Double x:Key="Font.Size.Xs">12</sys:Double>
     <sys:Double x:Key="Font.Size.Sm">12.5</sys:Double>
     <sys:Double x:Key="Font.Size.Base">14</sys:Double>
     <sys:Double x:Key="Font.Size.Md">15.5</sys:Double>

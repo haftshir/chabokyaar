@@ -304,6 +304,9 @@
     </Style>
 
     <!-- ═══ GridInput ═══ -->
+    <Style x:Key="Input.Text" TargetType="TextBox" BasedOn="{StaticResource FormTextBox}" />
+    <Style x:Key="Input.Search" TargetType="TextBox" BasedOn="{StaticResource SearchBox}" />
+
     <Style x:Key="GridInput" TargetType="TextBox">
         <Setter Property="Height" Value="28"/>
         <Setter Property="MinWidth" Value="60"/>

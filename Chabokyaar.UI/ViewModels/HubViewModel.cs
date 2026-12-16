@@ -3,13 +3,14 @@ using System.Windows;
 using System.Windows.Media;
 using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Services;
+using Chabokyaar.UI.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using WpfApp = System.Windows.Application;
 
 namespace Chabokyaar.UI.ViewModels;
 
-public partial class HubViewModel : ObservableObject
+public partial class HubViewModel : PageViewModelBase
 {
     private readonly IModuleEventBus _events;
     private readonly INavigationService? _nav;
@@ -50,7 +51,7 @@ public partial class HubViewModel : ObservableObject
         TodayLabel = BuildTodayLabel();
         BuildModules();
 
-        _events.Subscribe<NotificationToastEvent>(evt =>
+        TrackSubscription(_events.SubscribeDisposable<NotificationToastEvent>(evt =>
         {
             RecentActivities.Insert(0, new HubActivityItem
             {
@@ -59,17 +60,19 @@ public partial class HubViewModel : ObservableObject
                 RelativeTime = "هم‌اکنون"
             });
             OnPropertyChanged(nameof(HasRecentActivities));
-        });
+        }));
 
         LoadMockData();
+        Loaded = true;
     }
 
     [RelayCommand]
-    private Task ReloadAsync()
+    private Task ReloadAsync() => RunSafeAsync(_ =>
     {
         LoadMockData();
+        IsEmpty = AttentionItems.Count == 0 && RecentActivities.Count == 0;
         return Task.CompletedTask;
-    }
+    }, "تازه‌سازی پیشخوان انجام نشد.", "دوباره تلاش کنید.");
 
     [RelayCommand] private void GoToModules() => _nav?.NavigateToModule("analytics");
     [RelayCommand] private void GoToAllActivities() => _nav?.NavigateToPage("analytics", "reports");

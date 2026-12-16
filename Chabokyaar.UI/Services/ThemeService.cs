@@ -14,6 +14,7 @@ public sealed class ThemeSettings
 public ThemeMode Mode { get; set; } = ThemeMode.Light;
 public double FontScale { get; set; } = 1.0;
 public DensityMode Density { get; set; } = DensityMode.Comfortable;
+public bool ReduceMotion { get; set; }
 }
 
 public static class ThemeService
@@ -27,6 +28,9 @@ private static WpfApp? _app;
 public static ThemeMode CurrentMode { get; private set; } = ThemeMode.Light;
 public static DensityMode CurrentDensity { get; private set; } = DensityMode.Comfortable;
 public static double CurrentFontScale { get; private set; } = 1.0;
+public static bool UserReducesMotion { get; private set; }
+public static bool ReducedMotion => UserReducesMotion || !SystemParameters.ClientAreaAnimation;
+public static Duration FadeDuration => new(TimeSpan.FromMilliseconds(ReducedMotion ? 0 : 120));
 
 private static readonly string SettingsPath = Path.Combine(
 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -61,19 +65,23 @@ UpdateDensityResources(s.Density);
 CurrentMode = s.Mode;
 CurrentDensity = s.Density;
 CurrentFontScale = s.FontScale;
+UserReducesMotion = s.ReduceMotion;
 
 if (persist) Save(s);
 Changed?.Invoke(null, EventArgs.Empty);
 }
 
 public static void ApplyMode(ThemeMode mode)
-=> Apply(new ThemeSettings { Mode = mode, FontScale = CurrentFontScale, Density = CurrentDensity });
+=> Apply(new ThemeSettings { Mode = mode, FontScale = CurrentFontScale, Density = CurrentDensity, ReduceMotion = UserReducesMotion });
 
 public static void ApplyDensity(DensityMode density)
-=> Apply(new ThemeSettings { Mode = CurrentMode, FontScale = CurrentFontScale, Density = density });
+=> Apply(new ThemeSettings { Mode = CurrentMode, FontScale = CurrentFontScale, Density = density, ReduceMotion = UserReducesMotion });
 
 public static void ApplyFontScale(double scale)
-=> Apply(new ThemeSettings { Mode = CurrentMode, FontScale = ClampFont(scale), Density = CurrentDensity });
+=> Apply(new ThemeSettings { Mode = CurrentMode, FontScale = ClampFont(scale), Density = CurrentDensity, ReduceMotion = UserReducesMotion });
+
+public static void ApplyReducedMotion(bool reduceMotion)
+=> Apply(new ThemeSettings { Mode = CurrentMode, FontScale = CurrentFontScale, Density = CurrentDensity, ReduceMotion = reduceMotion });
 
 public static void ToggleTheme()
 {
@@ -85,12 +93,14 @@ private static void ApplyPalette(ThemeMode effective)
 {
 if (_app is null) return;
 
-for (int i = _app.Resources.MergedDictionaries.Count - 1; i >= 0; i--)
+var designSystem = _app.Resources.MergedDictionaries.Single(dictionary =>
+    dictionary.Source?.OriginalString.EndsWith("Resources/DesignSystem.xaml", StringComparison.Ordinal) == true);
+for (int i = designSystem.MergedDictionaries.Count - 1; i >= 0; i--)
 {
-var d = _app.Resources.MergedDictionaries[i];
+var d = designSystem.MergedDictionaries[i];
 if (d.Source is Uri u && u.OriginalString.Contains("Palette.", StringComparison.Ordinal))
 {
-_app.Resources.MergedDictionaries.RemoveAt(i);
+designSystem.MergedDictionaries.RemoveAt(i);
 }
 }
 
@@ -101,7 +111,7 @@ Source = new Uri(
 "pack://application:,,,/Chabokyaar.UI;component/Resources/Tokens/" + file,
 UriKind.Absolute)
 };
-_app.Resources.MergedDictionaries.Insert(0, palette);
+designSystem.MergedDictionaries.Insert(0, palette);
 }
 
 private static void UpdateFontScaleResources(double scale)
@@ -111,18 +121,18 @@ scale = ClampFont(scale);
 
 var sizes = new (string Key, double Base)[]
 {
-("Font.Size.Xs", 11),
+("Font.Size.Xs", 12),
 ("Font.Size.Sm", 12.5),
 ("Font.Size.Base", 14),
 ("Font.Size.Md", 15.5),
-("Font.Size.Lg", 17.5),
+("Font.Size.Lg", 18),
 ("Font.Size.Xl", 22),
 ("Font.Size.Xxl", 28),
 ("Font.Size.Display", 34),
 };
 foreach (var (key, b) in sizes)
 {
-_app.Resources[key] = Math.Round(b * scale * 2) / 2;
+_app.Resources[key] = Math.Max(12, Math.Round(b * scale * 2) / 2);
 }
 }
 
@@ -133,13 +143,13 @@ if (_app is null) return;
 bool compact = density == DensityMode.Compact;
 _app.Resources["Space.CardPadding"] = new Thickness(compact ? 12 : 16);
 _app.Resources["Space.PagePadding"] = new Thickness(
-compact ? 14 : 20, 0, compact ? 14 : 20, compact ? 24 : 32);
-_app.Resources["Space.RowPadding"] = new Thickness(compact ? 9 : 12);
+compact ? 16 : 24, 8, compact ? 16 : 24, compact ? 24 : 28);
+_app.Resources["Space.RowPadding"] = new Thickness(12, compact ? 8 : 12, 12, compact ? 8 : 12);
 _app.Resources["Space.Stack"] = new Thickness(0, 0, 0, compact ? 8 : 12);
-_app.Resources["Control.Height"] = compact ? 34.0 : 38.0;
-_app.Resources["Control.Height.Sm"] = compact ? 26.0 : 28.0;
-_app.Resources["Control.Height.Lg"] = compact ? 40.0 : 46.0;
-_app.Resources["Control.Height.Input"] = compact ? 36.0 : 42.0;
+_app.Resources["Control.Height"] = compact ? 40.0 : 44.0;
+_app.Resources["Control.Height.Sm"] = compact ? 32.0 : 36.0;
+_app.Resources["Control.Height.Lg"] = 44.0;
+_app.Resources["Control.Height.Input"] = compact ? 40.0 : 44.0;
 }
 
 public static double ClampFont(double s)

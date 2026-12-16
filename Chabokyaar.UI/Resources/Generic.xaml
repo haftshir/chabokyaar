@@ -21,5 +21,6 @@
         <ResourceDictionary Source="Styles/ScrollBars.xaml" />
         <ResourceDictionary Source="Styles/DataGrid.xaml" />
         <ResourceDictionary Source="Styles/Effects.xaml" />
+        <ResourceDictionary Source="Styles/Numbers.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

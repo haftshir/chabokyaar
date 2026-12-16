@@ -11,6 +11,8 @@
     </Style>
 
     <!-- ═══ Glass panel (sidebar) ═══ -->
+    <Style x:Key="Card.Surface" TargetType="Border" BasedOn="{StaticResource Card}" />
+
     <Style x:Key="GlassPanel" TargetType="Border">
         <Setter Property="Background" Value="{DynamicResource Glass}" />
         <Setter Property="BorderBrush" Value="{DynamicResource Border}" />

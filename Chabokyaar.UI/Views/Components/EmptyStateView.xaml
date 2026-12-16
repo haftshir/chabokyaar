@@ -1,0 +1,24 @@
+<UserControl x:Class="Chabokyaar.UI.Views.Components.EmptyStateView" x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" FlowDirection="RightToLeft">
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420" Margin="16">
+        <Path Width="32" Height="32" Stretch="Uniform" HorizontalAlignment="Center"
+              Data="{Binding Icon, ElementName=Root, TargetNullValue={StaticResource Icon.Catalog}}" Fill="{DynamicResource Text3}"/>
+        <TextBlock Text="{Binding Title, ElementName=Root}" FontSize="{DynamicResource Font.Size.Xl}"
+                   FontWeight="Bold" Foreground="{DynamicResource Text}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        <TextBlock Text="{Binding Message, ElementName=Root}" Foreground="{DynamicResource Text2}"
+                   TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        <Button Content="{Binding ActionLabel, ElementName=Root}" Command="{Binding Action, ElementName=Root}"
+                HorizontalAlignment="Center" Margin="0,16,0,0">
+            <Button.Style>
+                <Style TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Action, ElementName=Root}" Value="{x:Null}">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Button.Style>
+        </Button>
+    </StackPanel>
+</UserControl>

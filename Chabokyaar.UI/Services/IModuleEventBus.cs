@@ -7,6 +7,7 @@ public interface IModuleEventBus
 {
     void Publish<T>(T @event) where T : class;
     void Subscribe<T>(Action<T> handler) where T : class;
+    IDisposable SubscribeDisposable<T>(Action<T> handler) where T : class;
     void Unsubscribe<T>(Action<T> handler) where T : class;
 }
 
@@ -46,12 +47,26 @@ public sealed class ModuleEventBus : IModuleEventBus
         }
     }
 
+    public IDisposable SubscribeDisposable<T>(Action<T> handler) where T : class
+    {
+        ArgumentNullException.ThrowIfNull(handler);
+        Action<T> subscription = item => handler(item);
+        Subscribe(subscription);
+        return new Subscription(() => Unsubscribe(subscription));
+    }
+
+    private sealed class Subscription(Action unsubscribe) : IDisposable
+    {
+        private Action? _unsubscribe = unsubscribe;
+        public void Dispose() => Interlocked.Exchange(ref _unsubscribe, null)?.Invoke();
+    }
+
     public void Unsubscribe<T>(Action<T> handler) where T : class
     {
         lock (_lock)
         {
-            if (_handlers.TryGetValue(typeof(T), out var list))
-                list.Remove(handler);
+            if (_handlers.TryGetValue(typeof(T), out var list) && list.Remove(handler) && list.Count == 0)
+                _handlers.Remove(typeof(T));
         }
     }
 }

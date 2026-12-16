@@ -11,7 +11,7 @@ public partial class MainWindow : Window
         InitializeComponent();
     }
 
-    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
+    private async void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (DataContext is not MainViewModel vm) return;
 
@@ -26,8 +26,8 @@ public partial class MainWindow : Window
         // Alt+Left (یا Alt+Right در RTL) → بازگشت به صفحهٔ قبل
         if (e.Key == Key.Back && Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
         {
-            vm.GoBack();
             e.Handled = true;
+            await vm.GoBackAsync();
             return;
         }
 

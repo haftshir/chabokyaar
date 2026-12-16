@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels"
+             xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel, IsDesignTimeCreatable=True}"
              FlowDirection="RightToLeft"
@@ -37,17 +38,13 @@
 
                     <Separator Background="{DynamicResource Border}" Margin="0,0,0,16"/>
 
-                    <StackPanel Margin="0,0,0,16">
-                        <TextBlock Text="اندازه فونت" FontSize="{DynamicResource Font.Size.Base}"
-                                   FontWeight="Medium" Foreground="{DynamicResource Text}"/>
-                        <Slider Value="{Binding FontScale, Mode=TwoWay}"
-                                Minimum="0.85" Maximum="2.00"
-                                TickFrequency="0.10" IsSnapToTickEnabled="True"
-                                Margin="0,8,0,4"/>
-                        <TextBlock Text="{Binding FontScale, StringFormat='{}{0:P0}'}"
-                                   FontSize="{DynamicResource Font.Size.Xs}"
-                                   Foreground="{DynamicResource Text3}"/>
-                    </StackPanel>
+                    <comp:FormField Label="اندازهٔ متن" HelpText="لغزنده را برای کوچک یا بزرگ کردن متن جابه‌جا کنید."
+                                    Margin="0,0,0,16">
+                        <comp:FormField.Field>
+                            <Slider Value="{Binding FontScale, Mode=TwoWay}"
+                                    Minimum="0.85" Maximum="2.40" TickFrequency="0.10" IsSnapToTickEnabled="True"/>
+                        </comp:FormField.Field>
+                    </comp:FormField>
 
                     <Separator Background="{DynamicResource Border}" Margin="0,0,0,16"/>
 
@@ -62,6 +59,8 @@
                         <CheckBox IsChecked="{Binding CompactDensity, Mode=TwoWay}"
                                   HorizontalAlignment="Left" VerticalAlignment="Top" Margin="138,3,0,0"/>
                     </Grid>
+                    <CheckBox Content="کاهش حرکت رابط" IsChecked="{Binding ReduceMotion}"
+                              Margin="0,16,0,0" Foreground="{DynamicResource Text}" />
                 </StackPanel>
             </Border>
 

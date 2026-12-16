@@ -81,6 +81,7 @@ public partial class App : WpfApp
 
         _provider = services.BuildServiceProvider();
 
+        PageViewTemplates.Register(Resources, _provider.GetRequiredService<IPageRegistry>());
         var mainVm = _provider.GetRequiredService<MainViewModel>();
         mainVm.Initialize();
         Window window;

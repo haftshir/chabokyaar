@@ -11,7 +11,7 @@
 |---|---|---|---|
 | رنگ‌ها و گرادیان‌ها | `Tokens/Palette.Light.xaml` و `Palette.Dark.xaml` | **`{DynamicResource <Key>}`** | تغییر زندهٔ تم روشن/تیره در `ThemeService` |
 | سایز فونت و ارتفاع کنترل‌ها | `Tokens/Typography.xaml` و `Tokens/Structure.xaml` | **`{DynamicResource <Key>}`** | تغییر زندهٔ مقیاس فونت (`A+/A-`) و تراکم (`Density`) |
-| استایل‌های کنترل‌ها | `Styles/*.xaml` (بارگذاری از `Generic.xaml`) | **`{DynamicResource <Key>}`** یا `{StaticResource <Key>}` | سازگاری کامل با بارگذاری دیکشنری مادر |
+| استایل‌های کنترل‌ها | `Styles/*.xaml` (بارگذاری از `DesignSystem.xaml`) | **`{DynamicResource <Key>}`** یا `{StaticResource <Key>}` | سازگاری کامل با بارگذاری دیکشنری مادر |
 | آیکون‌های برداری (`Geometry`) | `Icons/Geometries.xaml` | **`{StaticResource Icon.<Name>}`** | دادهٔ برداری ثابت و بدون نیاز به تغییر در زمان اجرا |
 
 ---
@@ -71,7 +71,7 @@
 | کلید (`x:Key`) | نوع | مقدار پایه | یادداشت کاربردی |
 |---|---|---|---|
 | `Font.Family` | `FontFamily` | `Vazirmatn, Vazir, IRANSansX, Segoe UI` | خانوادهٔ فونت فارسی با Fallback استاندارد |
-| `Font.Size.Xs` | `sys:Double` | `11` | ⚠️ در Chunk 3B به حداقل استاندارد `12` ارتقا می‌یابد (زیر ۱۲ ممنوع) |
+| `Font.Size.Xs` | `sys:Double` | `12` | مقیاس تایپوگرافی / وزن فونت |
 | `Font.Size.Sm` | `sys:Double` | `12.5` | مقیاس تایپوگرافی / وزن فونت |
 | `Font.Size.Base` | `sys:Double` | `14` | ★ سایز متن پایهٔ مصوب کل نرم‌افزار |
 | `Font.Size.Md` | `sys:Double` | `15.5` | مقیاس تایپوگرافی / وزن فونت |
@@ -98,14 +98,14 @@
 | `Radius.Xl` | `CornerRadius` | `20` | توکن ساختاری شبکهٔ فضایی |
 | `Radius.Xxl` | `CornerRadius` | `24` | توکن ساختاری شبکهٔ فضایی |
 | `Radius.Full` | `CornerRadius` | `9999` | توکن ساختاری شبکهٔ فضایی |
-| `Space.CardPadding` | `Thickness` | `18` | توکن ساختاری شبکهٔ فضایی |
+| `Space.CardPadding` | `Thickness` | `16` | توکن ساختاری شبکهٔ فضایی |
 | `Space.CardPadding.Sm` | `Thickness` | `12` | توکن ساختاری شبکهٔ فضایی |
 | `Space.PagePadding` | `Thickness` | `24,8,24,28` | توکن ساختاری شبکهٔ فضایی |
-| `Space.RowPadding` | `Thickness` | `12,10,12,10` | توکن ساختاری شبکهٔ فضایی |
+| `Space.RowPadding` | `Thickness` | `12,8,12,8` | توکن ساختاری شبکهٔ فضایی |
 | `Space.Stack` | `Thickness` | `0,0,0,12` | توکن ساختاری شبکهٔ فضایی |
 | `Space.Section` | `Thickness` | `0,0,0,20` | توکن ساختاری شبکهٔ فضایی |
-| `Control.Height` | `sys:Double` | `38` | حداقل هدف کلیکی قانون فیتس |
-| `Control.Height.Sm` | `sys:Double` | `30` | حداقل هدف کلیکی قانون فیتس |
+| `Control.Height` | `sys:Double` | `40` | حداقل هدف کلیکی قانون فیتس |
+| `Control.Height.Sm` | `sys:Double` | `32` | حداقل هدف کلیکی قانون فیتس |
 | `Control.Height.Lg` | `sys:Double` | `44` | حداقل هدف کلیکی قانون فیتس |
 | `Control.Height.Input` | `sys:Double` | `40` | حداقل هدف کلیکی قانون فیتس |
 | `Sidebar.Width.Collapsed` | `sys:Double` | `68` | توکن ساختاری شبکهٔ فضایی |
@@ -122,7 +122,7 @@
 
 ---
 
-## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (50 کلید در `Resources/Styles/`)
+## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (58 کلید در `Resources/Styles/`)
 
 | کلید (`x:Key`) | نوع / `TargetType` | ارث‌بری (`BasedOn`) | فایل منبع | قانون کاربرد شناختی |
 |---|---|---|---|---|
@@ -135,12 +135,15 @@
 | `Button.Base` | `Button` | `—` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
 | `Button.Primary` | `Button` | `Button.Base` | `Styles/Buttons.xaml` | ★ دکمهٔ قهرمان (حداکثر ۱ عدد در هر صفحه/دیالوگ — اصل Von Restorff؛ ارتفاع ۴۰/۴۴px) |
 | `Button.Secondary` | `Button` | `Button.Base` | `Styles/Buttons.xaml` | اقدام ثانویه و انصراف استاندارد در کنار دکمهٔ قهرمان |
+| `Button.Ghost` | `Button` | `Button.Secondary` | `Styles/Buttons.xaml` | اقدام کم‌وزن بدون کادر (بازگشت، پاک کردن فیلتر، لینک عملیاتی) |
+| `Button.Danger` | `Button` | `Button.Base` | `Styles/Buttons.xaml` | اقدام مخرب/حذف نهایی (فقط با فاصلهٔ ایمن از ذخیره و در دیالوگ تأیید خطر) |
 | `Button.Secondary.Small` | `Button` | `Button.Secondary` | `Styles/Buttons.xaml` | اقدام ثانویهٔ فشرده در ردیف جدول یا نوار ابزار کارت |
 | `Button.Icon` | `Button` | `—` | `Styles/Buttons.xaml` | دکمهٔ آیکونی مربعی (همیشه همراه با `ToolTip` فارسی) |
 | `Button.Icon.Small` | `Button` | `Button.Icon` | `Styles/Buttons.xaml` | دکمهٔ آیکونی کوچک برای کنترل‌های هدر و جدول |
 | `Button.QuickAction` | `Button` | `—` | `Styles/Buttons.xaml` | کارت-دکمهٔ دسترسی سریع در صفحهٔ خانه/پیشخوان |
 | `Button.QuickAction.Primary` | `Button` | `Button.QuickAction` | `Styles/Buttons.xaml` | کارت-دکمهٔ دسترسی سریع برجسته |
 | `Card` | `Border` | `—` | `Styles/Cards.xaml` | کارت سطح اول محتوا روی `Bg` (`Surface` + `Border` + `Shadow.Sm`؛ کارت تودرتو ممنوع) |
+| `Card.Surface` | `Border` | `Card` | `Styles/Cards.xaml` | نام استاندارد یکپارچه برای کارت سطح اول |
 | `GlassPanel` | `Border` | `—` | `Styles/Cards.xaml` | پنل شیشه‌ای مخصوص اورلی‌ها (`Ctrl+K` و دیالوگ‌ها) |
 | `StatCard` | `Border` | `—` | `Styles/Cards.xaml` | کارت شاخص کلیدی (KPI) — حداکثر ۳ تا ۴ کارت در یک ردیف |
 | `StatIcon` | `Border` | `—` | `Styles/Cards.xaml` | استایل استاندارد سیستم طراحی |
@@ -161,12 +164,15 @@
 | `BtnBack` | `Button` | `—` | `Styles/Core.xaml` | دکمهٔ بازگشت به نمای قبلی در هدر صفحات فرعی |
 | `FormTextBox` | `TextBox` | `—` | `Styles/Core.xaml` | فیلد متنی استاندارد فرم (ارتفاع ۴۰px؛ همیشه زیر برچسب یا درون `FormField`) |
 | `SearchBox` | `TextBox` | `—` | `Styles/Core.xaml` | فیلد جستجو (همیشه در ViewModel با `Debouncer` حدود ۲۵۰-۳۰۰ms متصل شود) |
+| `Input.Text` | `TextBox` | `FormTextBox` | `Styles/Core.xaml` | نام استاندارد یکپارچه برای فیلد متنی فرم (`40px`) |
+| `Input.Search` | `TextBox` | `SearchBox` | `Styles/Core.xaml` | نام استاندارد یکپارچه برای فیلد جستجوی Debounceشده |
 | `GridInput` | `TextBox` | `—` | `Styles/Core.xaml` | ورودی فشردهٔ درون‌سلولی جدول |
 | `GridHost` | `Border` | `—` | `Styles/DataGrid.xaml` | ظرف `Border` بیرونی جدول داده |
 | `GridBase` | `DataGrid` | `—` | `Styles/DataGrid.xaml` | استایل استاندارد `DataGrid` با ردیف‌های خوانا و هدر متمایز |
 | `PulseStoryboard` | `Storyboard` | `—` | `Styles/Effects.xaml` | استایل استاندارد سیستم طراحی |
 | `FadeInStoryboard` | `Storyboard` | `—` | `Styles/Effects.xaml` | استایل استاندارد سیستم طراحی |
 | `ModernComboBox` | `ComboBox` | `—` | `Styles/Inputs.xaml` | لیست کشویی استاندارد (شناخت بر یادآوری؛ برای > ۷ گزینه قابل جستجو باشد) |
+| `Input.Combo` | `ComboBox` | `ModernComboBox` | `Styles/Inputs.xaml` | نام استاندارد یکپارچه برای `ComboBox` |
 | `ReminderIconBox` | `Border` | `—` | `Styles/ListRows.xaml` | استایل استاندارد سیستم طراحی |
 | `ReminderIconPath` | `Path` | `—` | `Styles/ListRows.xaml` | استایل استاندارد سیستم طراحی |
 | `SidebarContainer` | `Border` | `—` | `Styles/Navigation.xaml` | استایل استاندارد سیستم طراحی |
@@ -174,6 +180,8 @@
 | `SidebarSubItemButton` | `Button` | `—` | `Styles/Navigation.xaml` | استایل استاندارد سیستم طراحی |
 | `SidebarIcon` | `Path` | `—` | `Styles/Navigation.xaml` | استایل استاندارد سیستم طراحی |
 | `SidebarDivider` | `Border` | `—` | `Styles/Navigation.xaml` | استایل استاندارد سیستم طراحی |
+| `PersianNumber` | `conv:PersianNumberConverter` | `—` | `Styles/Numbers.xaml` | استایل استاندارد سیستم طراحی |
+| `Text.TabularNumber` | `TextBlock` | `—` | `Styles/Numbers.xaml` | ★ الزامی برای تمام اعداد مالی، مبالغ، درصدها و ستون‌های عددی (`Tabular` بدون لرزش) |
 | `ScrollBar.Thumb` | `Thumb` | `—` | `Styles/ScrollBars.xaml` | استایل استاندارد سیستم طراحی |
 | `PageScrollViewer` | `ScrollViewer` | `—` | `Styles/ScrollBars.xaml` | اسکرول‌ویوئر استاندارد صفحات محتوایی |
 

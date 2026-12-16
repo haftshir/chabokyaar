@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Windows.Media;
 using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Models;
+using Chabokyaar.UI.Modules;
 using Chabokyaar.UI.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,16 +21,19 @@ namespace Chabokyaar.UI.ViewModels;
 /// - مدیریت Command Palette سراسری (<c>Ctrl+K</c> / <c>F2</c>) و کنترل‌های تم و مقیاس فونت
 /// - اشتراک روی رویدادهای عمومی پوسته (<see cref="ModuleBadgeUpdatedEvent"/> و <see cref="NotificationToastEvent"/>)
 /// </summary>
-public partial class MainViewModel : ObservableObject, INavigationService
+public partial class MainViewModel : ObservableObject, INavigationService, IDisposable
 {
     private const int MaxHistoryDepth = 24;
 
     private readonly IServiceProvider? _services;
     private readonly IModuleEventBus _eventBus;
     private readonly CommandPaletteService _palette;
+    private readonly IPageRegistry _registry;
     private readonly LinkedList<(string ModuleKey, string PageKey, string Title, ObservableObject ViewModel)> _history = new();
 
     private bool _pendingNavigation;
+    private readonly List<IDisposable> _subscriptions = [];
+    public ToastService Toasts { get; }
 
     [ObservableProperty] private ObservableObject? currentViewModel;
     [ObservableProperty] private string currentModuleKey = "hub";
@@ -50,13 +54,6 @@ public partial class MainViewModel : ObservableObject, INavigationService
 
     public bool HasPendingUnsavedChanges => PendingUnsavedChanges is not null;
 
-    // ─── Toast / Feedback state ───
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasActiveToast))]
-    private string? activeToastMessage;
-
-    [ObservableProperty] private string activeToastSeverity = "info";
-    public bool HasActiveToast => !string.IsNullOrWhiteSpace(ActiveToastMessage);
 
     // ─── Sidebar Navigation Tree (حداکثر ۵ گروه اصلی طبق قانون طلایی سایدبار ۶.۱) ───
     public NavItem HomeItem { get; }
@@ -65,7 +62,7 @@ public partial class MainViewModel : ObservableObject, INavigationService
 
     // Design-time constructor
     public MainViewModel()
-        : this(null, new ModuleEventBus(), new CommandPaletteService())
+        : this(null, new ModuleEventBus(), new CommandPaletteService(), BuiltInModules.CreateRegistry(BuiltInModules.All))
     {
         CurrentViewModel = new HubViewModel(_eventBus, this);
     }
@@ -74,11 +71,15 @@ public partial class MainViewModel : ObservableObject, INavigationService
     public MainViewModel(
         IServiceProvider? services,
         IModuleEventBus eventBus,
-        CommandPaletteService palette)
+        CommandPaletteService palette,
+        IPageRegistry registry,
+        ToastService? toasts = null)
     {
         _services = services;
         _eventBus = eventBus;
         _palette = palette;
+        _registry = registry;
+        Toasts = toasts ?? new ToastService();
 
         PersianDate = BuildPersianDate();
 
@@ -105,25 +106,17 @@ public partial class MainViewModel : ObservableObject, INavigationService
     }
     public void Initialize()
     {
-        CurrentViewModel ??= CreateHubViewModel();
+        if (CurrentViewModel is null && _registry.Find("hub/hub") is { } page)
+            ApplyNavigationState(page.ModuleKey, page.PageKey, ResolveViewModel(page), page.Title, page.Subtitle);
     }
 
     // ═══════════════════════════════════════════════════════════════
     // INavigationService Implementation
     // ═══════════════════════════════════════════════════════════════
 
-    public void NavigateToHub()
-    {
-        var vm = CreateHubViewModel();
-        _ = NavigateInternalAsync("hub", "hub", vm, "پیشخوان هوشمند", "نمای کلی شاخص‌ها و ماژول‌ها");
-    }
+    public void NavigateToHub() => NavigateToPage("hub", "hub");
 
-    public void NavigateToSettings()
-    {
-        var vm = _services?.GetService<SettingsViewModel>() ?? new SettingsViewModel();
-        _ = NavigateInternalAsync("system", "settings", vm, "تنظیمات", "شخصی‌سازی تم، مقیاس تایپوگرافی و تراکم رابط");
-    }
-
+    public void NavigateToSettings() => NavigateToPage("system", "settings");
     public void NavigateToModule(string moduleKey)
     {
         if (string.IsNullOrWhiteSpace(moduleKey) || moduleKey == "hub")
@@ -138,37 +131,30 @@ public partial class MainViewModel : ObservableObject, INavigationService
             return;
         }
 
-        var module = Modules.FirstOrDefault(m => string.Equals(m.Key, moduleKey, StringComparison.OrdinalIgnoreCase));
-        if (module is not null)
-        {
-            module.IsExpanded = true;
-            var defaultKey = !string.IsNullOrWhiteSpace(module.DefaultPageKey)
-                ? module.DefaultPageKey
-                : module.Items.FirstOrDefault()?.Key ?? "overview";
-            NavigateToPage(module.Key, defaultKey);
-            return;
-        }
-
-        NavigateToPage(moduleKey, "overview");
+        var module = _registry.Modules.FirstOrDefault(item =>
+            string.Equals(item.Key, moduleKey, StringComparison.OrdinalIgnoreCase));
+        var key = module?.DefaultPageKey ?? _registry.Pages.FirstOrDefault(item =>
+            string.Equals(item.ModuleKey, moduleKey, StringComparison.OrdinalIgnoreCase) && item.ShowInSidebar)?.PageKey;
+        if (key is not null) NavigateToPage(moduleKey, key);
     }
 
     public void NavigateToPage(string moduleKey, string pageKey, object? parameter = null)
     {
-        var module = Modules.FirstOrDefault(m => string.Equals(m.Key, moduleKey, StringComparison.OrdinalIgnoreCase));
-        var navItem = module?.Items.FirstOrDefault(i => string.Equals(i.Key, pageKey, StringComparison.OrdinalIgnoreCase));
-
-        string title = navItem?.Title ?? module?.Title ?? pageKey;
-        var targetVm = ResolveViewModel(moduleKey, pageKey, title, parameter);
-        _ = NavigateInternalAsync(moduleKey, pageKey, targetVm, title);
+        if (_pendingNavigation || PendingUnsavedChanges is not null ||
+            _registry.Find($"{moduleKey}/{pageKey}") is not { } page)
+            return;
+        _ = NavigateInternalAsync(page.ModuleKey, page.PageKey, () => ResolveViewModel(page, parameter),
+            page.Title, page.Subtitle);
     }
+    void INavigationService.GoBack() => _ = GoBackAsync();
 
     [RelayCommand]
-    public void GoBack()
+    public async Task GoBackAsync()
     {
         if (_history.Last is not { } lastNode) return;
         var entry = lastNode.Value;
-        _history.RemoveLast();
-        _ = NavigateWithoutPushAsync(entry.ModuleKey, entry.PageKey, entry.ViewModel, entry.Title);
+        if (await NavigateWithoutPushAsync(entry.ModuleKey, entry.PageKey, entry.ViewModel, entry.Title))
+            _history.Remove(lastNode);
     }
 
     // ═══════════════════════════════════════════════════════════════
@@ -178,11 +164,11 @@ public partial class MainViewModel : ObservableObject, INavigationService
     private async Task<bool> NavigateInternalAsync(
         string moduleKey,
         string pageKey,
-        ObservableObject? targetVm,
+        Func<ObservableObject> createTarget,
         string title,
         string? subtitle = null)
     {
-        if (targetVm is null || _pendingNavigation || PendingUnsavedChanges is not null)
+        if (_pendingNavigation || PendingUnsavedChanges is not null)
             return false;
 
         _pendingNavigation = true;
@@ -191,6 +177,7 @@ public partial class MainViewModel : ObservableObject, INavigationService
             if (!await CanNavigateAwayAsync())
                 return false;
 
+            var targetVm = createTarget();
             if (CurrentViewModel is not null && !ReferenceEquals(CurrentViewModel, targetVm))
             {
                 PushBounded(CurrentModuleKey, CurrentPageKey, PageTitle, CurrentViewModel);
@@ -220,7 +207,9 @@ public partial class MainViewModel : ObservableObject, INavigationService
             if (!await CanNavigateAwayAsync())
                 return false;
 
-            ApplyNavigationState(moduleKey, pageKey, targetVm, title, null);
+            var previous = CurrentViewModel;
+            ApplyNavigationState(moduleKey, pageKey, targetVm, title, _registry.Find($"{moduleKey}/{pageKey}")?.Subtitle);
+            if (!ReferenceEquals(previous, targetVm)) (previous as IDisposable)?.Dispose();
             return true;
         }
         finally
@@ -263,8 +252,7 @@ public partial class MainViewModel : ObservableObject, INavigationService
                     var outcome = await draftable.SaveAsync();
                     if (!outcome.Success)
                     {
-                        ActiveToastSeverity = "danger";
-                        ActiveToastMessage = outcome.ErrorMessage ?? "ذخیرهٔ تغییرات انجام نشد.";
+                        Toasts.Show(outcome.ErrorMessage ?? "ذخیرهٔ تغییرات انجام نشد.", "danger");
                         return false;
                     }
                 }
@@ -287,115 +275,50 @@ public partial class MainViewModel : ObservableObject, INavigationService
         _history.AddLast((moduleKey, pageKey, title, vm));
         while (_history.Count > MaxHistoryDepth)
         {
+            var evicted = _history.First!.Value.ViewModel;
             _history.RemoveFirst();
+            (evicted as IDisposable)?.Dispose();
         }
     }
 
-    private ObservableObject ResolveViewModel(string moduleKey, string pageKey, string title, object? parameter = null)
+    private ObservableObject ResolveViewModel(PageDescriptor page, object? parameter = null)
     {
-        if (moduleKey == "hub" && pageKey == "hub")
-            return CreateHubViewModel();
+        if (page.ViewModelType == typeof(PlaceholderViewModel))
+            return new PlaceholderViewModel
+            {
+                Title = parameter is null ? page.Title : $"{page.Title} (شناسه: {parameter})",
+                Message = page.Subtitle
+            };
 
-        if (pageKey == "dashboard" || (moduleKey == "analytics" && pageKey == "overview"))
-            return _services?.GetService<DashboardViewModel>() ?? new DashboardViewModel();
-
-        if (moduleKey == "system" && pageKey == "settings")
-            return _services?.GetService<SettingsViewModel>() ?? new SettingsViewModel();
-
-        string detailSuffix = parameter is not null ? $" (شناسه: {parameter})" : "";
-        return new PlaceholderViewModel
-        {
-            Title = title + detailSuffix,
-            Message = "این فضا در پوستهٔ پایه آماده است و ماژول اختصاصی آن به‌صورت مستقل به INavigationService متصل می‌شود."
-        };
+        return (ObservableObject)(_services is null
+            ? Activator.CreateInstance(page.ViewModelType)!
+            : ActivatorUtilities.CreateInstance(_services, page.ViewModelType));
     }
-
-    private HubViewModel CreateHubViewModel()
-        => _services?.GetService<HubViewModel>() ?? new HubViewModel(_eventBus, this);
-
-    // ═══════════════════════════════════════════════════════════════
-    // Sidebar Commands & Structure (حداکثر ۵ گروه اصلی)
-    // ═══════════════════════════════════════════════════════════════
 
     private void BuildSidebarModules()
     {
-        Modules.Clear();
-
-        Modules.Add(new NavModule
-        {
-            Key = "analytics",
-            Title = "پایش و گزارش‌ها",
-            Icon = G("Icon.Dashboard"),
-            DefaultPageKey = "overview",
-            IsExpanded = true,
-            Items = new ObservableCollection<NavItem>
+        foreach (var module in _registry.Modules.Where(module => module.ShowInSidebar))
+            Modules.Add(new NavModule
             {
-                new() { Key = "overview", Title = "داشبورد عملیاتی", Icon = G("Icon.Dashboard") },
-                new() { Key = "reports", Title = "گزارش‌های تحلیلی", Icon = G("Icon.Reports") }
-            }
-        });
-
-        Modules.Add(new NavModule
-        {
-            Key = "operations",
-            Title = "عملیات و سفارش‌ها",
-            Icon = G("Icon.Sales"),
-            DefaultPageKey = "orders",
-            BadgeText = "۱۲",
-            BadgeKind = "mint",
-            Items = new ObservableCollection<NavItem>
-            {
-                new() { Key = "orders", Title = "ثبت و مدیریت سفارش", Icon = G("Icon.Sales"), BadgeText = "۱۲", BadgeKind = "mint" },
-                new() { Key = "customers", Title = "مخاطبان و مشتریان", Icon = G("Icon.Customers") }
-            }
-        });
-
-        Modules.Add(new NavModule
-        {
-            Key = "resources",
-            Title = "منابع و موجودی",
-            Icon = G("Icon.Warehouse"),
-            DefaultPageKey = "inventory-overview",
-            BadgeText = "۳",
-            BadgeKind = "warn",
-            Items = new ObservableCollection<NavItem>
-            {
-                new() { Key = "inventory-overview", Title = "نمای موجودی", Icon = G("Icon.Inventory") },
-                new() { Key = "thresholds", Title = "آستانه‌های هشدار", Icon = G("Icon.Threshold"), BadgeText = "۳", BadgeKind = "warn" },
-                new() { Key = "catalog", Title = "کاتالوگ اقلام", Icon = G("Icon.Catalog") }
-            }
-        });
-
-        Modules.Add(new NavModule
-        {
-            Key = "finance",
-            Title = "مالی و تسویه",
-            Icon = G("Icon.Treasury"),
-            DefaultPageKey = "treasury-overview",
-            Items = new ObservableCollection<NavItem>
-            {
-                new() { Key = "treasury-overview", Title = "خزانه و حساب‌ها", Icon = G("Icon.Treasury") },
-                new() { Key = "journals", Title = "اسناد و دفاتر", Icon = G("Icon.Journal") },
-                new() { Key = "commitments", Title = "سررسیدها و تعهدات", Icon = G("Icon.Cheque") }
-            }
-        });
-
-        Modules.Add(new NavModule
-        {
-            Key = "assistant",
-            Title = "دستیار هوشمند",
-            Icon = G("Icon.Sparkles"),
-            DefaultPageKey = "suggestions",
-            BadgeText = "جدید",
-            BadgeKind = "accent",
-            Items = new ObservableCollection<NavItem>
-            {
-                new() { Key = "suggestions", Title = "پیشنهادهای هوشمند", Icon = G("Icon.Sparkles") },
-                new() { Key = "automations", Title = "جریان‌های خودکار", Icon = G("Icon.Lightning") }
-            }
-        });
+                Key = module.Key,
+                Title = module.Title,
+                Icon = G(module.IconResourceKey),
+                DefaultPageKey = module.DefaultPageKey ?? "",
+                IsExpanded = module.InitiallyExpanded,
+                BadgeText = module.BadgeText,
+                BadgeKind = module.BadgeKind,
+                Items = new ObservableCollection<NavItem>(_registry.Pages
+                    .Where(page => page.ShowInSidebar && page.ModuleKey == module.Key)
+                    .Select(page => new NavItem
+                    {
+                        Key = page.PageKey,
+                        Title = page.Title,
+                        Icon = G(page.IconResourceKey),
+                        BadgeText = page.BadgeText,
+                        BadgeKind = page.BadgeKind
+                    }))
+            });
     }
-
     [RelayCommand]
     private void ToggleSidebar() => IsSidebarExpanded = !IsSidebarExpanded;
 
@@ -424,8 +347,7 @@ public partial class MainViewModel : ObservableObject, INavigationService
         {
             if (m.Items.Contains(item))
             {
-                var vm = ResolveViewModel(m.Key, item.Key, item.Title);
-                _ = NavigateInternalAsync(m.Key, item.Key, vm, item.Title);
+                NavigateToPage(m.Key, item.Key);
                 return;
             }
         }
@@ -482,46 +404,15 @@ public partial class MainViewModel : ObservableObject, INavigationService
     {
         _palette.Clear();
 
-        _palette.Register(new CommandItem
+        _palette.RegisterRange(_registry.Pages.Select(page => new CommandItem
         {
-            Title = "رفتن به خانه (پیشخوان هوشمند)",
-            Category = "ناوبری",
-            Icon = G("Icon.Home"),
-            Execute = () => { NavigateToHub(); return Task.CompletedTask; }
-        });
-
-        _palette.Register(new CommandItem
-        {
-            Title = "داشبورد عملیاتی و شاخص‌ها",
-            Category = "ناوبری",
-            Icon = G("Icon.Dashboard"),
-            Execute = () => { NavigateToPage("analytics", "overview"); return Task.CompletedTask; }
-        });
-
-        foreach (var module in Modules)
-        {
-            foreach (var item in module.Items)
-            {
-                var mKey = module.Key;
-                var pKey = item.Key;
-                _palette.Register(new CommandItem
-                {
-                    Title = $"{module.Title} — {item.Title}",
-                    Category = "بخش‌ها",
-                    Icon = item.Icon,
-                    Execute = () => { NavigateToPage(mKey, pKey); return Task.CompletedTask; }
-                });
-            }
-        }
-
-        _palette.Register(new CommandItem
-        {
-            Title = "تنظیمات نمایش، تم و اندازهٔ فونت",
-            Category = "سیستم",
-            Icon = G("Icon.Settings"),
-            Execute = () => { NavigateToSettings(); return Task.CompletedTask; }
-        });
-
+            Id = page.RouteKey,
+            Title = page.Title,
+            Description = $"{page.Subtitle} {page.SearchKeywords}",
+            Category = _registry.Modules.First(module => module.Key == page.ModuleKey).Title,
+            Icon = G(page.IconResourceKey),
+            Execute = () => { NavigateToPage(page.ModuleKey, page.PageKey); return Task.CompletedTask; }
+        }));
         _palette.Register(new CommandItem
         {
             Title = "تغییر تم (روشن / تاریک)",
@@ -537,7 +428,7 @@ public partial class MainViewModel : ObservableObject, INavigationService
 
     private void SubscribeShellEvents()
     {
-        _eventBus.Subscribe<ModuleBadgeUpdatedEvent>(evt =>
+        _subscriptions.Add(_eventBus.SubscribeDisposable<ModuleBadgeUpdatedEvent>(evt =>
         {
             var mod = Modules.FirstOrDefault(m => string.Equals(m.Key, evt.ModuleKey, StringComparison.OrdinalIgnoreCase));
             if (mod is not null)
@@ -545,16 +436,19 @@ public partial class MainViewModel : ObservableObject, INavigationService
                 mod.BadgeText = evt.BadgeText;
                 mod.BadgeKind = evt.BadgeKind;
             }
-        });
+        }));
 
-        _eventBus.Subscribe<NotificationToastEvent>(evt =>
-        {
-            ActiveToastSeverity = evt.Severity;
-            ActiveToastMessage = evt.Message;
-        });
+        _subscriptions.Add(_eventBus.SubscribeDisposable<NotificationToastEvent>(evt =>
+            Toasts.Show(evt.Message, evt.Severity)));
     }
 
-    [RelayCommand] private void DismissToast() => ActiveToastMessage = null;
+    public void Dispose()
+    {
+        foreach (var subscription in _subscriptions) subscription.Dispose();
+        foreach (var entry in _history) (entry.ViewModel as IDisposable)?.Dispose();
+        (CurrentViewModel as IDisposable)?.Dispose();
+        if (_services is null) Toasts.Dispose();
+    }
     [RelayCommand] private void ToggleTheme() => ThemeService.ToggleTheme();
     [RelayCommand] private void IncreaseFont() => ThemeService.ApplyFontScale(ThemeService.CurrentFontScale + ThemeService.FontScaleStep);
     [RelayCommand] private void DecreaseFont() => ThemeService.ApplyFontScale(ThemeService.CurrentFontScale - ThemeService.FontScaleStep);

@@ -4,6 +4,7 @@
         xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels"
         xmlns:models="clr-namespace:Chabokyaar.UI.Models"
         xmlns:views="clr-namespace:Chabokyaar.UI.Views"
+        xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
         xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
         xmlns:b="clr-namespace:Chabokyaar.UI.Behaviors"
         FlowDirection="RightToLeft"
@@ -235,7 +236,7 @@
                         CornerRadius="{DynamicResource Radius.Xs}"
                         Padding="6,2">
                                 <TextBlock Text="F2"
-                               FontSize="10"
+                               FontSize="{DynamicResource Font.Size.Xs}"
                                FontWeight="{DynamicResource Font.Weight.Bold}"
                                Foreground="{DynamicResource Text2}"/>
                             </Border>
@@ -374,7 +375,7 @@
                                                             </Style>
                                                         </Border.Style>
                                                         <TextBlock Text="{Binding BadgeText}"
-                                                       FontSize="10"
+                                                       FontSize="{DynamicResource Font.Size.Xs}"
                                                        FontWeight="{DynamicResource Font.Weight.Bold}"
                                                        Foreground="{DynamicResource Text2}"
                                                        Typography.NumeralAlignment="Tabular"/>
@@ -465,7 +466,7 @@
                                                             VerticalAlignment="Center"
                                                             Visibility="{Binding BadgeText, Converter={StaticResource StringToVis}}">
                                                                     <TextBlock Text="{Binding BadgeText}"
-                                                                   FontSize="10"
+                                                                   FontSize="{DynamicResource Font.Size.Xs}"
                                                                    FontWeight="{DynamicResource Font.Weight.Bold}"
                                                                    Foreground="{DynamicResource Danger}"
                                                                    Typography.NumeralAlignment="Tabular"/>
@@ -573,7 +574,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="{Binding Breadcrumb}" FontSize="11"
+                        <TextBlock Text="{Binding Breadcrumb}" FontSize="{DynamicResource Font.Size.Xs}"
                                    Foreground="{DynamicResource Text3}"
                                    Typography.NumeralAlignment="Tabular"/>
                         <!--- 
@@ -594,9 +595,9 @@
                                 BorderThickness="1" CornerRadius="5"
                                 Padding="8,2" Height="24" Margin="0,0,12,0">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Ctrl+K" FontSize="10" FontWeight="Bold"
+                                <TextBlock Text="Ctrl+K" FontSize="{DynamicResource Font.Size.Xs}" FontWeight="Bold"
                                            Foreground="{DynamicResource Text2}"/>
-                                <TextBlock Text=" پالت" FontSize="10"
+                                <TextBlock Text=" پالت" FontSize="{DynamicResource Font.Size.Xs}"
                                            Foreground="{DynamicResource Text3}" Margin="4,0,0,0"/>
                             </StackPanel>
                         </Border>
@@ -651,6 +652,9 @@
                                 Focusable="False"/>
             </Grid>
         </Grid>
+
+        <comp:ToastHost DataContext="{Binding Toasts}" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                        Margin="24" Panel.ZIndex="90"/>
 
         <!-- ═══════ COMMAND PALETTE OVERLAY ═══════ -->
         <views:CommandPaletteView
