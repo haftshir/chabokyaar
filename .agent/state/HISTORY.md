@@ -12,3 +12,8 @@
 [2026-12-16] [ARCH-03] [BLUEPRINT] [GEMINI-4-CARBON] Added .agent/blueprint/SYSTEM_DOMAINS_MAP.md (domain ownership boundaries, cross-domain port rules, anti-deceptive NoOp rule, two-wave roadmap & open ADRs 01-04) and wired AGENTS.md, playbooks, and state files.
 [2026-12-17] [ARCH-04] [CORE-LEDGERS] [GEMINI-4-CARBON] Added per-Core Thought Intake & Decision Ledger system (.agent/playbooks/00_THOUGHT_INTAKE.md with Silent-Capture & Capture-and-Ask modes, 6 separate .agent/blueprint/cores/Core.*.md files, template, and mandatory pre-coding reconciliation/Q&A gate in 01_CORE.md & AGENTS.md).
 [2026-12-17] [STATE] Reset the active pointer to Stage 0 with no selected feature; retained the roadmap, architecture and decision ledgers.
+[2026-12-18] [CORE-PLATFORM] Started Stage 0 decision intake; PLT-D01 is first of four open decisions.
+[2026-12-18] [CORE-PLATFORM] Recorded the temporary PIN lockout policy and reviewed the restored domain map; PLT-D02 through PLT-D04 remain open.
+[2026-12-18] [CORE-PLATFORM] Recorded the original-format logo storage, blocking fragrance database selection, and onboarding defaults; only PIN lockout parameters remain open.
+[2026-12-18] [CORE-PLATFORM] Confirmed five failed PIN attempts and a one-minute lockout; closed the ledger decisions and retained Stage 0.
+[2026-12-18] [CORE-PLATFORM] Completed Stage 1 domain implementation; solution build passed with zero warnings and errors, and all 22 unit tests passed.

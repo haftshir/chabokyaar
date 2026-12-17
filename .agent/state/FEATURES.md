@@ -9,6 +9,7 @@
 |---|---|---|---|---|
 | `Chabokyaar.UI` | Presentation (WPF .NET 9) | پوستهٔ دسکتاپ، صفحات MVVM، سیستم طراحی فارسی | کل پوسته (`operations`, `resources`, `finance`, `analytics`, `assistant`) | `[x]` اسکلت آماده |
 | `Core.SharedKernel` | Domain Base (Core) | کلاس‌های پایهٔ `Entity<TId>`, `AggregateRoot<TId>`, `IDomainEvent`, `DomainException` | مشترک بین ۵ هستهٔ `Core.*` | `[x]` اسکلت آماده |
+| `Core.Platform` | Domain (Core) | پروفایل کسب‌وکار، مدیر، احراز هویت با PIN و وضعیت راه‌اندازی | راه‌اندازی و ورود | `[x]` Stage 1 تکمیل و تست شد |
 | `Core.Catalog` | Domain (Core) | تعریف کالاها/اقلام، واحدها (گرم، شیشه، عدد)، دسته‌بندی، قیمت پایه و بارکد | `resources/catalog` | `[x]` اسکلت آماده |
 | `Core.Inventory` | Domain (Core) | انبارها، موجودی لحظه‌ای، حواله ورود/خروج، کاردکس و آستانه‌های هشدار کسری | `resources/inventory-overview`, `resources/thresholds` | `[x]` اسکلت آماده |
 | `Core.Commerce` | Domain (Core) | مشتریان/مخاطبان، سفارش‌های فروش و خرید، فاکتور، تخفیف و اقلام سفارش | `operations/orders`, `operations/customers` | `[x]` اسکلت آماده |
@@ -25,6 +26,7 @@
 
 | هستهٔ دامنه | فایل تصمیم‌نامه و صندوق افکار | وضعیت تصمیم‌نامه (`Foundation Status`) | مجوز ورود به کدنویسی `Stage 1` |
 |---|---|---|---|
+| `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..05`) | `[x]` Stage 1 تکمیل شد؛ منتظر دستور برای Stage 2 |
 | `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[~]` دارای تصمیم باز (`SHK-D01..02` / `ADR-02`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`CAT-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`INV-D01..04`) | `🔒` منوط به پرسش و تایید کاربر |
