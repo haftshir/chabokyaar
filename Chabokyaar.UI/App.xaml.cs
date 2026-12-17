@@ -3,6 +3,10 @@ using System.Windows;
 using System.Windows.Controls;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels;
+using Chabokyaar.UI.ViewModels.Platform;
+using Chabokyaar.UI.Views.Platform;
+using Chabokyaar.UI.Modules;
+using Chabokyaar.Application.Modules.Platform.Fakes;
 using Microsoft.Extensions.DependencyInjection;
 using WpfApp = System.Windows.Application;
 
@@ -11,6 +15,7 @@ namespace Chabokyaar.UI;
 public partial class App : WpfApp
 {
     private ServiceProvider? _provider;
+    private IDisposable? _signOutSubscription;
 
     private static readonly string LogPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -54,7 +59,7 @@ public partial class App : WpfApp
         try
         {
             LogMessage("STEP 1 — InitializeApp start");
-            InitializeApp();
+            InitializeApp(e.Args);
             LogMessage("STEP 2 — InitializeApp done");
         }
         catch (Exception ex)
@@ -64,7 +69,7 @@ public partial class App : WpfApp
         }
     }
 
-    private void InitializeApp()
+    private void InitializeApp(string[] arguments)
     {
         try
         {
@@ -77,11 +82,28 @@ public partial class App : WpfApp
 
         var services = new ServiceCollection();
         services.AddCoreUIServices();
-        services.AddAppShellViewModels();
+        var options = new InMemoryPlatformOptions
+        {
+            RegisteredBusiness = arguments.Contains("--registered-demo", StringComparer.Ordinal)
+        };
+        if (arguments.Contains("--select-reference-demo", StringComparer.Ordinal))
+            options = options with
+            {
+                FragranceDatabases = options.FragranceDatabases.Clear().Add(
+                    InMemoryPlatformOptions.ExampleFragranceDatabasePath,
+                    Chabokyaar.Application.Modules.Platform.DTOs.DependencyHealth.Available)
+            };
+        services.AddAppShellViewModels(new PlatformModule(options));
 
         _provider = services.BuildServiceProvider();
 
         PageViewTemplates.Register(Resources, _provider.GetRequiredService<IPageRegistry>());
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        if (!ShowPlatformEntry())
+        {
+            Shutdown();
+            return;
+        }
         var mainVm = _provider.GetRequiredService<MainViewModel>();
         mainVm.Initialize();
         Window window;
@@ -96,10 +118,34 @@ public partial class App : WpfApp
         }
 
         MainWindow = window;
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
+        _signOutSubscription = _provider.GetRequiredService<IModuleEventBus>()
+            .SubscribeDisposable<PlatformSignedOut>(_ =>
+            {
+                window.Hide();
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    try
+                    {
+                        if (!ShowPlatformEntry()) { Shutdown(); return; }
+                        window.Show();
+                        window.Activate();
+                    }
+                    catch (Exception ex)
+                    {
+                        LogException("PlatformEntry", ex);
+                        ShowFatalError(ex);
+                    }
+                }));
+            });
         window.Show();
         window.Activate();
         window.Focus();
+        mainVm.NavigateToPage("platform", "overview");
     }
+
+    private bool ShowPlatformEntry() =>
+        new PlatformEntryWindow(ActivatorUtilities.CreateInstance<PlatformEntryViewModel>(_provider!)).ShowDialog() == true;
 
     private static Window CreateFallbackWindow(Exception ex)
     {
@@ -164,6 +210,7 @@ public partial class App : WpfApp
     protected override void OnExit(ExitEventArgs e)
     {
         LogMessage("=== APP EXIT === exitCode=" + e.ApplicationExitCode);
+        _signOutSubscription?.Dispose();
         _provider?.Dispose();
         base.OnExit(e);
     }
