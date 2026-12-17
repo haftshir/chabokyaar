@@ -13,9 +13,9 @@ Chabokyaar/
 │
 ├── .agent/                            # مغز معماری، وضعیت پروژه و خواسته‌های کاربر
 │   ├── state/                         # CURRENT.md, FEATURES.md, HISTORY.md
-│   ├── blueprint/                     # توضیحات کاربر (دامنه + صفحات UI هر فیچر)
+│   ├── blueprint/                     # 00_DOMAIN_VISION.md, SYSTEM_DOMAINS_MAP.md, پوشهٔ cores/Core.*.md و پوشهٔ features/
 │   ├── architecture/                  # نقشه Solution، الگوریتم پیشبرد و روتینگ مدل‌ها
-│   ├── playbooks/                     # قوانین اختصاصی ۴ مرحله (Core, App, UI, Infra)
+│   ├── playbooks/                     # پلی‌بوک تخلیه افکار (00_THOUGHT_INTAKE) + ۴ مرحله کدنویسی (01..04)
 │   ├── profile/                       # کاتالوگ خودکار منابع XAML (resources-catalog.md)
 │   ├── context/                       # رادار خودکار قراردادهای CQRS (application-contracts.md)
 │   └── scripts/                       # اسکریپت‌های همگام‌ساز کاتالوگ XAML و قراردادهای App

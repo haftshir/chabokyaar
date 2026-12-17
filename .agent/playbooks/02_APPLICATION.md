@@ -7,8 +7,10 @@
 
 ## ۱. مطالعهٔ پیش‌نیاز پیش از کدنویسی
 1. `.agent/state/CURRENT.md`
-2. `.agent/blueprint/features/<active>/domain_rules.md`
-3. `.agent/blueprint/features/<active>/views_spec.md` *(برای اینکه مطمئن شوی `DTO`ها، فیلترهای `Query` و فیلدهای `Command` دقیقاً تمام نیازهای صفحهٔ UI را پوشش می‌دهند و کسری قرارداد یا `Contract Gap` پیش نمی‌آید).*
+2. `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` *(برای رعایت مرز مالکیت دامنه‌ها، هماهنگی از طریق پورت‌ها، ممنوعیت `NoOp` گمراه‌کننده و بررسی تصمیم‌های باز `ADR-01..04`)*
+3. `.agent/blueprint/cores/Core.<Domain>.md` *(برای رعایت تصمیم‌های قفل‌شدهٔ هسته و یادداشت‌های مرزی `Cross-Core Touchpoints`)*
+4. `.agent/blueprint/features/<active>/domain_rules.md`
+5. `.agent/blueprint/features/<active>/views_spec.md` *(برای اینکه مطمئن شوی `DTO`ها، فیلترهای `Query` و فیلدهای `Command` دقیقاً تمام نیازهای صفحهٔ UI را پوشش می‌دهند و کسری قرارداد یا `Contract Gap` پیش نمی‌آید).*
 
 ---
 

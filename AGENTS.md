@@ -7,21 +7,24 @@
    - Which **Bounded Context / Feature** is active.
    - Which **Pipeline Stage** (`1: CORE`, `2: APPLICATION`, `3: UI + InMemory`, or `4: INFRASTRUCTURE`) you are executing.
    - The exact path to the user's requirements in `.agent/blueprint/`.
-2. **Read Architecture Map (if creating/moving files):** `.agent/architecture/SOLUTION_MAP.md` & `.agent/architecture/PIPELINE_ALGORITHM.md`.
+2. **Read Architecture & Cross-Domain Map (when designing Core/App or creating/moving files):**
+   - `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` (cross-domain ownership boundaries, integration rules, anti-deceptive `NoOp` rule, two-wave roadmap & open ADRs `ADR-01..04`).
+   - `.agent/architecture/SOLUTION_MAP.md` & `.agent/architecture/PIPELINE_ALGORITHM.md`.
 3. **Load ONLY the Active Stage Playbook:**
-   - Stage 1 (`Core.*`) ➔ Read `.agent/playbooks/01_CORE.md` + active `domain_rules.md`
-   - Stage 2 (`Chabokyaar.Application`) ➔ Read `.agent/playbooks/02_APPLICATION.md` + active `domain_rules.md`
+   - Stage 0 (`Thought Intake / Core Brain-Dump`) ➔ Read `.agent/playbooks/00_THOUGHT_INTAKE.md` + `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` + target `.agent/blueprint/cores/Core.<Domain>.md` (supports **Mode A: Silent Capture** & **Mode B: Capture & Ask**).
+   - Stage 1 (`Core.*`) ➔ Read `.agent/playbooks/01_CORE.md` + `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` + **`.agent/blueprint/cores/Core.<Domain>.md`** (+ `Core.SharedKernel.md` if touched) + active `domain_rules.md`. **HARD GATE:** Reconcile all Core considerations & ask user about every `[OPEN]` decision BEFORE writing `Core.*` code!
+   - Stage 2 (`Chabokyaar.Application`) ➔ Read `.agent/playbooks/02_APPLICATION.md` + `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` + `.agent/blueprint/cores/Core.<Domain>.md` + active `domain_rules.md` (+ `views_spec.md` for DTO coverage)
    - Stage 3 (`Chabokyaar.UI`) ➔ Read `.agent/playbooks/03_UI_VIEWS.md` + `.agent/profile/resources-catalog.md` + `.agent/context/application-contracts.md` + active `views_spec.md`
    - Stage 4 (`Chabokyaar.Infrastructure`) ➔ **STOP** unless `UI Sign-Off` is `[x] APPROVED` in `.agent/state/FEATURES.md`. Then read `.agent/playbooks/04_INFRASTRUCTURE.md`.
 
 ## 2. Non-Negotiable Architecture Guardrails
-1. **Pipeline Order is Strictly:** `1. Core.*` ➔ `2. Chabokyaar.Application` ➔ `3. Chabokyaar.UI (+ In-Memory Fakes)` ⟲ *(User UI Iteration Loop)* ➔ **[HUMAN SIGN-OFF GATE]** ➔ `4. Chabokyaar.Infrastructure`.
-2. **Dependency Direction:**
-   - `Core.{Catalog,Inventory,Commerce,Treasury,Accounting}` have **ZERO** external NuGet dependencies and **ZERO** cross-project references (unless explicitly shared via `Core.SharedKernel` if introduced).
-   - `Chabokyaar.Application` references `Core.*` projects ONLY. Defines CQRS `Commands`, `Queries`, `DTOs`, Repository/Service `Ports` (Interfaces), and **In-Memory Fake Repositories** for Stage 3 UI testing.
+1. **Pipeline Order is Strictly:** `0. Core Thought Ledger (.agent/blueprint/cores/Core.<Domain>.md)` ➔ **[PRE-CODING CORE RECONCILIATION & Q&A GATE]** ➔ `1. Core.*` ➔ `2. Chabokyaar.Application` ➔ `3. Chabokyaar.UI (+ In-Memory Fakes)` ⟲ *(User UI Iteration Loop)* ➔ **[HUMAN SIGN-OFF GATE]** ➔ `4. Chabokyaar.Infrastructure`.
+2. **Dependency Direction & Cross-Domain Coordination:**
+   - `Core.{Catalog,Inventory,Commerce,Treasury,Accounting}` have **ZERO** external NuGet dependencies and **ZERO** cross-project references between `Core.*` modules (only `Core.SharedKernel` is allowed for approved primitives). Cross-domain references inside `Core.*` use value IDs + immutable historical snapshots only.
+   - `Chabokyaar.Application` references `Core.*` projects ONLY. Defines CQRS `Commands`, `Queries`, `DTOs`, Repository/Cross-Domain `Ports` (Interfaces), and **In-Memory Fake Repositories** for Stage 3 UI testing. **Never use deceptive `NoOp` adapters** that fake completion of unbuilt neighboring domains in UI.
    - `Chabokyaar.UI` (**WPF .NET 9**, RTL-First) has **ZERO** business logic and **ZERO** reference to `Chabokyaar.Infrastructure` or DB/ORM packages. Talks only via `IQueryHandler<TQuery, TResult>` and `ICommandHandler<TCommand, TResult>`.
    - **XAML Hard Rules:** Zero raw `#Hex` colors, zero `FontSize < 12` (base is `14px`), max **1** `Button.Primary` per view, `Text.TabularNumber` + Persian digits for all numbers/money, `4/8px` grid spacing, max 5 sidebar modules (`IPageRegistry` enforces this).
-3. **Human Blueprint Authority:** Never invent business rules or UI fields silently. Source of truth is `.agent/blueprint/`. If a requirement is ambiguous, ask the user or log an open question in `CURRENT.md`.
+3. **Human Blueprint, Core Decision Ledgers & Open ADR Authority:** Never invent business rules, cross-domain policies, or UI fields silently. Source of truth is `.agent/blueprint/` (`SYSTEM_DOMAINS_MAP.md`, per-Core ledgers in `.agent/blueprint/cores/Core.*.md`, and per-feature specs in `features/`). Before coding any `Core.<Domain>`, you **MUST** read its `cores/Core.<Domain>.md`, reconcile all rules/considerations, ask the user to resolve every `[OPEN]` decision (and any relevant open `ADR-01..04`), lock the user's answers as `[DECIDED]` in that file, and ONLY THEN write `Core.<Domain>` code.
 
 ## 3. End-of-Task State & Verification Protocol
 Before finishing your turn:

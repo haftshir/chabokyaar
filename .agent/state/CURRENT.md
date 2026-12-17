@@ -3,26 +3,27 @@
 > **قانون ایجنت:** این فایل تنها نقطهٔ شروع توست. پس از پایان هر تسک، این فایل را به‌روز کن تا ایجنت بعدی (در سشن جدید و با توکن صفر) دقیقاً بداند کجا هستیم. این فایل هرگز نباید از ۴۰ خط بیشتر شود.
 
 ## ۱. موقعیت فعال (Active Pointer)
-- **Active Domain / Module:** `Catalog` (`Core.Catalog` -> بخش `resources/catalog` در UI)
-- **Active Feature ID:** `CAT-01` (تعریف و مدیریت اقلام و کالاها / عطرها و واحدها)
-- **Active Pipeline Stage:** `STAGE 0 — WAITING FOR HUMAN BLUEPRINT` *(آمادهٔ دریافت توضیحات کاربر)*
-- **UI Sign-Off Status:** `[ ] NOT APPROVED` *(ساخت Infrastructure در این وضعیت اکیداً ممنوع است)*
+- **Active Phase / Focus:** `STAGE 0 — CORE THOUGHT INTAKE & ADR/LEDGER ALIGNMENT` *(تخلیه افکار در فایل‌های مجزای `cores/Core.*.md` پیش از کدنویسی هسته‌ها)*
+- **Candidate Wave-1 Starter:** `Core.Catalog` / `Core.Inventory` (`CAT-01` -> `INV-01`؛ منوط به نهایی‌سازی تصمیم‌های باز در `cores/` و `ADR-01..04`)
+- **UI Sign-Off Status:** `[ ] NOT APPROVED` *(ساخت Infrastructure اکیداً ممنوع است)*
 
-## ۲. فایل‌های مرجع این فیچر (فقط همین‌ها را بخوان)
-- **قوانین دامنه (توضیحات کاربر):** `.agent/blueprint/features/catalog-items/domain_rules.md`
-- **مشخصات صفحات UI (توضیحات کاربر):** `.agent/blueprint/features/catalog-items/views_spec.md`
-- **پلی‌بوک فعال:** پس از تکمیل Blueprint توسط کاربر، از `.agent/playbooks/01_CORE.md` شروع کن.
+## ۲. فایل‌های مرجع فعال (فقط همین‌ها را بخوان)
+- **پلی‌بوک تخلیه افکار (۲ حالته):** `.agent/playbooks/00_THOUGHT_INTAKE.md`
+- **صندوق‌های مجزای تصمیم‌نامهٔ هسته‌ها:** `.agent/blueprint/cores/Core.{SharedKernel,Catalog,Inventory,Commerce,Treasury,Accounting}.md`
+- **قانون اساسی بین‌دامنه‌ای و تصمیم‌های باز:** `.agent/blueprint/SYSTEM_DOMAINS_MAP.md`
+- **پیش‌نویس فیچر کاندید اول:** `.agent/blueprint/features/catalog-items/domain_rules.md` و `views_spec.md`
 
-## ۳. کارهای انجام‌شده در فیچر فعلی
-- [x] پوستهٔ پایهٔ `Chabokyaar.UI` و اسکلت کامل ۹ پروژهٔ Solution (`Core.SharedKernel`, `Core.Catalog`, `Core.Inventory`, `Core.Commerce`, `Core.Treasury`, `Core.Accounting`, `Chabokyaar.Application`, `Chabokyaar.UI`, `Chabokyaar.Infrastructure`) در `Chabokyaar.slnx` آماده و قابل بیلد است.
-- [ ] تکمیل Blueprint فیچر اول توسط کاربر
-- [ ] Stage 1: پیاده‌سازی `Core.Catalog` + تست‌های واحد دامنه
-- [ ] Stage 2: پیاده‌سازی Command/Query/DTO و `InMemory` فیک در `Chabokyaar.Application`
-- [ ] Stage 3: ساخت صفحات واقعی در `Chabokyaar.UI` و چرخهٔ اصلاح با کاربر تا دریافت `UI Sign-Off`
-- [ ] Stage 4: پیاده‌سازی دیتابیس و سرویس‌های واقعی در `Chabokyaar.Infrastructure`
+## ۳. کارهای انجام‌شده تا این لحظه
+- [x] پوستهٔ پایهٔ `Chabokyaar.UI`، اسکلت ۹ پروژهٔ `Chabokyaar.slnx` و سند مرجع بین‌دامنه‌ای `SYSTEM_DOMAINS_MAP.md` آماده است.
+- [x] سیستم «تخلیه افکار و تصمیم‌نامهٔ مجزای هسته‌ها» (`.agent/blueprint/cores/Core.*.md` + پلی‌بوک دوحالتهٔ `00_THOUGHT_INTAKE.md` + قفل پرسش اجباری پیش از کدنویسی در `01_CORE.md`) مستقر شد.
+- [ ] تخلیه افکار کاربر و نهایی‌سازی تصمیم‌های `[OPEN]` در فایل‌های `cores/Core.*.md` و `ADR-01..04`
+- [ ] عبور از دروازهٔ تطبیق `Core` و ورود به `Stage 1: Core`
 
 ## ۴. اقدام فوری بعدی (Next Immediate Action)
-1. از کاربر بپرس روی کدام ماژول/فیچر می‌خواهد کار را آغاز کند (پیشنهاد استاندارد طبق ترتیب وابستگی دامنه: `Core.Catalog` یا `Core.Treasury`) و فایل‌های `domain_rules.md` و `views_spec.md` آن فیچر را با توضیحات کاربر پر کن.
+1. دریافت افکار و ملاحظات کاربر برای هسته‌های هدف (مثلاً `Core.Catalog` و `Core.Inventory`) طبق `00_THOUGHT_INTAKE.md`، یا پرسش و نهایی‌سازی تصمیم‌های `[OPEN]` پیش از نوشتن کد `Core`.
 
-## ۵. ابهامات / سوالات باز از کاربر (Open Questions / Blockers)
-- واحد پول پایه در محاسبات دامنه و نمایش پیش‌فرض سیستم «تومان» باشد یا «ریال»؟
+## ۵. تصمیم‌های معماری باز نیازمند تایید کاربر (`Open ADRs`)
+- **`ADR-01` (مالکیت طرف‌حساب/`Party`):** در `Core.Commerce` بماند یا به عنوان مفهوم پایهٔ مشترک برای `Commerce`/`Treasury`/`Accounting` دیده شود؟
+- **`ADR-02` (`SharedKernel` و پول):** واحد پول پایه «ریال» باشد یا «تومان»؟ و چه شناسه‌ها/Value Objectهایی در `Core.SharedKernel` قرار بگیرند؟
+- **`ADR-03` (ترتیب موج ۱):** شروع موج اول با `CAT-01` ➔ `INV-01` تایید است؟
+- **`ADR-04` (رفتار شکست/یکپارچگی موج ۲):** تراکنش اتمیک یکپارچه (`All-or-Nothing`) یا وضعیت‌های مرحله‌ای مستقل (فاکتور / حواله انبار / تسویه خزانه)؟
