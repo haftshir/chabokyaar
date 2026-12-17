@@ -11,3 +11,4 @@
 
 [2026-12-16] [ARCH-03] [BLUEPRINT] [GEMINI-4-CARBON] Added .agent/blueprint/SYSTEM_DOMAINS_MAP.md (domain ownership boundaries, cross-domain port rules, anti-deceptive NoOp rule, two-wave roadmap & open ADRs 01-04) and wired AGENTS.md, playbooks, and state files.
 [2026-12-17] [ARCH-04] [CORE-LEDGERS] [GEMINI-4-CARBON] Added per-Core Thought Intake & Decision Ledger system (.agent/playbooks/00_THOUGHT_INTAKE.md with Silent-Capture & Capture-and-Ask modes, 6 separate .agent/blueprint/cores/Core.*.md files, template, and mandatory pre-coding reconciliation/Q&A gate in 01_CORE.md & AGENTS.md).
+[2026-12-17] [STATE] Reset the active pointer to Stage 0 with no selected feature; retained the roadmap, architecture and decision ledgers.
