@@ -15,7 +15,7 @@
 | `Core.Commerce` | Domain (Core) | مشتریان/مخاطبان، سفارش‌های فروش و خرید، فاکتور، تخفیف و اقلام سفارش | `operations/orders`, `operations/customers` | `[x]` اسکلت آماده |
 | `Core.Treasury` | Domain (Core) | خزانه، صندوق و حساب‌های بانکی، دریافت و پرداخت، چک‌ها، تعهدات و سررسیدها | `finance/treasury-overview`, `finance/commitments` | `[x]` اسکلت آماده |
 | `Core.Accounting` | Domain (Core) | کدینگ حسابداری، اسناد روزنامه (دوطرفه تراز)، دفاتر کل/معین/تفصیلی و دوره مالی | `finance/journals`, `analytics/reports` | `[x]` اسکلت آماده |
-| `Chabokyaar.Application` | Application (CQRS) | UseCaseها (`Commands`/`Queries`)، `DTO`ها، پورت‌ها (`IRepository`) و آداپتورهای `InMemory` | پل ارتباطی تمام ماژول‌ها با UI | `[x]` اسکلت آماده |
+| `Chabokyaar.Application` | Application (CQRS) | UseCaseها (`Commands`/`Queries`)، `DTO`ها، پورت‌ها (`IRepository`) و آداپتورهای `InMemory` | پل ارتباطی تمام ماژول‌ها با UI | `[x]` Stage 2 فیچر Platform تکمیل شد |
 | `Chabokyaar.Infrastructure` | Infrastructure | پیاده‌سازی واقعی دیتابیس، فایل، کش، چاپ و سرویس‌های بیرونی | بدون ارتباط مستقیم با UI (فقط در Composition Root) | `🔒` اسکلت خالی (قفل تا تایید UI) |
 
 ---
@@ -26,7 +26,7 @@
 
 | هستهٔ دامنه | فایل تصمیم‌نامه و صندوق افکار | وضعیت تصمیم‌نامه (`Foundation Status`) | مجوز ورود به کدنویسی `Stage 1` |
 |---|---|---|---|
-| `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..05`) | `[x]` Stage 1 تکمیل شد؛ منتظر دستور برای Stage 2 |
+| `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..05`) | `[x]` Stage 1 تکمیل شد |
 | `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[~]` دارای تصمیم باز (`SHK-D01..02` / `ADR-02`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`CAT-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`INV-D01..04`) | `🔒` منوط به پرسش و تایید کاربر |
@@ -45,6 +45,7 @@
 | کد فیچر | ماژول Core | عنوان فیچر | Blueprint کاربر | ۱. Core | ۲. App + DTO | ۳. UI + InMemory | ★ UI Sign-Off (تایید کاربر) | ۴. Infrastructure |
 |---|---|---|---|---|---|---|---|---|
 | `SHELL-00` | — | پوستهٔ پایه WPF، تم، ناوبری و کامپوننت‌ها | `[x]` | — | — | `[x]` | `[x]` | — |
+| `PLT-01` | `Core.Platform` | راه‌اندازی، ثبت‌نام اولیه و ورود | `[x]` | `[x]` | `[x]` | `[ ]` | `[ ]` | `🔒` |
 | `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[ ]` بدون مشخصات | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `INV-01` | `Core.Inventory` | موجودی انبار، ورود/خروج پایه و آستانه‌های هشدار | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `COM-01` | `Core.Commerce` *(ADR-01)* | مدیریت مشتریان و طرف‌حساب‌ها | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |

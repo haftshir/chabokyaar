@@ -17,4 +17,7 @@
   <Folder Name="/4. Infrastructure/">
     <Project Path="Chabokyaar.Infrastructure/Chabokyaar.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="tests/Chabokyaar.Application.UnitTests/Chabokyaar.Application.UnitTests.csproj" />
+  </Folder>
 </Solution>
