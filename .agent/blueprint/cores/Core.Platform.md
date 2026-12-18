@@ -13,7 +13,7 @@
   - تعریف صندوق/بانک/کارتخوان (متعلق به `Core.Treasury`)
   - تعریف انبارها (متعلق به `Core.Inventory`)
   - تعریف کالا و جستجوی عطرها (متعلق به `Core.Catalog`)
-  - اجرای واقعی پروسس `pocketbase.exe`، خواندن/نوشتن فایل JSON روی دیسک و اتصال واقعی به SQLite (در `Stage 1..3` با `InMemory` شبیه‌سازی می‌شود و پیاده‌سازی واقعی صرفاً در `Stage 4` داخل `Chabokyaar.Infrastructure` قرار می‌گیرد).
+  - اجرای واقعی پروسس `pocketbase.exe`، خواندن/نوشتن فایل JSON روی دیسک و اتصال واقعی به SQLite (در `Stage 1..4` با `InMemory` شبیه‌سازی می‌شود و پیاده‌سازی واقعی صرفاً در `Stage 5` داخل `Chabokyaar.Infrastructure` قرار می‌گیرد).
 
 ---
 
@@ -22,7 +22,7 @@
 | کد | عنوان و شرح دقیق قانون دامنه | تأثیر مستقیم بر طراحی `Core.Platform` | وضعیت پیاده‌سازی در کد |
 |---|---|---|---|
 | `PLT-R01` | **احراز هویت پایه با PIN 4 تا 6 رقمی:** در نسخه فعلی ورود کاربران با نام کاربری و PIN عددی ۴ تا ۶ رقمی است (نه پسورد). ساختار `User` باید توسعه‌پذیر باشد تا در نسخه‌های بعدی `PasswordHash` نیز پشتیبانی شود. | Value Object به نام `PinCode` (اعتبارسنجی ۴ تا ۶ رقم عددی) و نگهداری `PinHash` و `PasswordHash?` روی موجودیت `User`. | `[x] Implemented — اعتبارسنجی PIN و مدل اعتبارنامه؛ هش‌کردن و یکتایی نام کاربری در Application` |
-| `PLT-R02` | **ذخیره‌سازی کاربران در کالکشن اختصاصی:** در فاز Infrastructure کاربران در یک کالکشن اختصاصی جدید در PocketBase (مثلاً `app_users`) ذخیره می‌شوند و محدودیت پسورد ۸ کاراکتری کلکشن پیش‌فرض PocketBase را ندارند. | مدل `User` مستقل از محدودیت‌های Auth پیش‌فرض PocketBase طراحی می‌شود. | `[x] Implemented — مدل مستقل کاربر؛ کالکشن در Stage 4` |
+| `PLT-R02` | **ذخیره‌سازی کاربران در کالکشن اختصاصی:** در فاز Infrastructure کاربران در یک کالکشن اختصاصی جدید در PocketBase (مثلاً `app_users`) ذخیره می‌شوند و محدودیت پسورد ۸ کاراکتری کلکشن پیش‌فرض PocketBase را ندارند. | مدل `User` مستقل از محدودیت‌های Auth پیش‌فرض PocketBase طراحی می‌شود. | `[x] Implemented — مدل مستقل کاربر؛ کالکشن در Stage 5` |
 | `PLT-R03` | **چرخه راه‌اندازی و تشخیص ثبت‌نام:** وضعیت ثبت‌نام قبلی از روی وجود فایل پیکربندی `%LocalAppData%\Chabokyaar\ChabokyaarConfiguration.json` تشخیص داده می‌شود. در صورت وجود -> فرم لاگین؛ در صورت نبودن -> ویزارد ثبت‌نام اولیه (Onboarding). | قرارداد `IAppConfigurationStore` و مدل `AppConfiguration` در لایه Application. | `[x] Implemented — تصمیم خالص `OnboardingState`؛ قرارداد پیکربندی در Stage 2` |
 | `PLT-R04` | **ورود مستقیم پس از ثبت‌نام:** پس از اتمام موفق ویزارد ثبت‌نام (اطلاعات کسب‌وکار + حساب‌های خزانه/حسابداری + انبارها + یوزر مدیر)، کاربر مستقیماً وارد داشبورد اصلی می‌شود و فرم لاگین نمایش داده نمی‌شود. | ایجاد `UserSession` فعال در انتهای `CompleteOnboardingCommand`. | `[ ] Stage 2 — ساخت نشست و هماهنگی تکمیل ویزارد` |
 | `PLT-R05` | **مسیرهای پیش‌فرض دو دیتابیس (قابل تنظیم در JSON):** دیتابیس مرجع ۱۴۰ هزار عطر در `%ProgramData%\Chabokyaar\fragrance.db` و سرور PocketBase (`pocketbase.exe`, `pb_data`, `pb_migrations`, `pb_hooks`) در `%LocalAppData%\Chabokyaar\server` قرار دارند و هر دو مسیر در `ChabokyaarConfiguration.json` قابل تغییرند. | نگهداری مسیرها و آدرس اتصال در `AppConfiguration`؛ بدون Hardcode کردن مسیر در Core. | `[ ] Stage 2 — `AppConfiguration` و قرارداد مسیرها` |

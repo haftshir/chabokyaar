@@ -1,13 +1,13 @@
 # الگوریتم و ماشین وضعیت پیشبرد فیچرها (`PIPELINE_ALGORITHM.md`)
 
 > **فلسفهٔ معماری چابک‌یار:** لایهٔ `UI` و تجربهٔ کاربری ممکن است بارها توسط کاربر بازبینی و تغییر کند و این تغییرات مستقیماً روی فیلدهای `DTO`، `Application` و گاهی قوانین `Core` اثر می‌گذارد. بنابراین ساخت `Infrastructure` (دیتابیس، جدول، Migration) پیش از تثبیت ۱۰۰ درصدی UI اتلاف وقت و عامل بدهی فنی است.
-> **راهبرد دو موجی (رجوع به `.agent/blueprint/SYSTEM_DOMAINS_MAP.md`):** در **موج اول (Walking Skeletons)**، برش پایه و مستقل هر دامنه از مراحل ۰ تا ۳ عبور می‌کند تا کل اسکلت سیستم در UI دیده شود (بدون ساخت `NoOp` گمراه‌کننده برای دامنه‌های همسایه). در **موج دوم (Deep Vertical Slices)**، زنجیره‌های یکپارچگی بین‌دامنه‌ای در `Chabokyaar.Application` تکمیل می‌شوند و تنها پس از `UI Sign-Off` هر فیچر وارد مرحلهٔ ۴ (`Infrastructure`) می‌شویم.
+> **راهبرد دو موجی (رجوع به `.agent/blueprint/SYSTEM_DOMAINS_MAP.md`):** در موج اول، برش‌های مستقل پس از تأیید طرح در Stage 3 در Stage 4 اجرا می‌شوند. در موج دوم، یکپارچگی بین دامنه‌ها در Application تکمیل می‌شود. ورود هر فیچر به Stage 5 فقط پس از `UI Sign-Off` مجاز است.
 
 ---
 
-## ۱. نمودار ماشین وضعیت ۴ مرحله‌ای (The 4-Stage Pipeline)
+## ۱. نمودار ماشین وضعیت ۵ مرحله‌ای (Stage 0 آماده‌سازی است)
 
-هر فیچر (Vertical Slice) الزاماً از چپ به راست حرکت می‌کند و دارای یک **حلقهٔ تکرار چابک** بین مراحل ۱ تا ۳ است:
+هر فیچر از مرحلهٔ آماده‌سازی و مراحل زیر عبور می‌کند. بازخورد ممکن است فیچر را به مراحل ۱ تا ۳ برگرداند:
 
 ```text
 [STAGE 0-A: Core Thought Intake & Decision Ledger]  (هر زمان که ایده/دغدغه جدیدی به ذهن کاربر برسد)
@@ -25,30 +25,34 @@
    .agent/blueprint/features/<feat>/ (domain_rules.md + views_spec.md)
           │
           ▼
-[STAGE 1: Core.<Domain>] ◄─────────────────────────────┐
-   ساخت/توسعه Entities, ValueObjects, Domain Rules      │
-   بر اساس Core.<Domain>.md + domain_rules.md           │
-   + Unit Tests (بدون هیچ پکیج خارجی)                  │
-          │                                            │
-          ▼                                            │ (در صورت نیاز به تغییر منطق/فیلد
-[STAGE 2: Chabokyaar.Application] ◄────────────────────┤  پس از تست بصری UI توسط کاربر)
-   ساخت Commands, Queries, DTOs, Ports                 │
-   + ★ InMemoryFakeRepository (با دیتای واقعی فارسی)   │
-   + اجرای اسکریپت sync-app-contracts.py               │
-          │                                            │
-          ▼                                            │
-[STAGE 3: Chabokyaar.UI (Connected to InMemory)] ──────┘
+[STAGE 1: Core.<Domain>]
+   مدل دامنه و تست‌های واحد
+          │
+          ▼
+[STAGE 2: Chabokyaar.Application]
+   قراردادها، Handlerها، پورت‌ها و Fakes؛ همگام‌سازی رادار قراردادها
+          │
+          ▼
+[STAGE 3: UI UX Creation]
+   بررسی پوسته و قراردادها، مسیر کاربر، طرح بصری و پرسش از کاربر
+          │
+          ▼
+   🛑 [HUMAN DESIGN APPROVAL] 🛑
+   بدون تأیید طرح یا با شکاف مسدودکننده: ماندن در Stage 3 یا رفع شکاف در Stage 1/2
+          │
+          ▼
+[STAGE 4: Chabokyaar.UI (Connected to InMemory)]
    ساخت ViewModels, Views (.xaml), DesignData, IUIModule
    اجرای واقعی برنامه و تعامل زنده کاربر با فرم‌ها و جداول!
           │
           ▼
    🛑 [HUMAN UI SIGN-OFF GATE] 🛑
    آیا کاربر صراحتاً اعلام کرد: «این فیچر نهایی و تایید است»؟
-     ├── خیر ──> برگشت به Stage 3 (یا 2 یا 1) و اعمال اصلاحات فوری بدون دردسر دیتابیس
+     ├── خیر ──> اصلاح Stage 4؛ برای تغییر طرح یا قرارداد، بازگشت به مرحلهٔ مربوط
      └── بله ──> ثبت `[x]` در ستون UI Sign-Off فایل FEATURES.md
                     │
                     ▼
-[STAGE 4: Chabokyaar.Infrastructure]
+[STAGE 5: Chabokyaar.Infrastructure]
    پیاده‌سازی واقعی Repositoryها، جداول دیتابیس، کوئری‌های بهینه و تست یکپارچگی
    (جایگزینی یک‌خطی InMemory با Infrastructure در DI بدون تغییر حتی ۱ خط در UI یا Core!)
 ```
@@ -75,26 +79,31 @@
 - **خروجی الزامی:**
   1. اینترفیس پورت‌ها (`I...Repository`).
   2. قراردادهای `Command`، `Query`، `DTO` و `Handler`های مربوطه.
-  3. **کلاس `InMemory...Repository` در پوشهٔ `Fakes/`** با ۵ تا ۱۰ رکورد دادهٔ اولیهٔ واقع‌گرایانهٔ فارسی (Seed Data) تا وقتی مرحله ۳ اجرا شد، کاربر واقعاً بتواند آیتم جدید ثبت کند، ویرایش کند، حذف کند، جستجو کند و نتیجه را زنده در برنامه ببیند!
+  3. **کلاس `InMemory...Repository` در پوشهٔ `Fakes/`** با ۵ تا ۱۰ رکورد دادهٔ اولیهٔ واقع‌گرایانهٔ فارسی برای بازبینی نسخهٔ اجرایی در Stage 4.
   4. اجرای دستور `python .agent/scripts/sync-app-contracts.py` برای به‌روزرسانی رادار قراردادها.
 - **شرط عبور (Gate 2):** بیلد تمیز `Chabokyaar.Application` + پاس شدن تست‌های UseCase + به‌روز شدن `.agent/context/application-contracts.md`. آپدیت `CURRENT.md` به `STAGE 3`.
 
-### مرحله ۳: رابط کاربری و چرخهٔ تکرار با کاربر (`STAGE 3: Chabokyaar.UI`)
-- **فایل‌های مجاز برای خواندن:** `CURRENT.md` + `03_UI_VIEWS.md` + `.agent/profile/resources-catalog.md` + `.agent/context/application-contracts.md` + `views_spec.md`. *(خواندن کدهای درونی `Core.*` یا `Resources/*.xaml` ممنوع است!)*
+### مرحله ۳: طراحی تجربه و رابط کاربری (`UI UX Creation`)
+- **روال:** طبق [پلی‌بوک طراحی](../playbooks/03_UI_UX_CREATION.md)، ابتدا شواهد موجود را بررسی کن، مسیرها/نماها/وابستگی‌ها را پیشنهاد بده و تصمیم‌های باز را بپرس.
+- **خروجی:** `ui_ux_design.md` و طرح بصری فرم‌ها در پوشهٔ فیچر؛ نسخهٔ اولیه `DRAFT — NOT APPROVED`. کد محصول تغییر نمی‌کند.
+- **شرط عبور (Gate 3):** تأیید صریح نسخه و دامنهٔ طرح پس از رفع موارد مسدودکننده و ثبت `UI UX Design Approval` برای فیچر.
+
+### مرحله ۴: رابط کاربری و چرخهٔ تکرار با کاربر (`Chabokyaar.UI`)
+- **ورودی:** `CURRENT.md`، [پلی‌بوک پیاده‌سازی](../playbooks/04_UI_VIEWS.md)، طرح تأییدشده، `views_spec.md`، رادار قراردادها و کاتالوگ طراحی. فقط بخش‌های مرتبط پوسته را بررسی کن.
 - **خروجی الزامی:**
   1. ساخت `ViewModel` (ارث‌بری از `PageViewModelBase`) + فایل `*.DesignData.cs`.
   2. ساخت `View` (`.xaml`) با رعایت کامل بلوپرینت نوروساینس، تایپوگرافی `14px`، اعداد فارسی `Text.TabularNumber` و ۴ وضعیت نما (`Loading, Empty, Error, Loaded`).
-  3. ثبت صفحه در `IUIModule` مربوطه (و جایگزینی `Placeholder` متناظر در `BuiltInModules.cs`) + اتصال Handlerها به نسخهٔ `InMemory` لایهٔ Application.
+  3. پیاده‌سازی مسیرهای طرح، با ثبت در `IUIModule` هرجا طرح و پوسته نیاز دارند، و اتصال Handlerها به نسخهٔ `InMemory` لایهٔ Application.
 - **پروتکل تغییر در حلقهٔ بازخورد (Iteration Protocol):**
   - وقتی کاربر پس از دیدن UI تغییر خواست:
     1. ابتدا خواستهٔ جدید کاربر را در `views_spec.md` (و اگر منطقی بود در `domain_rules.md`) ثبت/اصلاح کن تا مستندات همیشه به‌روز بماند.
-    2. اگر تغییر فقط ظاهری/چیدمانی است ➔ فقط در `Chabokyaar.UI` اعمال کن.
-    3. اگر تغییر نیاز به فیلد جدید در جدول/فرم یا محاسبهٔ جدید دارد ➔ **هرگز فرمول تجاری در ViewModel ننویس!** به عقب برگرد (`Core` -> `Application DTO & InMemory` -> `sync-app-contracts.py` -> `UI`) و همه را تمیز اصلاح کن.
-- **شرط عبور (Gate 3 — قفل انسانی):** کاربر باید برنامه را ببیند و صراحتاً بگوید تایید است (`Sign-Off`).
+    2. اصلاح برای تطبیق با طرح مصوب در Stage 4 انجام می‌شود. تغییر طرح، تأییدهای تحت تأثیر را دوباره باز می‌کند و به Stage 3 برمی‌گردد.
+    3. شکاف دامنه یا قرارداد ابتدا در Stage 1 یا 2 رفع می‌شود؛ سپس طرح بازبینی و دوباره تأیید می‌شود. منطق تجاری به ViewModel منتقل نمی‌شود.
+- **شرط عبور (Gate 4):** کاربر نسخهٔ اجرایی را با دادهٔ حافظه ببیند و صراحتاً تأیید کند؛ نتیجه را در ستون `UI Sign-Off` ثبت کن.
 
-### مرحله ۴: زیرساخت نهایی (`STAGE 4: Chabokyaar.Infrastructure`)
+### مرحله ۵: زیرساخت نهایی (`Chabokyaar.Infrastructure`)
 - **پیش‌نیاز مطلق:** تیک خوردن `[x]` در ستون `UI Sign-Off` جدول `.agent/state/FEATURES.md`.
-- **فایل‌های مجاز برای خواندن:** `CURRENT.md` + `04_INFRASTRUCTURE.md` + اینترفیس‌های پوشهٔ `Ports/` در `Chabokyaar.Application` و موجودیت‌های `Core.*`.
+- **فایل‌های مجاز برای خواندن:** `CURRENT.md` + `05_INFRASTRUCTURE.md` + اینترفیس‌های پوشهٔ `Ports/` در `Chabokyaar.Application` و موجودیت‌های `Core.*`.
 - **خروجی الزامی:** ساخت جداول/مدل‌های دیتابیس، پیاده‌سازی Repositoryهای واقعی، نوشتن Integration Test و جایگزین کردن ثبت DI از `InMemory` به `Infrastructure`.
 
 ---

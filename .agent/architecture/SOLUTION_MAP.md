@@ -15,7 +15,7 @@ Chabokyaar/
 │   ├── state/                         # CURRENT.md, FEATURES.md, HISTORY.md
 │   ├── blueprint/                     # 00_DOMAIN_VISION.md, SYSTEM_DOMAINS_MAP.md, پوشهٔ cores/Core.*.md و پوشهٔ features/
 │   ├── architecture/                  # نقشه Solution، الگوریتم پیشبرد و روتینگ مدل‌ها
-│   ├── playbooks/                     # پلی‌بوک تخلیه افکار (00_THOUGHT_INTAKE) + ۴ مرحله کدنویسی (01..04)
+│   ├── playbooks/                     # پلی‌بوک تخلیه افکار (00_THOUGHT_INTAKE) + ۵ مرحلهٔ پیشبرد (01..05)
 │   ├── profile/                       # کاتالوگ خودکار منابع XAML (resources-catalog.md)
 │   ├── context/                       # رادار خودکار قراردادهای CQRS (application-contracts.md)
 │   └── scripts/                       # اسکریپت‌های همگام‌ساز کاتالوگ XAML و قراردادهای App
@@ -30,7 +30,7 @@ Chabokyaar/
 │
 ├── Chabokyaar.Application/            # لایهٔ UseCaseها (CQRS)، DTOها، اینترفیس‌ها (Ports) و Fakes حافظه (InMemory)
 ├── Chabokyaar.UI/                     # پوستهٔ دسکتاپ WPF (.NET 9 - net9.0-windows)
-├── Chabokyaar.Infrastructure/         # پیاده‌سازی واقعی دیتابیس، ORM، فایل و سرویس‌های بیرونی (فاز ۴ نهایی)
+├── Chabokyaar.Infrastructure/         # پیاده‌سازی واقعی دیتابیس، ORM، فایل و سرویس‌های بیرونی (فاز ۵ نهایی)
 │
 └── tests/                             # تست‌های واحد دامنه، Application و تست معماری
     ├── Core.UnitTests/
@@ -38,7 +38,7 @@ Chabokyaar/
 ```
 
 > **نکتهٔ پیکربندی Composition Root (نقطهٔ اتصال DI):**
-> تا زمانی که در فازهای ۱ تا ۳ هستیم، `Chabokyaar.UI` فقط از آداپتورهای `InMemory` درون `Chabokyaar.Application` (یا یک متد Extension مثل `services.AddApplicationInMemory()`) تغذیه می‌شود. در فاز ۴ که `Chabokyaar.Infrastructure` ساخته شد، یا یک پروژهٔ سبک راه‌انداز (`Chabokyaar.Bootstrapper` / `Host`) هر سه را سیم‌کشی می‌کند و یا تنها در نقطهٔ `App.xaml.cs` ثبت DI انجام می‌شود، به شرطی که هیچ ViewModel یا کلاسی در `Chabokyaar.UI` اجازهٔ `using Chabokyaar.Infrastructure...` نداشته باشد.
+> تا زمانی که در فازهای ۱ تا ۴ هستیم، `Chabokyaar.UI` فقط از آداپتورهای `InMemory` درون `Chabokyaar.Application` (یا یک متد Extension مثل `services.AddApplicationInMemory()`) تغذیه می‌شود. در فاز ۵ که `Chabokyaar.Infrastructure` ساخته شد، یا یک پروژهٔ سبک راه‌انداز (`Chabokyaar.Bootstrapper` / `Host`) هر سه را سیم‌کشی می‌کند و یا تنها در نقطهٔ `App.xaml.cs` ثبت DI انجام می‌شود، به شرطی که هیچ ViewModel یا کلاسی در `Chabokyaar.UI` اجازهٔ `using Chabokyaar.Infrastructure...` نداشته باشد.
 
 ---
 
@@ -84,7 +84,7 @@ Chabokyaar.Application/
 │   │   ├── Queries/       # مثلاً GetCatalogItemsQuery.cs + Handler
 │   │   ├── DTOs/          # مثلاً CatalogItemRowDto.cs, CatalogItemDetailDto.cs
 │   │   ├── Ports/         # مثلاً ICatalogItemRepository.cs
-│   │   └── Fakes/         # ★ InMemoryCatalogItemRepository.cs (همراه با Seed Data فارسی برای تست UI در فاز ۳!)
+│   │   └── Fakes/         # ★ InMemoryCatalogItemRepository.cs (همراه با Seed Data فارسی برای تست UI در فاز ۴!)
 │   ├── Inventory/         # (همین ۵ زیرپوشه: Commands, Queries, DTOs, Ports, Fakes)
 │   ├── Commerce/
 │   ├── Treasury/
@@ -107,7 +107,7 @@ Chabokyaar.Application/
 
 *(علاوه بر این ۵ مورد، دو ماژول پنهان از سایدبار یعنی `hub` برای پیشخوان خانه و `system` برای تنظیمات در `BuiltInModules.cs` وجود دارند).*
 
-### د) ساختار درونی `Chabokyaar.Infrastructure` (فقط در فاز ۴ پس از تایید نهایی UI)
+### د) ساختار درونی `Chabokyaar.Infrastructure` (فقط در فاز ۵ پس از تایید نهایی UI)
 ```text
 Chabokyaar.Infrastructure/
 ├── Persistence/

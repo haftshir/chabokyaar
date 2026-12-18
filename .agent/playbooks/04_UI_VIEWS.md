@@ -1,11 +1,12 @@
-# پلی‌بوک مرحله ۳: قوانین تولید View و ViewModel در WPF .NET 9 (`03_UI_VIEWS.md`)
+# پلی‌بوک مرحله ۴: قوانین تولید View و ViewModel در WPF .NET 9 (`04_UI_VIEWS.md`)
 
 > **محدودهٔ اعمال:** پروژهٔ `Chabokyaar.UI` (`net9.0-windows`, WPF, RTL-First, `CommunityToolkit.Mvvm`).
-> **صرفه‌جویی در توکن:** پیش از ساخت یا ویرایش هر نما، **فقط** این ۴ فایل را بخوان و **هرگز** ۱۸ فایل خام پوشهٔ `Chabokyaar.UI/Resources/**/*.xaml` یا کدهای درونی `Core.*` را باز نکن:
+> **دروازه:** قبل از کدنویسی، تأیید نسخه و دامنهٔ `ui_ux_design.md` و تیک `UI UX Design Approval` را در `FEATURES.md` بررسی کن. بدون این دو، به Stage 3 برگرد.
+> **ورودی‌ها:** پیش از ساخت یا ویرایش نما، این فایل‌ها و فقط بخش‌های مرتبط پوسته را بخوان. منابع خام XAML و کد درونی Core را باز نکن:
 > 1. `.agent/blueprint/features/<active>/views_spec.md` (توضیحات کاربر برای این صفحه)
 > 2. `.agent/profile/resources-catalog.md` (فهرست تمام کلیدهای مجاز رنگ، فونت، استایل و آیکون)
 > 3. `.agent/context/application-contracts.md` (امضای دقیق تمام Command/Query/DTOهای آماده)
-> 4. همین فایل (`03_UI_VIEWS.md`)
+> 4. همین فایل و طرح تأییدشدهٔ فیچر (`ui_ux_design.md`)
 
 ---
 
@@ -71,16 +72,17 @@
 
 ---
 
-## ۴. پروتکل حلقهٔ بازخورد کاربر در Stage 3 (UI Iteration & Contract Gap)
+## ۴. پروتکل حلقهٔ بازخورد کاربر در Stage 4 (UI Iteration & Contract Gap)
 
 در این مرحله کاربر برنامه را با داده‌های `InMemory` باز می‌کند و بارها تغییر می‌خواهد:
+- اصلاحی که UI را به طرح مصوب منطبق می‌کند در همین مرحله انجام می‌شود. تغییر طرح مصوب (مسیر، فرم، خطا، مالکیت یا قرارداد) به Stage 3 برمی‌گردد و تأییدهای تحت تأثیر را از اعتبار می‌اندازد. شکاف دامنه/قرارداد ابتدا در Stage 1/2 رفع می‌شود و سپس طرح بازبینی می‌شود.
 - اگر کاربر فیلد، محاسبه یا ستونی خواست که در `application-contracts.md` وجود ندارد:
-  - **حالت الف (وقتی در حال توسعهٔ یکپارچهٔ چابک‌یار هستی):**** هرگز فرمول تجاری در ViewModel ننویس!** ابتدا `views_spec.md` را آپدیت کن، سپس یک پله به `Core` / `Chabokyaar.Application` برگرد، فیلد را به `DTO` و `InMemory...Repository` اضافه کن، `python .agent/scripts/sync-app-contracts.py` را بزن و آن را در UI نمایش بده.
+  - **حالت الف (توسعهٔ یکپارچه):** شکاف را در `views_spec.md` ثبت کن و طبق مسیر بازگشت بالا رفع کن. پس از به‌روزرسانی قراردادها، رادار Application را همگام کن. منطق تجاری در ViewModel قرار نمی‌گیرد.
   - **حالت ب (اگر کاربر صریحاً تو را فقط به پوشهٔ `Chabokyaar.UI` محدود کرده است):** صفحه را با `*.DesignData.cs` کامل کن و یک گزارش ساختاریافتهٔ `Contract Gap` با امضای پیشنهادی C# به کاربر بده.
 
 ---
 
-## ۵. دروازهٔ راستی‌آزمایی و چک‌لیست تحویل Stage 3
+## ۵. دروازهٔ راستی‌آزمایی و چک‌لیست تحویل Stage 4
 
 پیش از تحویل صفحه به کاربر برای بازبینی:
 1. اگر استایلی در `Resources/` اضافه شده: `python .agent/scripts/sync-resources-catalog.py`
@@ -89,4 +91,4 @@
    dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj -nologo
    ```
 3. ممیزی سریع: حداکثر ۱ `Button.Primary`؟ بدون `#Hex`؟ سایز فونت ≥ `12px` (پایه `14px`)؟ اعداد فارسی + `Text.TabularNumber`؟ ۴ وضعیت نما (`Busy/Empty/Error/Loaded`)؟
-4. در `CURRENT.md` وضعیت را روی `STAGE 3 — AWAITING USER UI REVIEW & SIGN-OFF` بگذار و **منتظر تایید نهایی کاربر بمان** (هرگز خودسرانه وارد مرحلهٔ ۴ و ساخت `Infrastructure` نشو!).
+4. سناریوهای پذیرش طرح را روی نسخهٔ اجرایی با `InMemory` بررسی و برای بازبینی به کاربر نشان بده. در `CURRENT.md` وضعیت را روی `STAGE 4 — AWAITING USER UI REVIEW & SIGN-OFF` بگذار. فقط با تأیید صریح نسخهٔ اجرایی، `UI Sign-Off` را ثبت کن و وارد Stage 5 شو.

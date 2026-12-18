@@ -1,7 +1,7 @@
 # پلی‌بوک مرحله ۲: لایهٔ Application و آداپتورهای InMemory (`02_APPLICATION.md`)
 
 > **محدودهٔ اعمال:** پروژهٔ `Chabokyaar.Application`
-> **نقش حیاتی این لایه در الگوریتم شما:** این لایه علاوه بر UseCaseها (`Commands` / `Queries`) و `DTO`ها، موظف است **پیاده‌سازی موقت در حافظه (`InMemory...Repository`)** را هم بسازد تا در مرحلهٔ ۳ (UI)، برنامه بدون نیاز به دیتابیس و Infrastructure کاملاً زنده اجرا شود و کاربر بتواند بارها UI و فیلدها را تست و تغییر دهد!
+> این لایه UseCaseها، DTOها و آداپتورهای حافظه را آماده می‌کند تا پس از تأیید طرح در Stage 3، برنامه در Stage 4 بدون دیتابیس قابل آزمون باشد.
 
 ---
 
@@ -36,14 +36,14 @@
 
 ---
 
-## ۳. قانون الزامی ساخت `InMemory` Fake برای مرحله ۳ (UI Sandbox)
+## ۳. قانون الزامی ساخت `InMemory` Fake برای مرحله ۴ (UI Sandbox)
 
 در پوشهٔ `Chabokyaar.Application/Modules/<Module>/Fakes/` برای هر پورت (`I...Repository`) یک کلاس `InMemory...Repository` بساز که:
 1. به صورت **Singleton** در حافظه ثبت شود (با `ConcurrentDictionary` یا `lock` ساده) تا وقتی کاربر در صفحهٔ فرم یک رکورد جدید ثبت می‌کند و به صفحهٔ لیست برمیگردد، رکورد جدید واقعاً در جدول دیده شود!
 2. در سازندهٔ خود دارای **۵ تا ۸ رکورد دادهٔ اولیهٔ واقع‌گرایانهٔ فارسی (`SeedData`)** متناسب با کسب‌وکار چابک‌یار باشد تا جداول، کارت‌های KPI و فیلترها از لحظهٔ اول قابل تست بصری باشند.
 3. در فایل `Chabokyaar.Application/DependencyInjection.cs` دو متد واضح ارائه بده:
    - `AddChabokyaarApplication()` ← ثبت تمام CommandHandlerها و QueryHandlerها.
-   - `AddChabokyaarInMemoryFakes()` ← ثبت تمام `InMemory...Repository`ها برای فاز ۳ (که در فاز ۴ با یک خط `AddChabokyaarInfrastructure()` جایگزین خواهد شد).
+   - `AddChabokyaarInMemoryFakes()` ← ثبت آداپتورهای حافظه برای Stage 4؛ جایگزینی با زیرساخت واقعی در Stage 5.
 
 ---
 
@@ -58,4 +58,4 @@
   ```
   *(فایل `.agent/context/application-contracts.md` را چک کن تا مطمئن شوی همهٔ قراردادهای جدید در جدول استخراج شده‌اند).*
 - [ ] آیا بیلد و تست‌های واحد `Chabokyaar.Application` با `0 Error, 0 Warning` پاس شدند؟
-- [ ] `CURRENT.md` را به `STAGE 3: UI_VIEWS` تغییر بده و ۱ خط به `HISTORY.md` اضافه کن.
+- [ ] `CURRENT.md` را به `Stage 3 — UI UX Creation` تغییر بده و ۱ خط به `HISTORY.md` اضافه کن.
