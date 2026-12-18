@@ -101,10 +101,11 @@ public sealed class CatalogItem
 
 ## ۴. دروازهٔ خروج از مرحله ۱ (Stage 1 Exit Checklist)
 
-پیش از تغییر وضعیت `CURRENT.md` به `STAGE 2` (یا آغاز تعریف فیچرهای روی این Core):
+پیش از تغییر وضعیت `CURRENT.md` به `Stage 2A — Application Workflow Design` (یا آغاز تعریف فیچرهای روی این Core):
 - [ ] آیا تمام ملاحظات و تصمیم‌های فایل `.agent/blueprint/cores/Core.<Domain>.md` با کاربر نهایی شده و هیچ آیتم `[OPEN]` مسدودکننده‌ای باقی نمانده است؟
 - [ ] آیا تمام قوانین قطعی در `cores/Core.<Domain>.md` (و `blueprint/features/<active>/domain_rules.md` برای فیچر فعال) در کلاس‌های `Core` پیاده‌سازی و تیک `[x] Implemented` خورده‌اند؟
 - [ ] آیا پروژهٔ `Core.<Domain>` هیچ وابستگی غیرمجازی ندارد؟
 - [ ] آیا تست‌های واحد (`Unit Tests`) برای حالت‌های موفق و خطاهای دامنه نوشته شده و با `dotnet test` پاس می‌شوند؟
 - [ ] آیا بیلد با `0 Error, 0 Warning` انجام شد؟
+- [ ] اگر این پیاده‌سازی برای فیچر مشخصی است، مسیر و نام انواع و قواعد Core و تست‌های مربوط را در `blueprint/features/<feat>/feature_map.md` ثبت کن.
 - [ ] وضعیت هسته در جدول ۰ فایل `FEATURES.md` و وضعیت `CURRENT.md` را به‌روز کن و ۱ خط به `HISTORY.md` اضافه کن.

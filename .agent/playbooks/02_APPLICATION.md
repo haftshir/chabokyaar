@@ -1,6 +1,7 @@
-# پلی‌بوک مرحله ۲: لایهٔ Application و آداپتورهای InMemory (`02_APPLICATION.md`)
+# پلی‌بوک مرحلهٔ ۲B: ساخت Application و آداپتورهای InMemory
 
 > **محدودهٔ اعمال:** پروژهٔ `Chabokyaar.Application`
+> **دروازه:** پیش از کدنویسی، نسخه و دامنهٔ مصوب `application_workflows.md` و تیک `Application Workflow Approval` در `FEATURES.md` را بررسی کن. اگر قرارداد موردنیاز رفتار مصوب را عوض می‌کند، به Stage 2A برگرد.
 > این لایه UseCaseها، DTOها و آداپتورهای حافظه را آماده می‌کند تا پس از تأیید طرح در Stage 3، برنامه در Stage 4 بدون دیتابیس قابل آزمون باشد.
 
 ---
@@ -11,6 +12,7 @@
 3. `.agent/blueprint/cores/Core.<Domain>.md` *(برای رعایت تصمیم‌های قفل‌شدهٔ هسته و یادداشت‌های مرزی `Cross-Core Touchpoints`)*
 4. `.agent/blueprint/features/<active>/domain_rules.md`
 5. `.agent/blueprint/features/<active>/views_spec.md` *(برای اینکه مطمئن شوی `DTO`ها، فیلترهای `Query` و فیلدهای `Command` دقیقاً تمام نیازهای صفحهٔ UI را پوشش می‌دهند و کسری قرارداد یا `Contract Gap` پیش نمی‌آید).*
+6. `.agent/blueprint/features/<active>/application_workflows.md` *(نسخهٔ مصوب: مبنای رفتار Handlerها و سناریوهای تست).*
 
 ---
 
@@ -47,10 +49,11 @@
 
 ---
 
-## ۴. دروازهٔ خروج از مرحله ۲ (Stage 2 Exit Checklist)
+## ۴. دروازهٔ خروج از مرحلهٔ ۲B
 
 پیش از تغییر وضعیت `CURRENT.md` به `STAGE 3`:
 - [ ] آیا تمام `Commands`, `Queries`, `DTOs`, `Ports` و `Handlers` ساخته شدند؟
+- [ ] آیا سناریوهای پذیرش ۲A با تست‌های UseCase پوشش داده شده‌اند؟
 - [ ] آیا کلاس `InMemory...Repository` با دیتای نمونهٔ فارسی ساخته و در `AddChabokyaarInMemoryFakes()` ثبت شد؟
 - [ ] **اجرای اجباری رادار قراردادها:**
   ```bash
@@ -58,4 +61,5 @@
   ```
   *(فایل `.agent/context/application-contracts.md` را چک کن تا مطمئن شوی همهٔ قراردادهای جدید در جدول استخراج شده‌اند).*
 - [ ] آیا بیلد و تست‌های واحد `Chabokyaar.Application` با `0 Error, 0 Warning` پاس شدند؟
-- [ ] `CURRENT.md` را به `Stage 3 — UI UX Creation` تغییر بده و ۱ خط به `HISTORY.md` اضافه کن.
+- [ ] برای هر سناریو، Command/Query، Handler، DTO/Result، پورت، Fake، ثبت DI و تست‌های مرتبط را با مسیر و نام دقیق در `feature_map.md` ثبت کن.
+- [ ] ستون Stage 2B را در `FEATURES.md` تکمیل کن، `CURRENT.md` را به `Stage 3 — UI UX Creation` تغییر بده و ۱ خط به `HISTORY.md` اضافه کن.

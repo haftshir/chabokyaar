@@ -19,3 +19,6 @@
 [2026-12-18] [CORE-PLATFORM] Completed Stage 1 domain implementation; solution build passed with zero warnings and errors, and all 22 unit tests passed.
 [2026-12-18] [PLT-01] Completed Stage 2 with resumable onboarding, PIN authentication, InMemory adapters and contract sync; clean solution build, 10 Application tests and 22 Core tests passed.
 [2026-12-18] [PIPELINE] Added Stage 3 UI UX Creation and its design approval gate; renumbered UI and Infrastructure to Stages 4/5 and routed PLT-01 to design.
+[2026-12-18] [PIPELINE] Reviewed the workflow and noted that AGENTS.md disagrees with the pipeline documents on stage numbering and design approval.
+[2026-12-18] [PIPELINE] Split Application into workflow design and implementation; added user interviews, decision logs, and explicit approvals for Stages 2A, 3, 4, and 5.
+[2026-12-18] [PIPELINE] Added a living feature map template and made its verification a requirement for feature completion.
