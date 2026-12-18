@@ -95,10 +95,7 @@ public sealed class CompleteOnboardingCommandHandler(
                     }
                     case OnboardingStep.Warehouse:
                     {
-                        var name = command.Warehouse.Skip ? "انبار اصلی" : Optional(command.Warehouse.Name);
-                        if (name is null)
-                            return Failure(progress, new("PLT.WAREHOUSE_NAME_REQUIRED", "نام انبار الزامی است."));
-                        if (await inventory.CreateWarehouseAsync(progress.OperationId, name, token) is { } error)
+                        if (await inventory.SetupWarehousesAsync(progress.OperationId, command.Warehouse, token) is { } error)
                             return Failure(progress, error);
 
                         progress = progress with { NextStep = OnboardingStep.AccountingPreview };

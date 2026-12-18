@@ -53,7 +53,9 @@ public sealed record BankAccountInputDto(string Name, string CardNumber, string?
 }
 
 public sealed record TreasurySetupInputDto(bool Skip, BankAccountInputDto? BankAccount = null);
-public sealed record WarehouseSetupInputDto(bool Skip, string? Name = null);
+public sealed record WarehouseSetupInputDto(bool Skip, string? Name = null,
+    System.Collections.Immutable.ImmutableArray<Chabokyaar.Application.Modules.Inventory.DTOs.WarehouseInputDto> Warehouses = default,
+    int GeneralIndex = 0, int PurchaseIndex = 0);
 public sealed record AdminSetupInputDto(string FullName, string Username, string Pin)
 {
     public override string ToString() => nameof(AdminSetupInputDto);

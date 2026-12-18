@@ -96,6 +96,17 @@ public interface ITreasuryOnboardingPort
 public interface IInventoryOnboardingPort
 {
     Task<AppError?> CreateWarehouseAsync(Guid operationId, string name, CancellationToken cancellationToken);
+
+    Task<AppError?> SetupWarehousesAsync(Guid operationId, WarehouseSetupInputDto input, CancellationToken cancellationToken)
+    {
+        if (input.Skip)
+            return CreateWarehouseAsync(operationId, "انبار اصلی", cancellationToken);
+        if (!input.Warehouses.IsDefaultOrEmpty)
+            return Task.FromResult<AppError?>(new("INV.SETUP_UNAVAILABLE", "تعریف چند انبار در این اتصال در دسترس نیست."));
+        return string.IsNullOrWhiteSpace(input.Name)
+            ? Task.FromResult<AppError?>(new("PLT.WAREHOUSE_NAME_REQUIRED", "نام انبار الزامی است."))
+            : CreateWarehouseAsync(operationId, input.Name.Trim(), cancellationToken);
+    }
 }
 
 public sealed record AccountingSetupOutcome(AccountingSetupStatus Status, AppError? Error);

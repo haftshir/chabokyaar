@@ -1,6 +1,10 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using Chabokyaar.Application.Common;
+using Chabokyaar.Application.Modules.Inventory.Commands;
+using Chabokyaar.Application.Modules.Inventory.Fakes;
+using Chabokyaar.Application.Modules.Inventory.Ports;
+using Chabokyaar.Application.Modules.Inventory.Services;
 using Chabokyaar.Application.Modules.Platform.DTOs;
 using Chabokyaar.Application.Modules.Platform.Ports;
 
@@ -23,20 +27,24 @@ public sealed class InMemoryTreasuryOnboarding(InMemoryPlatformOptions options) 
     }
 }
 
-public sealed class InMemoryInventoryOnboarding(InMemoryPlatformOptions options) : IInventoryOnboardingPort
+public sealed class InMemoryInventoryOnboarding(InMemoryPlatformOptions options, IInventoryRepository? repository = null) : IInventoryOnboardingPort
 {
-    private readonly ConcurrentDictionary<Guid, string> _warehouses = options.RegisteredBusiness
-        ? new(new[] { "انبار اصلی", "انبار بسته‌بندی", "انبار نمونه‌ها", "انبار شیشه‌ها", "انبار شعبهٔ بهار" }
-            .Select(name => KeyValuePair.Create(Guid.NewGuid(), name)))
-        : new();
+    private readonly IInventoryRepository _repository = repository ?? new InMemoryInventoryRepository(options);
 
-    public ImmutableArray<string> Warehouses => [.. _warehouses.Values];
+    public ImmutableArray<string> Warehouses =>
+        [.. _repository.ReadAsync(default).GetAwaiter().GetResult().Warehouses.Values.Select(warehouse => warehouse.Name)];
 
-    public Task<AppError?> CreateWarehouseAsync(Guid operationId, string name, CancellationToken cancellationToken)
+    public Task<AppError?> CreateWarehouseAsync(Guid operationId, string name, CancellationToken cancellationToken) =>
+        SetupWarehousesAsync(operationId, new(false, name), cancellationToken);
+
+    public async Task<AppError?> SetupWarehousesAsync(Guid operationId, WarehouseSetupInputDto input, CancellationToken cancellationToken)
     {
-        cancellationToken.ThrowIfCancellationRequested();
-        _warehouses.TryAdd(operationId, name);
-        return Task.FromResult<AppError?>(null);
+        if (!input.Skip && input.Warehouses.IsDefaultOrEmpty && string.IsNullOrWhiteSpace(input.Name))
+            return new("PLT.WAREHOUSE_NAME_REQUIRED", "نام انبار الزامی است.");
+        var command = new SetupWarehousesCommand(operationId,
+            input.Warehouses.IsDefaultOrEmpty ? [new(input.Name ?? "")] : input.Warehouses,
+            input.GeneralIndex, input.PurchaseIndex, input.Skip);
+        return (await new WarehouseWorkflows(_repository).SetupAsync(command, cancellationToken)).Error;
     }
 }
 
