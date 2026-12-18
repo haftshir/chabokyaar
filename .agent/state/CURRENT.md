@@ -3,14 +3,16 @@
 > این فایل نقطهٔ شروع ایجنت است. مسیر مرحله‌ها را از [روتر داخل .agent](../AGENTS.md) بخوان. پس از هر تسک این فایل را به‌روز کن و زیر ۴۰ خط نگه دار.
 
 ## ۱. موقعیت فعال
-- **مرحله:** `Stage 3 — UI UX Creation` (آمادهٔ گفت‌وگو؛ Application پیش از تعریف ۲A ساخته شد)
-- **Feature فعال:** `PLT-01` — راه‌اندازی، ثبت‌نام و ورود `Core.Platform`.
-- **دامنهٔ فعال:** `Core.Platform`.
-- **مسیر نیازمندی‌ها:** `.agent/blueprint/features/platform-bootstrap/domain_rules.md` و `.agent/blueprint/features/platform-bootstrap/views_spec.md`؛ تصمیم‌نامهٔ هسته: `.agent/blueprint/cores/Core.Platform.md`.
+- **مرحله:** `Stage 1 — Core Inventory` (پیاده‌سازی هسته و آزمون‌ها).
+- **Feature فعال:** `INV-01` — محدودهٔ انبار در حال کشف و تعیین توسط کاربر.
+- **دامنهٔ فعال:** `Core.Inventory`.
+- **مسیر نیازمندی‌ها:** `.agent/blueprint/cores/Core.Inventory.md` و `.agent/blueprint/SYSTEM_DOMAINS_MAP.md`.
+- **زمینهٔ متوقف‌شده:** `PLT-01` در Stage 3؛ کاربر نیاز به هسته‌های Inventory، Treasury و Accounting را مطرح کرد و خواست ابتدا افکار Inventory ثبت شود.
 - **UI UX Design Approval:** `[ ] NOT APPROVED` (طرح فیچر هنوز تهیه نشده)
 - **UI Sign-Off:** `[ ] NOT APPROVED`
 
 ## ۲. اقدام بعدی
+- تصمیم‌های انبار بسته شدند؛ برگشت خرید با بازپخش تاریخچه و حفظ بهای فروش تاریخی محاسبه می‌شود و کسری در بازپخش مانع برگشت است.
 - قراردادها و Fakeهای راه‌اندازی، ویزارد و احراز هویت تکمیل شدند. ویزارد در همان اجرای برنامه از گام ناموفق ادامه پیدا می‌کند و حسابداری فقط دادهٔ نمونه دارد.
 - بیلد Solution با ۰ خطا و ۰ هشدار؛ ۱۰ تست Application و ۲۲ تست Core پاس شدند. رادار ۲۸ قرارداد را ثبت کرد: `.agent/context/application-contracts.md`.
 - طبق `playbooks/03_UI_UX_CREATION.md` مسیرهای پوسته، راه‌اندازی، ویزارد و ورود را بررسی کن؛ دربارهٔ تجربهٔ مطلوب از کاربر بپرس، خواستهٔ او را به رفتار قابل مشاهده تبدیل کن و تصمیم‌ها و طرح پیشنهادی را در `blueprint/features/platform-bootstrap/ui_ux_design.md` برای تأیید عرضه کن.
