@@ -1,0 +1,35 @@
+# نقشهٔ پیاده‌سازی فیچر — CAT-01 / کاتالوگ اقلام فروشگاه
+
+- محدوده و نتیجهٔ قابل مشاهده: Stage 1؛ تعریف پروفایل عطر، هویت قلم، دسته، واحد، قیمت و فرمول در Core. نمای اجرایی هنوز ساخته نشده است.
+- وضعیت نقشه: `IN PROGRESS`؛ بخش Core با کد و آزمون تطبیق داده شد.
+- آخرین بررسی: 2026-12-19.
+- تصمیم‌ها: [تصمیم‌نامهٔ هسته](../../cores/Core.Catalog.md)، `CAT-D01..11` و تأیید محدودهٔ Stage 1.
+
+## مسیر اجرای سناریوها
+
+| سناریو و نقطهٔ ورود | View → ViewModel | Command/Query → Handler و DTO/Result | Core و قانون/عملیات | Port → آداپتور و DI | نتیجه و تست |
+|---|---|---|---|---|---|
+| تعریف دستی یا دریافت دادهٔ پروفایل | در انتظار | در انتظار | `FragranceProfile.CreateManual`، `Import`، `SetScent` و `AiUsability` | در انتظار؛ خواندن SQLite و عکس خارج از Core | `ManualProfileCanBeSavedBeforeItQualifiesForAi`، `ImportedProfilePreservesReferenceDataAndOwnsItsCollections` |
+| تعریف قلم و تغییر دسته | در انتظار | در انتظار | `CatalogItemPolicy.Create`، کارخانه‌های `CatalogItemSpecification` و `CatalogCategoryTree.RequireLeaf` | در انتظار | `SkusShareAProfileButKeepIndependentSpecificationsAndPrices`، `CreationAndRecategorizationRequireAnExistingLeaf` |
+| پیدا کردن قلم، بایگانی و بازفعال‌سازی | در انتظار | در انتظار | `CatalogItemPolicy.FindByCode`، `FindByBarcode` و `Activate`؛ `CatalogItem.Archive` و `EnsureCanSell` | در انتظار؛ تضمین یکتایی هنگام ذخیرهٔ همزمان و استعلام سابقه در اتصال بعدی | `CodesGrowWithoutReassigningExistingItemsAndSearchIsExact`، `ArchivedCodeAndBarcodeCanBeReusedWithoutReusingIdentity` |
+| ثبت مقدار و تغییر قیمت جایگزینی | در انتظار | در انتظار | `CatalogQuantity`، `CatalogItem.ChangeUnit` و `ChangeReplacementPrice` | در انتظار؛ Application وجود گردش را از Inventory استعلام می‌کند | `QuantityRoundsLiquidsButRejectsFractionalCountsAndProtectsUsedUnits`، `PriceChangesKeepAnIndependentHistoryAndRejectNegativeAmounts` |
+| ثبت فرمول و تعریف قلم پیش‌ساخته | در انتظار | در انتظار | `BlendFormula.Create`، `BlendIngredient.FromItem` و `CatalogItemSpecification.PremadeBlend` | در انتظار؛ مصرف اجزا و ماندهٔ مستقل در Inventory | `FormulaSupportsCustomOrdersAndAnIndependentlyIdentifiedPremadeItem` |
+
+## فهرست فایل‌ها و نمادها
+
+| لایه / نقش | مسیر فایل | نماد | کاربرد |
+|---|---|---|---|
+| Core / قلم و قیمت | `Core.Catalog/Entities/CatalogItem.cs` | `CatalogItem`، `ReplacementPriceChange` | شناسه، وضعیت، تغییر واحد و قیمت، تاریخچه و سیاست حذف |
+| Core / مشخصات و مقدار | `Core.Catalog/ValueObjects/CatalogItemSpecification.cs`، `Core.Catalog/ValueObjects/CatalogQuantity.cs` | `CatalogItemSpecification`، `CatalogQuantity` | نوع قلم و مشخصات لازم؛ تعداد صحیح و میلی‌لیتر تا سه اعشار |
+| Core / دسته‌بندی | `Core.Catalog/Entities/CatalogCategoryTree.cs` | `CatalogCategoryTree`، `CatalogCategory` | درخت اولیه، ساختار معتبر و دستهٔ نهایی |
+| Core / هویت تجاری | `Core.Catalog/Services/CatalogItemPolicy.cs` | `CatalogItemPolicy` | تولید کد، یکتایی و تطابق دقیق روی وضعیت اقلام داده‌شده |
+| Core / عطر مرجع | `Core.Catalog/Entities/FragranceProfile.cs`، `Core.Catalog/ValueObjects/FragranceData.cs` | `FragranceProfile`، `FragranceSource`، `FragranceDetails` | تعریف محلی، نگهداری دادهٔ واردشده و شرایط استفاده توسط دستیار |
+| Core / فرمول | `Core.Catalog/Entities/BlendFormula.cs` | `BlendFormula`، `BlendIngredient` | فرمول قابل استفادهٔ مجدد و ارجاع به اقلام مصرفی |
+| آزمون | `tests/Core.UnitTests/Catalog/CatalogDomainTests.cs` | `CatalogDomainTests` | ۱۰ آزمون مستقل دامنه |
+
+## راستی‌آزمایی
+
+- `dotnet build Chabokyaar.slnx --no-restore --nologo`: بدون خطا و هشدار.
+- `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-build --no-restore --nologo`: ۴۴ موفق، شامل ۱۰ تست جدید Catalog؛ این پروژه جداگانه اجرا می‌شود.
+- `dotnet test Chabokyaar.slnx --no-build --no-restore --nologo`: ۱۶ آزمون Application موفق.
+- مدل Core هیچ فایل یا داده‌ای را وارد و ذخیره نمی‌کند و سند تولید، حرکت یا فروش ایجاد نمی‌کند. اتصال، ذخیره، کنترل همزمانی، گردش تولید/فروش و نمای UI در مرحله‌های مربوط طراحی می‌شوند.

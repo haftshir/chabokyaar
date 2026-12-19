@@ -10,7 +10,7 @@
 | `Chabokyaar.UI` | Presentation (WPF .NET 9) | پوستهٔ دسکتاپ، صفحات MVVM، سیستم طراحی فارسی | کل پوسته (`operations`, `resources`, `finance`, `analytics`, `assistant`) | `[x]` اسکلت آماده |
 | `Core.SharedKernel` | Domain Base (Core) | کلاس‌های پایهٔ `Entity<TId>`, `AggregateRoot<TId>`, `IDomainEvent`, `DomainException` | مشترک بین ۵ هستهٔ `Core.*` | `[x]` اسکلت آماده |
 | `Core.Platform` | Domain (Core) | پروفایل کسب‌وکار، مدیر، احراز هویت با PIN و وضعیت راه‌اندازی | راه‌اندازی و ورود | `[x]` Stage 1 تکمیل و تست شد |
-| `Core.Catalog` | Domain (Core) | تعریف کالاها/اقلام، واحدها (گرم، شیشه، عدد)، دسته‌بندی، قیمت پایه و بارکد | `resources/catalog` | `[x]` اسکلت آماده |
+| `Core.Catalog` | Domain (Core) | پروفایل عطر، اقلام و دسته‌ها، واحدها، قیمت جایگزینی، کد/بارکد و فرمول ترکیب | `resources/catalog` | `[x]` Stage 1 پیاده و تست شد |
 | `Core.Inventory` | Domain (Core) | انبارها، مانده، حرکات، انبارگردانی و بهای موزون | `resources/inventory-overview`, `resources/thresholds` | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Commerce` | Domain (Core) | مشتریان/مخاطبان، سفارش‌های فروش و خرید، فاکتور، تخفیف و اقلام سفارش | `operations/orders`, `operations/customers` | `[x]` اسکلت آماده |
 | `Core.Treasury` | Domain (Core) | خزانه، صندوق و حساب‌های بانکی، دریافت و پرداخت، چک‌ها، تعهدات و سررسیدها | `finance/treasury-overview`, `finance/commitments` | `[x]` اسکلت آماده |
@@ -28,7 +28,7 @@
 |---|---|---|---|
 | `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..05`) | `[x]` Stage 1 تکمیل شد |
 | `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[~]` دارای تصمیم باز (`SHK-D01..02` / `ADR-02`) | `🔒` منوط به پرسش و تایید کاربر |
-| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[~]` Stage 0-A؛ `CAT-D01..11` بسته؛ فهرست Core آمادهٔ بازبینی | `🔒` منتظر تأیید نهایی کاربر برای شروع Stage 1 |
+| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[x]` `READY_FOR_CORE_CODING`؛ `CAT-D01..11` بسته و محدوده مصوب | `[x]` Stage 1 تکمیل شد |
 | `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` `READY_FOR_CORE_CODING` (`INV-D01..09`) | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Commerce` | `.agent/blueprint/cores/Core.Commerce.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`COM-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`TRS-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
@@ -38,7 +38,7 @@
 
 ## ۲. جدول پیگیری مراحل فیچرها (نقشهٔ دو موجی — رجوع به `SYSTEM_DOMAINS_MAP.md`)
 
-> **جلسهٔ فعال:** `CAT-01` در Stage 0-A (ثبت و پرسش). `INV-01` با Application مصوب و پیاده‌شدهٔ `v0.4` موقتاً در Stage 3 کنار گذاشته شد؛ `PLT-01` نیز در Stage 3 باقی می‌ماند.
+> **جلسهٔ فعال:** `CAT-01` آمادهٔ Stage 2A پس از تکمیل Stage 1. `INV-01` با Application مصوب و پیاده‌شدهٔ `v0.4` موقتاً در Stage 3 کنار گذاشته شد؛ `PLT-01` نیز در Stage 3 باقی می‌ماند.
 
 > **توجه معماری:** ترتیب موج‌ها و نحوهٔ یکپارچگی بین‌دامنه‌ای بر اساس پیشنهاد پایه در `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` تنظیم شده و تا تایید نهایی تصمیم‌های باز (`ADR-01` تا `ADR-04`) توسط معمار انسانی قابل بازچینی است.
 
@@ -48,7 +48,7 @@
 |---|---|---|---|---|---|---|---|---|---|---|
 | `SHELL-00` | — | پوستهٔ پایه WPF، تم، ناوبری و کامپوننت‌ها | `[x]` | — | — | — | — (پوستهٔ موجود) | `[x]` | `[x]` | — |
 | `PLT-01` | `Core.Platform` | راه‌اندازی، ثبت‌نام اولیه و ورود | `[x]` | `[x]` | — (پیش از تعریف ۲A) | `[x]` (پیاده‌سازی موجود) | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[~]` تصمیم‌نامهٔ Core؛ مشخصات فیچر هنوز تدوین نشده | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[x]` محدودهٔ Core مصوب | `[x]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `INV-01` | `Core.Inventory` | موجودی انبار، گردش کالا و بهای موزون | `[x]` Core | `[x]` | `[x]` v0.4 | `[x]` v0.4 | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `COM-01` | `Core.Commerce` *(ADR-01)* | مدیریت مشتریان و طرف‌حساب‌ها | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `TRS-01` | `Core.Treasury` | حساب‌های خزانه (صندوق/بانک)، دریافت و پرداخت پایه | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
