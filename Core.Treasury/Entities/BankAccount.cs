@@ -16,6 +16,8 @@ public sealed class BankAccount : AggregateRoot<BankAccountId>
     public LedgerAccountId LedgerAccountId { get; private set; }
     public Money Balance { get; private set; }
     public bool HasOperationalHistory { get; private set; }
+    public bool IsDeleted { get; private set; }
+    private bool _openingBalanceRegistered;
     private Guid? _openingBalanceReference;
 
     private BankAccount(BankAccountId id, string bankName, string title, BankCardNumber cardNumber,
@@ -30,6 +32,7 @@ public sealed class BankAccount : AggregateRoot<BankAccountId>
         Balance = openingBalance;
         LedgerAccountId = ledgerAccountId;
         IsActive = true;
+        _openingBalanceRegistered = openingBalance.Rials != 0;
     }
 
     public static BankAccount Create(string bankName, string title, string cardNumber,
@@ -50,12 +53,68 @@ public sealed class BankAccount : AggregateRoot<BankAccountId>
     {
         if (referenceId == Guid.Empty)
             throw new TreasuryDomainException("مرجع افتتاحیه اجباری است.", "TREASURY_OPENING_REFERENCE_REQUIRED");
-        if (_openingBalanceReference is not null)
+        if (_openingBalanceRegistered || _openingBalanceReference is not null)
             throw new TreasuryDomainException("موجودی افتتاحیه قبلاً ثبت شده است.", "TREASURY_OPENING_BALANCE_DUPLICATE");
         if (amount.Rials < 0)
             throw new TreasuryDomainException("موجودی افتتاحیه نمی‌تواند منفی باشد.", "TREASURY_OPENING_NEGATIVE");
         _openingBalanceReference = referenceId;
+        _openingBalanceRegistered = true;
         Balance = amount;
+    }
+
+    public void Receive(Money amount, PartyId partyId, Guid? referenceDocumentId = null)
+    {
+        EnsureActive();
+        EnsureParty(partyId);
+        EnsurePositive(amount);
+        Balance += amount;
+        HasOperationalHistory = true;
+    }
+
+    public void Pay(Money amount, PartyId partyId, Guid? referenceDocumentId = null)
+    {
+        EnsureActive();
+        EnsureParty(partyId);
+        DebitForOutgoingCheque(amount);
+    }
+
+    public Expense RecordPaidExpense(Money amount, PartyId partyId, Guid? referenceDocumentId = null)
+    {
+        Pay(amount, partyId, referenceDocumentId);
+        return Expense.RecordPaid(amount, partyId, referenceDocumentId);
+    }
+
+    public Expense SettleCreditExpense(Expense expense)
+    {
+        if (expense.Status != Enums.ExpenseSettlementStatus.Credit)
+            throw new TreasuryDomainException("این هزینه قبلاً تسویه شده است.", "TREASURY_EXPENSE_ALREADY_SETTLED");
+        var amount = expense.OutstandingAmount;
+        Pay(amount, expense.PartyId, expense.ReferenceDocumentId);
+        expense.Settle(amount);
+        return expense;
+    }
+
+    public void TransferOut(Money amount, BankAccountId targetId)
+        => TransferOut(amount, targetId.Value);
+
+    public void TransferOut(Money amount, Guid targetId)
+    {
+        EnsureActive();
+        EnsurePositive(amount);
+        if (targetId == Guid.Empty || targetId == Id.Value) throw new TreasuryDomainException("مقصد انتقال نامعتبر است.", "TREASURY_TRANSFER_TARGET_INVALID");
+        DebitForOutgoingCheque(amount);
+    }
+
+    public void TransferIn(Money amount, BankAccountId sourceId)
+        => TransferIn(amount, sourceId.Value);
+
+    public void TransferIn(Money amount, Guid sourceId)
+    {
+        EnsureActive();
+        EnsurePositive(amount);
+        if (sourceId == Guid.Empty || sourceId == Id.Value) throw new TreasuryDomainException("مبدأ انتقال نامعتبر است.", "TREASURY_TRANSFER_SOURCE_INVALID");
+        Balance += amount;
+        HasOperationalHistory = true;
     }
 
     public void DebitForOutgoingCheque(Money amount)
@@ -78,4 +137,26 @@ public sealed class BankAccount : AggregateRoot<BankAccountId>
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
     public void MarkOperationalHistory() => HasOperationalHistory = true;
+
+    public void Delete()
+    {
+        if (HasOperationalHistory) throw new TreasuryDomainException("منبع دارای گردش قابل حذف نیست و فقط می‌تواند غیرفعال شود.", "TREASURY_RESOURCE_HAS_OPERATIONAL_HISTORY");
+        IsDeleted = true;
+        IsActive = false;
+    }
+
+    private void EnsureActive()
+    {
+        if (!IsActive || IsDeleted) throw new TreasuryDomainException("حساب بانکی غیرفعال است.", "TREASURY_BANK_INACTIVE");
+    }
+
+    private static void EnsureParty(PartyId partyId)
+    {
+        if (partyId.Value == Guid.Empty) throw new TreasuryDomainException("طرف‌حساب عملیات اجباری است.", "TREASURY_OPERATION_PARTY_REQUIRED");
+    }
+
+    private static void EnsurePositive(Money amount)
+    {
+        if (amount.Rials <= 0) throw new TreasuryDomainException("مبلغ عملیات باید مثبت باشد.", "TREASURY_OPERATION_AMOUNT_INVALID");
+    }
 }

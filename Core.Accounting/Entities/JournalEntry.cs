@@ -1,0 +1,84 @@
+using Core.Accounting.Enums;
+using Core.Accounting.Exceptions;
+
+namespace Core.Accounting.Entities;
+
+public sealed class JournalEntry
+{
+    private readonly List<JournalLine> _lines = [];
+
+    private JournalEntry(Guid id, FiscalYear fiscalYear, DateOnly entryDate, string description, Guid? referenceDocumentId)
+    {
+        Id = id;
+        FiscalYearId = fiscalYear.Id;
+        EntryDate = entryDate;
+        Description = description;
+        ReferenceDocumentId = referenceDocumentId;
+        Status = JournalEntryStatus.Draft;
+    }
+
+    public Guid Id { get; }
+    public Guid FiscalYearId { get; }
+    public DateOnly EntryDate { get; }
+    public string Description { get; }
+    public Guid? ReferenceDocumentId { get; }
+    public JournalEntryStatus Status { get; private set; }
+    public IReadOnlyList<JournalLine> Lines => _lines.AsReadOnly();
+    public decimal TotalDebitRials => _lines.Sum(line => line.DebitRials);
+    public decimal TotalCreditRials => _lines.Sum(line => line.CreditRials);
+
+    public static JournalEntry Create(FiscalYear fiscalYear, DateOnly entryDate, string description,
+        Guid? referenceDocumentId = null)
+    {
+        ArgumentNullException.ThrowIfNull(fiscalYear);
+        fiscalYear.EnsureOpen(entryDate);
+        if (string.IsNullOrWhiteSpace(description))
+            throw new AccountingDomainException("شرح سند الزامی است.");
+        return new JournalEntry(Guid.NewGuid(), fiscalYear, entryDate, description.Trim(), referenceDocumentId);
+    }
+
+    public void AddLine(JournalLine line)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        EnsureDraft();
+        _lines.Add(line);
+    }
+
+    public void Post(FiscalYear fiscalYear)
+    {
+        ArgumentNullException.ThrowIfNull(fiscalYear);
+        EnsureDraft();
+        fiscalYear.EnsureOpen(EntryDate);
+        if (_lines.Count < 2 || TotalDebitRials != TotalCreditRials || TotalDebitRials <= 0m)
+            throw new AccountingDomainException("مجموع بدهکار و بستانکار سند باید برابر و بزرگ‌تر از صفر باشد.");
+        Status = JournalEntryStatus.Posted;
+    }
+
+    public void Reverse()
+    {
+        if (Status != JournalEntryStatus.Posted)
+            throw new AccountingDomainException("فقط سند قطعی قابل معکوس‌کردن است.");
+        Status = JournalEntryStatus.Reversed;
+    }
+
+    public static JournalEntry CreateAdjustment(JournalEntry original, FiscalYear fiscalYear, DateOnly entryDate,
+        string description)
+    {
+        ArgumentNullException.ThrowIfNull(original);
+        if (original.Status != JournalEntryStatus.Posted && original.Status != JournalEntryStatus.Reversed)
+            throw new AccountingDomainException("اصلاح فقط برای سند قطعی انجام می‌شود.");
+        var adjustment = Create(fiscalYear, entryDate, description, original.Id);
+        foreach (var line in original.Lines)
+            adjustment.AddLine(line.DebitRials > 0m
+                ? JournalLine.Credit(line.LineNumber, line.AccountId, line.DebitRials, line.PartyId, original.Id)
+                : JournalLine.Debit(line.LineNumber, line.AccountId, line.CreditRials, line.PartyId, original.Id));
+        original.Status = JournalEntryStatus.Adjusted;
+        return adjustment;
+    }
+
+    private void EnsureDraft()
+    {
+        if (Status != JournalEntryStatus.Draft)
+            throw new AccountingDomainException("سند قطعی، معکوس یا تعدیل‌شده قابل ویرایش نیست.");
+    }
+}

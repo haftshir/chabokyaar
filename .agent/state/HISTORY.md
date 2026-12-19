@@ -57,3 +57,4 @@
 - 2026-12-19 — Core.SharedKernel primitives, Rial Money, and Treasury/Accounting boundary IDs implemented; unit tests passed.
 
 - 2026-12-19 — Stage 1 Core.Treasury implemented: cash boxes, bank accounts, POS/gateways, cheque lifecycle, tests, and TRS-01 feature map recorded.
+- 2026-12-19 — Stage 1 Core.Accounting implemented: ledger skeleton, fiscal periods, balanced journal invariants, defaults, expense categories, party balances, tests, and ACC-01 feature map recorded.

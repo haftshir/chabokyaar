@@ -1,0 +1,52 @@
+using Core.Accounting.Entities;
+using Core.Accounting.Enums;
+
+namespace Core.Accounting.Services;
+
+public sealed class AccountingDefaults
+{
+    private readonly Dictionary<SystemAccountKind, Account> _accounts;
+    private readonly List<ExpenseCategory> _expenseCategories;
+
+    private AccountingDefaults(Dictionary<SystemAccountKind, Account> accounts, IReadOnlyList<ExpenseCategory> expenseCategories)
+    {
+        _accounts = accounts;
+        _expenseCategories = expenseCategories.ToList();
+    }
+
+    public IReadOnlyDictionary<SystemAccountKind, Account> Accounts => _accounts;
+    public IReadOnlyList<ExpenseCategory> ExpenseCategories => _expenseCategories.AsReadOnly();
+
+    public static AccountingDefaults Create()
+    {
+        var accounts = new Dictionary<SystemAccountKind, Account>
+        {
+            [SystemAccountKind.Cash] = Account.CreateSystem("1101", "صندوق", AccountType.Asset, AccountNature.Debit),
+            [SystemAccountKind.Bank] = Account.CreateSystem("1102", "بانک", AccountType.Asset, AccountNature.Debit),
+            [SystemAccountKind.AccountsReceivable] = Account.CreateSystem("1201", "حساب‌های دریافتنی", AccountType.Asset, AccountNature.Debit),
+            [SystemAccountKind.Inventory] = Account.CreateSystem("1301", "موجودی کالا", AccountType.Asset, AccountNature.Debit),
+            [SystemAccountKind.AccountsPayable] = Account.CreateSystem("2101", "حساب‌های پرداختنی", AccountType.Liability, AccountNature.Credit),
+            [SystemAccountKind.Capital] = Account.CreateSystem("3101", "سرمایه", AccountType.Equity, AccountNature.Credit),
+            [SystemAccountKind.SalesRevenue] = Account.CreateSystem("4101", "درآمد فروش", AccountType.Revenue, AccountNature.Credit),
+            [SystemAccountKind.SalesDiscount] = Account.CreateSystem("4201", "تخفیف فروش", AccountType.ContraRevenue, AccountNature.Debit),
+            [SystemAccountKind.SalesReturn] = Account.CreateSystem("4202", "برگشت از فروش", AccountType.ContraRevenue, AccountNature.Debit),
+            [SystemAccountKind.CostOfGoodsSold] = Account.CreateSystem("5101", "بهای تمام‌شده", AccountType.CostOfGoodsSold, AccountNature.Debit),
+            [SystemAccountKind.OperatingExpense] = Account.CreateSystem("6101", "هزینه‌های عملیاتی", AccountType.Expense, AccountNature.Debit)
+        };
+
+        var categories = new List<ExpenseCategory>
+        {
+            ExpenseCategory.Create("EXP-GENERAL", "هزینه عمومی", accounts[SystemAccountKind.OperatingExpense].Id, true),
+            ExpenseCategory.Create("EXP-SELLING", "هزینه فروش", accounts[SystemAccountKind.OperatingExpense].Id, true),
+            ExpenseCategory.Create("EXP-ADMIN", "هزینه اداری", accounts[SystemAccountKind.OperatingExpense].Id, true)
+        };
+        return new AccountingDefaults(accounts, categories);
+    }
+
+    public ExpenseCategory AddExpenseCategory(string code, string title)
+    {
+        var category = ExpenseCategory.Create(code, title, _accounts[SystemAccountKind.OperatingExpense].Id, false);
+        _expenseCategories.Add(category);
+        return category;
+    }
+}

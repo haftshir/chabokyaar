@@ -98,4 +98,75 @@ public sealed class TreasuryDomainTests
         var cheque = Cheque.Create(ChequeDirection.Received, PartyId.New(), Money.FromRials(10m), DateOnly.FromDateTime(DateTime.Today), "1", "ملت", bank.Id);
         Assert.Throws<TreasuryDomainException>(() => cheque.Clear(bank, "وصول", "کاربر", DateTimeOffset.UtcNow));
     }
+
+    [Fact]
+    public void ReceiptsPaymentsAndTransfersChangeOnlyTheExpectedBalances()
+    {
+        var party = PartyId.New();
+        var source = CashBox.Create("اول", Money.FromRials(1_000m), LedgerAccountId.New());
+        var target = CashBox.Create("دوم", Money.Zero, LedgerAccountId.New());
+
+        TreasuryOperations.Receive(source, Money.FromRials(250m), party);
+        TreasuryOperations.Pay(source, Money.FromRials(100m), party);
+        TreasuryOperations.Transfer(source, target, Money.FromRials(300m), party);
+
+        Assert.Equal(850m, source.Balance.Rials);
+        Assert.Equal(300m, target.Balance.Rials);
+    }
+
+    [Fact]
+    public void PaidAndCreditExpensesHaveSeparateFlows()
+    {
+        var party = PartyId.New();
+        var cash = CashBox.Create("صندوق", Money.FromRials(500m), LedgerAccountId.New());
+        var paid = cash.RecordPaidExpense(Money.FromRials(100m), party);
+        var credit = Expense.RecordCredit(Money.FromRials(150m), party);
+
+        Assert.Equal(400m, cash.Balance.Rials);
+        Assert.Equal(ExpenseSettlementStatus.Settled, paid.Status);
+        Assert.Equal(150m, credit.OutstandingAmount.Rials);
+        cash.SettleCreditExpense(credit);
+        Assert.Equal(250m, cash.Balance.Rials);
+        Assert.Equal(ExpenseSettlementStatus.Settled, credit.Status);
+        Assert.Throws<TreasuryDomainException>(() => cash.SettleCreditExpense(credit));
+    }
+
+    [Fact]
+    public void OpeningBalanceCanBeRegisteredOnlyOnceFromWizardOrOpening()
+    {
+        var cash = CashBox.Create("صندوق", Money.Zero, LedgerAccountId.New());
+        cash.RegisterOpeningBalance(Guid.NewGuid(), Money.FromRials(100m));
+        Assert.Throws<TreasuryDomainException>(() => cash.RegisterOpeningBalance(Guid.NewGuid(), Money.FromRials(200m)));
+
+        var bank = BankAccount.Create("ملت", "حساب", "6037991234567890", LedgerAccountId.New(), Money.FromRials(100m));
+        Assert.Throws<TreasuryDomainException>(() => bank.RegisterOpeningBalance(Guid.NewGuid(), Money.FromRials(200m)));
+    }
+
+    [Fact]
+    public void ResourceWithOperationalHistoryCannotBeDeleted()
+    {
+        var cash = CashBox.Create("صندوق", Money.Zero, LedgerAccountId.New());
+        cash.Receive(Money.FromRials(10m), PartyId.New());
+        Assert.Throws<TreasuryDomainException>(() => cash.Delete());
+
+        var bank = BankAccount.Create("ملت", "حساب", "6037991234567890", LedgerAccountId.New());
+        bank.Receive(Money.FromRials(10m), PartyId.New());
+        Assert.Throws<TreasuryDomainException>(() => bank.Delete());
+    }
+
+    [Fact]
+    public void ChequeBounceKeepsReasonAndJournalReferenceInAppendOnlyHistory()
+    {
+        var bank = BankAccount.Create("ملت", "اصلی", "6037991234567890", LedgerAccountId.New());
+        var cheque = Cheque.Create(ChequeDirection.Received, PartyId.New(), Money.FromRials(300m), new DateOnly(2026, 12, 25), "2003", "ملت", bank.Id);
+        var journal = LedgerAccountId.New();
+
+        cheque.Bounce("موجودی کافی نیست", "کاربر", DateTimeOffset.UtcNow, journal);
+
+        Assert.Equal(ChequeStatus.Bounced, cheque.Status);
+        Assert.Single(cheque.History);
+        Assert.Equal("موجودی کافی نیست", cheque.History[0].Reason);
+        Assert.Equal(journal, cheque.History[0].JournalEntryId);
+        Assert.Throws<TreasuryDomainException>(() => cheque.Deposit("واگذاری", "کاربر", DateTimeOffset.UtcNow));
+    }
 }

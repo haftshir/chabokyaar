@@ -79,6 +79,18 @@ public sealed class Cheque : AggregateRoot<ChequeId>
         Transition(Status, ChequeStatus.Bounced, reason, user, occurredOnUtc, journalEntryId);
     }
 
+    public void MarkAsBounced(string reason, string user, DateTimeOffset occurredOnUtc, LedgerAccountId? journalEntryId = null) =>
+        Bounce(reason, user, occurredOnUtc, journalEntryId);
+
+    public void Return(string reason, string user, DateTimeOffset occurredOnUtc, LedgerAccountId? journalEntryId = null) =>
+        CancelOrReturn(true, reason, user, occurredOnUtc, journalEntryId);
+
+    public void Cancel(string reason, string user, DateTimeOffset occurredOnUtc, LedgerAccountId? journalEntryId = null) =>
+        CancelOrReturn(false, reason, user, occurredOnUtc, journalEntryId);
+
+    public void MarkAsCleared(BankAccount settlementBankAccount, string reason, string user, DateTimeOffset occurredOnUtc, LedgerAccountId? journalEntryId = null) =>
+        Clear(settlementBankAccount, reason, user, occurredOnUtc, journalEntryId);
+
     public void CancelOrReturn(bool returned, string reason, string user, DateTimeOffset occurredOnUtc, LedgerAccountId? journalEntryId = null)
     {
         EnsureDirection(ChequeDirection.Payable);

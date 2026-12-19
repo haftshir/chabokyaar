@@ -15,6 +15,7 @@
     <ProjectReference Include="../../Core.Catalog/Core.Catalog.csproj" />
     <ProjectReference Include="../../Core.SharedKernel/Core.SharedKernel.csproj" />
     <ProjectReference Include="../../Core.Treasury/Core.Treasury.csproj" />
+    <ProjectReference Include="../../Core.Accounting/Core.Accounting.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

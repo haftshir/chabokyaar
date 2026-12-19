@@ -9,4 +9,7 @@ public sealed record ChequeStatusHistory(
     string Reason,
     string User,
     DateTimeOffset OccurredOnUtc,
-    LedgerAccountId? JournalEntryId);
+    LedgerAccountId? JournalEntryId)
+{
+    public Guid? JournalEntryGuid => JournalEntryId?.Value;
+}
