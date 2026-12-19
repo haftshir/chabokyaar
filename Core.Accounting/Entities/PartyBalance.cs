@@ -20,7 +20,22 @@ public sealed class PartyBalance
     public void AddReceivable(decimal rials) => Receivable += Positive(rials);
     public void AddPayable(decimal rials) => Payable += Positive(rials);
 
+    public void ReduceReceivable(decimal rials) => Receivable -= PositiveReduction(rials, Receivable);
+
+    public void ReducePayable(decimal rials) => Payable -= PositiveReduction(rials, Payable);
+
+    public void ApplyReceivablePayment(decimal rials) => ReduceReceivable(rials);
+
+    public void ApplyPayablePayment(decimal rials) => ReducePayable(rials);
+
     private static Money Positive(decimal rials) => rials < 0m
         ? throw new AccountingDomainException("ماندهٔ طرف‌حساب نمی‌تواند منفی باشد.")
         : Money.FromRials(rials);
+
+    private static Money PositiveReduction(decimal rials, Money current)
+    {
+        if (rials <= 0m || rials > current.Rials)
+            throw new AccountingDomainException("کاهش ماندهٔ طرف‌حساب از مقدار موجود بیشتر است.");
+        return Money.FromRials(rials);
+    }
 }

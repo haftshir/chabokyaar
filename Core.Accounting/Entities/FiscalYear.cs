@@ -32,10 +32,17 @@ public sealed class FiscalYear
             throw new AccountingDomainException("پایان سال مالی نمی‌تواند پیش از شروع آن باشد.");
         if (string.IsNullOrWhiteSpace(title))
             throw new AccountingDomainException("عنوان سال مالی الزامی است.");
+        if (endDate != startDate.AddYears(1).AddDays(-1))
+            throw new AccountingDomainException("سال مالی باید دقیقاً دوازده ماه از تاریخ شروع باشد.");
         return new FiscalYear(Guid.NewGuid(), title.Trim(), startDate, endDate);
     }
 
-    public void Close() => IsClosed = true;
+    public void Close()
+    {
+        if (IsClosed)
+            throw new AccountingDomainException("سال مالی قبلاً بسته شده است.");
+        IsClosed = true;
+    }
 
     public void EnsureOpen(DateOnly entryDate)
     {

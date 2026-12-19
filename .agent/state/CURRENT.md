@@ -22,3 +22,4 @@
 
 ### آخرین وضعیت
 - `ACC-01` و `Core.Accounting` در Stage 1 پیاده‌سازی و تست شدند؛ گام بعد طراحی Application Workflow در Stage 2A است.
+- آخرین تکمیل Core.Accounting: زیرحساب خزانه، معکوس/تعدیل سند، گزارش سود و قرارداد Auto-Posting؛ تست‌های Core حسابداری پاس شدند.

@@ -41,6 +41,8 @@ public sealed class JournalEntry
     {
         ArgumentNullException.ThrowIfNull(line);
         EnsureDraft();
+        if (_lines.Any(existing => existing.LineNumber == line.LineNumber))
+            throw new AccountingDomainException("شماره خط سند تکراری است.");
         _lines.Add(line);
     }
 
@@ -61,11 +63,25 @@ public sealed class JournalEntry
         Status = JournalEntryStatus.Reversed;
     }
 
+    public JournalEntry CreateReversal(FiscalYear fiscalYear, DateOnly entryDate, string description)
+    {
+        if (Status != JournalEntryStatus.Posted)
+            throw new AccountingDomainException("فقط سند قطعی قابل معکوس‌کردن است.");
+
+        var reversal = Create(fiscalYear, entryDate, description, Id);
+        foreach (var line in Lines)
+            reversal.AddLine(line.DebitRials > 0m
+                ? JournalLine.Credit(line.LineNumber, line.AccountId, line.DebitRials, line.PartyId, Id)
+                : JournalLine.Debit(line.LineNumber, line.AccountId, line.CreditRials, line.PartyId, Id));
+        Status = JournalEntryStatus.Reversed;
+        return reversal;
+    }
+
     public static JournalEntry CreateAdjustment(JournalEntry original, FiscalYear fiscalYear, DateOnly entryDate,
         string description)
     {
         ArgumentNullException.ThrowIfNull(original);
-        if (original.Status != JournalEntryStatus.Posted && original.Status != JournalEntryStatus.Reversed)
+        if (original.Status != JournalEntryStatus.Posted)
             throw new AccountingDomainException("اصلاح فقط برای سند قطعی انجام می‌شود.");
         var adjustment = Create(fiscalYear, entryDate, description, original.Id);
         foreach (var line in original.Lines)

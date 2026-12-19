@@ -1,5 +1,6 @@
 using Core.Accounting.Entities;
 using Core.Accounting.Enums;
+using Core.Accounting.Exceptions;
 
 namespace Core.Accounting.Services;
 
@@ -7,14 +8,17 @@ public sealed class AccountingDefaults
 {
     private readonly Dictionary<SystemAccountKind, Account> _accounts;
     private readonly List<ExpenseCategory> _expenseCategories;
+    private readonly List<Account> _allAccounts;
 
     private AccountingDefaults(Dictionary<SystemAccountKind, Account> accounts, IReadOnlyList<ExpenseCategory> expenseCategories)
     {
         _accounts = accounts;
         _expenseCategories = expenseCategories.ToList();
+        _allAccounts = accounts.Values.ToList();
     }
 
     public IReadOnlyDictionary<SystemAccountKind, Account> Accounts => _accounts;
+    public IReadOnlyList<Account> AllAccounts => _allAccounts.AsReadOnly();
     public IReadOnlyList<ExpenseCategory> ExpenseCategories => _expenseCategories.AsReadOnly();
 
     public static AccountingDefaults Create()
@@ -45,8 +49,42 @@ public sealed class AccountingDefaults
 
     public ExpenseCategory AddExpenseCategory(string code, string title)
     {
-        var category = ExpenseCategory.Create(code, title, _accounts[SystemAccountKind.OperatingExpense].Id, false);
+        EnsureUniqueCode(code);
+        var account = Account.CreateExpenseAccount(code.Trim(), title.Trim(), _accounts[SystemAccountKind.OperatingExpense].Id);
+        _allAccounts.Add(account);
+        var category = ExpenseCategory.Create(code, title, account.Id, false);
         _expenseCategories.Add(category);
         return category;
+    }
+
+    public Account AddTreasuryResourceSubAccount(Guid resourceId, string title, SystemAccountKind resourceKind)
+    {
+        if (resourceId == Guid.Empty)
+            throw new AccountingDomainException("شناسه منبع خزانه الزامی است.");
+        if (resourceKind is not (SystemAccountKind.Cash or SystemAccountKind.Bank))
+            throw new AccountingDomainException("منبع خزانه فقط می‌تواند صندوق یا بانک باشد.");
+        var parent = _accounts[resourceKind];
+        var existing = _allAccounts.FirstOrDefault(account => account.ExternalResourceId == resourceId);
+        if (existing is not null)
+            return existing;
+        var code = $"{parent.Code}-{resourceId:N}";
+        var account = Account.CreateTreasurySubAccount(code, title, parent, resourceId);
+        _allAccounts.Add(account);
+        return account;
+    }
+
+    public bool DeactivateExpenseCategory(Guid categoryId)
+    {
+        var category = _expenseCategories.FirstOrDefault(item => item.Id == categoryId);
+        if (category is null)
+            return false;
+        category.Deactivate();
+        return true;
+    }
+
+    private void EnsureUniqueCode(string code)
+    {
+        if (string.IsNullOrWhiteSpace(code) || _allAccounts.Any(account => account.Code.Equals(code.Trim(), StringComparison.OrdinalIgnoreCase)))
+            throw new AccountingDomainException("کد حساب تکراری یا خالی است.");
     }
 }

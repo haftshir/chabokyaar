@@ -7,7 +7,7 @@ namespace Core.Accounting.Entities;
 public sealed class Account
 {
     private Account(LedgerAccountId id, string code, string title, AccountType type, AccountNature nature,
-        LedgerAccountId? parentAccountId, bool isSystem)
+        LedgerAccountId? parentAccountId, bool isSystem, Guid? externalResourceId = null)
     {
         Id = id;
         Code = code;
@@ -16,6 +16,7 @@ public sealed class Account
         Nature = nature;
         ParentAccountId = parentAccountId;
         IsSystem = isSystem;
+        ExternalResourceId = externalResourceId;
         IsActive = true;
     }
 
@@ -26,6 +27,7 @@ public sealed class Account
     public AccountNature Nature { get; }
     public LedgerAccountId? ParentAccountId { get; }
     public bool IsSystem { get; }
+    public Guid? ExternalResourceId { get; }
     public bool IsActive { get; private set; }
 
     internal static Account CreateSystem(string code, string title, AccountType type, AccountNature nature,
@@ -34,13 +36,21 @@ public sealed class Account
     internal static Account CreateExpenseAccount(string code, string title, LedgerAccountId? parentAccountId = null) =>
         Create(code, title, AccountType.Expense, AccountNature.Debit, parentAccountId, true);
 
+    internal static Account CreateTreasurySubAccount(string code, string title, Account parent, Guid resourceId) =>
+        resourceId == Guid.Empty
+            ? throw new AccountingDomainException("شناسه منبع خزانه معتبر نیست.")
+            : Create(code, title, parent.Type, parent.Nature, parent.Id, true, resourceId);
+
     private static Account Create(string code, string title, AccountType type, AccountNature nature,
-        LedgerAccountId? parentAccountId, bool isSystem)
+        LedgerAccountId? parentAccountId, bool isSystem, Guid? externalResourceId = null)
     {
         if (string.IsNullOrWhiteSpace(code) || string.IsNullOrWhiteSpace(title))
             throw new AccountingDomainException("کد و عنوان حساب الزامی است.");
 
-        return new Account(LedgerAccountId.New(), code.Trim(), title.Trim(), type, nature, parentAccountId, isSystem);
+        if (externalResourceId == Guid.Empty)
+            throw new AccountingDomainException("شناسه منبع خزانه معتبر نیست.");
+
+        return new Account(LedgerAccountId.New(), code.Trim(), title.Trim(), type, nature, parentAccountId, isSystem, externalResourceId);
     }
 
     public void Deactivate()

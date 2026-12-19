@@ -26,4 +26,5 @@
 
 - `dotnet build Core.Accounting/Core.Accounting.csproj --no-restore`: بدون خطا و هشدار.
 - `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-restore`: ۵۹ تست موفق.
+- Accounting scope validation: 12 focused tests pass, including reversal/adjustment, treasury subaccounts, profit reporting, party balances, and Auto-Posting contracts.
 - هیچ ارجاع مستقیمی به `Core.Treasury`، `Core.Commerce` یا `Core.Inventory` در Accounting ایجاد نشده است.
