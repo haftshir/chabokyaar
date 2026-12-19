@@ -28,7 +28,7 @@
 |---|---|---|---|
 | `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..05`) | `[x]` Stage 1 تکمیل شد |
 | `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[~]` دارای تصمیم باز (`SHK-D01..02` / `ADR-02`) | `🔒` منوط به پرسش و تایید کاربر |
-| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[~]` Stage 0-A؛ حداقل پروفایل دستی و AI نهایی؛ محدودهٔ ترکیب پیش‌ساخته (`CAT-D11` باز) | `🔒` منوط به پاسخ و تایید کاربر |
+| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[~]` Stage 0-A؛ `CAT-D01..11` بسته؛ فهرست Core آمادهٔ بازبینی | `🔒` منتظر تأیید نهایی کاربر برای شروع Stage 1 |
 | `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` `READY_FOR_CORE_CODING` (`INV-D01..09`) | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Commerce` | `.agent/blueprint/cores/Core.Commerce.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`COM-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`TRS-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
