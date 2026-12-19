@@ -57,6 +57,8 @@
 | `COM-02` | `Core.Commerce` | ثبت و مدیریت سفارش / فاکتور فروش پایه | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `ACC-01` | `Core.Accounting` | کدینگ حساب‌ها، ثبت سند روزنامهٔ تراز و دفاتر پایه | `[x]` محدودهٔ Core مصوب | `[x]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 
+> ممیزی Stage 1 در 2026-12-19 برای `Core.SharedKernel`، `Core.Treasury` و `Core.Accounting` موفق بود؛ Application/UI/Infrastructure برای `ACC-01` و `TRS-01` همچنان قفل هستند.
+
 ### ب) موج دوم (`Wave 2 — Deep Vertical Slices & Cross-Domain Workflows`: پس از تثبیت موج اول و تایید `ADR`ها)
 
 | کد فیچر | ماژول‌های درگیر | عنوان فیچر / جریان بین‌دامنه‌ای | Blueprint کاربر | ۱. Core | ★ ۲A. Application Workflow Approval | ۲B. App + DTO | ★ ۳. UI UX Design Approval | ۴. UI + InMemory | ★ UI Sign-Off (تایید کاربر) | ۵. Infrastructure |

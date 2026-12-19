@@ -23,3 +23,4 @@
 ### آخرین وضعیت
 - `ACC-01` و `Core.Accounting` در Stage 1 پیاده‌سازی و تست شدند؛ گام بعد طراحی Application Workflow در Stage 2A است.
 - آخرین تکمیل Core.Accounting: زیرحساب خزانه، معکوس/تعدیل سند، گزارش سود و قرارداد Auto-Posting؛ تست‌های Core حسابداری پاس شدند.
+- ممیزی Stage 1 در 2026-12-19 برای SharedKernel، Treasury و Accounting موفق شد: قراردادهای ID/Money، استقلال Coreها، تست‌های واحد و build کل Solution بدون خطا/هشدار تأیید شد.
