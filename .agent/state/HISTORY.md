@@ -55,3 +55,5 @@
 
 1405-09-28 — Stage 0 Thought Intake برای Core.Treasury و Core.Accounting تکمیل شد؛ تمام تصمیم‌های دامنه و ADR-01..04 قفل شدند و مسیر Stage 1 آماده است.
 - 2026-12-19 — Core.SharedKernel primitives, Rial Money, and Treasury/Accounting boundary IDs implemented; unit tests passed.
+
+- 2026-12-19 — Stage 1 Core.Treasury implemented: cash boxes, bank accounts, POS/gateways, cheque lifecycle, tests, and TRS-01 feature map recorded.

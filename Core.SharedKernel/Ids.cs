@@ -29,3 +29,8 @@ public readonly record struct PaymentGatewayId(Guid Value)
 {
     public static PaymentGatewayId New() => new(Guid.NewGuid());
 }
+
+public readonly record struct ChequeId(Guid Value)
+{
+    public static ChequeId New() => new(Guid.NewGuid());
+}
