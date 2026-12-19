@@ -54,3 +54,4 @@
 - 2026-12-19 — Stage 1 کاتالوگ تأیید، پیاده و راستی‌آزمایی شد؛ ۱۰ تست جدید Catalog و مجموعاً ۶۰ تست موفق، آمادهٔ Stage 2A.
 
 1405-09-28 — Stage 0 Thought Intake برای Core.Treasury و Core.Accounting تکمیل شد؛ تمام تصمیم‌های دامنه و ADR-01..04 قفل شدند و مسیر Stage 1 آماده است.
+- 2026-12-19 — Core.SharedKernel primitives, Rial Money, and Treasury/Accounting boundary IDs implemented; unit tests passed.

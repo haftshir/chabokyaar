@@ -13,6 +13,7 @@
     <ProjectReference Include="../../Core.Platform/Core.Platform.csproj" />
     <ProjectReference Include="../../Core.Inventory/Core.Inventory.csproj" />
     <ProjectReference Include="../../Core.Catalog/Core.Catalog.csproj" />
+    <ProjectReference Include="../../Core.SharedKernel/Core.SharedKernel.csproj" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

@@ -17,7 +17,32 @@ public abstract class DomainException : Exception
 
     protected DomainException(string code, string message) : base(message)
     {
-        Code = code;
+        Code = string.IsNullOrWhiteSpace(code)
+            ? throw new ArgumentException("کد خطا نمی‌تواند خالی باشد.", nameof(code))
+            : code;
+    }
+}
+
+/// <summary>
+/// پایهٔ مقادیر شیءای که تساوی آن‌ها بر اساس اجزای مقدار تعریف می‌شود.
+/// </summary>
+public abstract class ValueObject : IEquatable<ValueObject>
+{
+    protected abstract IEnumerable<object?> GetEqualityComponents();
+
+    public bool Equals(ValueObject? other) =>
+        other is not null &&
+        GetType() == other.GetType() &&
+        GetEqualityComponents().SequenceEqual(other.GetEqualityComponents());
+
+    public override bool Equals(object? obj) => obj is ValueObject other && Equals(other);
+
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        foreach (var component in GetEqualityComponents())
+            hash.Add(component);
+        return hash.ToHashCode();
     }
 }
 
