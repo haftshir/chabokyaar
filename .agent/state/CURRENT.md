@@ -3,16 +3,16 @@
 > این فایل نقطهٔ شروع ایجنت است. مسیر مرحله‌ها را از [روتر داخل .agent](../AGENTS.md) بخوان. پس از هر تسک این فایل را به‌روز کن و زیر ۴۰ خط نگه دار.
 
 ## ۱. موقعیت فعال
-- **مرحله:** `Stage 2A — Application Workflow Design`؛ Stage 1 کاتالوگ تکمیل و راستی‌آزمایی شد.
-- **Feature فعال:** `CAT-01` — مدیریت کاتالوگ اقلام و واحدهای سنجش.
-- **دامنهٔ فعال:** `Core.Catalog`.
-- **مسیر نیازمندی‌ها:** [تصمیم‌نامهٔ Catalog](../blueprint/cores/Core.Catalog.md)، [نقشهٔ فیچر](../blueprint/features/catalog/feature_map.md) و [نقشهٔ دامنه‌ها](../blueprint/SYSTEM_DOMAINS_MAP.md).
+- **مرحله:** `Stage 1 — Core Coding`؛ Thought Intake برای Treasury و Accounting تکمیل و همهٔ تصمیم‌ها قفل شد.
+- **Feature فعال:** `TRS-01` — حساب‌های خزانه، منابع پول و دریافت/پرداخت پایه.
+- **دامنهٔ فعال:** `Core.Treasury` (پس از اسکلت مشترک، سپس `Core.Accounting`).
+- **مسیر نیازمندی‌ها:** [تصمیم‌نامهٔ Treasury](../blueprint/cores/Core.Treasury.md)، [تصمیم‌نامهٔ Accounting](../blueprint/cores/Core.Accounting.md) و [نقشهٔ دامنه‌ها](../blueprint/SYSTEM_DOMAINS_MAP.md).
 - **زمینهٔ موقتاً کنار گذاشته‌شده:** `INV-01` در Stage 3، [پیش‌نویس طراحی v1](../blueprint/features/inventory/ui_ux_design.md) در انتظار پاسخ‌های گام انبار، نمای نخست و ادامهٔ شمارش است. تأیید طرح و UI Sign-Off ثبت نشده‌اند؛ [Application مصوب v0.4](../blueprint/features/inventory/application_workflows.md) آماده است؛ آستانه، اتصال Catalog و ذخیرهٔ واقعی خارج از آن محدوده‌اند.
 - **زمینهٔ متوقف‌شده:** `PLT-01` در Stage 3؛ ادامهٔ طراحی گام انبار به گردش تعریف چند انبار و انتخاب پیش‌فرض عمومی و خرید در تنظیمات وابسته است.
 
 ## ۲. اقدام بعدی
-- Stage 1 برای `CAT-01` تکمیل شد: بیلد Solution با ۰ خطا و ۰ هشدار؛ ۴۴ تست Core (۱۰ Catalog) و ۱۶ تست Application موفق.
-- در جلسهٔ بعد فقط گردش‌های `CAT-01` را طبق پلی‌بوک Stage 2A طراحی کن و برای تأیید نسخه عرضه کن. تأیید Application هنوز ثبت نشده است.
+- Stage 0 برای `TRS-01` و `ACC-01` تکمیل شد؛ ADR-01..04 و تمام تصمیم‌های `TRS-D01..08` و `ACC-D01..09` قفل شدند.
+- گام بعد: خواندن پلی‌بوک Stage 1، `Core.SharedKernel.md` و تصمیم‌نامهٔ Treasury، سپس پیاده‌سازی تک‌رشته‌ای `Core.Treasury`.
 - مایعات در نوع «وزنی» با میلی‌لیتر و گرد کردن تا سه اعشار ثبت می‌شوند. اثر بر مدل `Counted/Weighed` انبار هنگام طراحی اتصال بررسی شود.
 
 ## ۳. بازبینی فرایند

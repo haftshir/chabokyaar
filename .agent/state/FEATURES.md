@@ -31,8 +31,8 @@
 | `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[x]` `READY_FOR_CORE_CODING`؛ `CAT-D01..11` بسته و محدوده مصوب | `[x]` Stage 1 تکمیل شد |
 | `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` `READY_FOR_CORE_CODING` (`INV-D01..09`) | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Commerce` | `.agent/blueprint/cores/Core.Commerce.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`COM-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
-| `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`TRS-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
-| `Core.Accounting` | `.agent/blueprint/cores/Core.Accounting.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`ACC-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
+| `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[x]` `READY_FOR_CORE_CODING`؛ `TRS-D01..08` بسته شد | `[x]` مجاز برای Stage 1 |
+| `Core.Accounting` | `.agent/blueprint/cores/Core.Accounting.md` | `[x]` `READY_FOR_CORE_CODING`؛ `ACC-D01..09` بسته شد | `[x]` مجاز برای Stage 1 |
 
 ---
 
@@ -51,9 +51,9 @@
 | `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[x]` محدودهٔ Core مصوب | `[x]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `INV-01` | `Core.Inventory` | موجودی انبار، گردش کالا و بهای موزون | `[x]` Core | `[x]` | `[x]` v0.4 | `[x]` v0.4 | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `COM-01` | `Core.Commerce` *(ADR-01)* | مدیریت مشتریان و طرف‌حساب‌ها | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `TRS-01` | `Core.Treasury` | حساب‌های خزانه (صندوق/بانک)، دریافت و پرداخت پایه | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `TRS-01` | `Core.Treasury` | حساب‌های خزانه (صندوق/بانک)، دریافت و پرداخت پایه | `[x]` محدودهٔ Core مصوب | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `COM-02` | `Core.Commerce` | ثبت و مدیریت سفارش / فاکتور فروش پایه | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `ACC-01` | `Core.Accounting` | کدینگ حساب‌ها، ثبت سند روزنامهٔ تراز و دفاتر پایه | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `ACC-01` | `Core.Accounting` | کدینگ حساب‌ها، ثبت سند روزنامهٔ تراز و دفاتر پایه | `[x]` محدودهٔ Core مصوب | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 
 ### ب) موج دوم (`Wave 2 — Deep Vertical Slices & Cross-Domain Workflows`: پس از تثبیت موج اول و تایید `ADR`ها)
 
