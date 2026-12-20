@@ -62,3 +62,4 @@
 - 2026-12-19 — Stage 1 audit passed for Core.SharedKernel, Core.Treasury, and Core.Accounting: net9.0, zero external Core packages, isolated project references, 72 Core tests, and solution build with 0 errors/0 warnings.
 2026-12-20 — Platform Core/Application/UI and tests removed by approval; Core.AiFragrance project added and Stage 0 Thought Intake opened.
 2026-12-20 — Fixed MainMenu theme toggle lookup so Light/Dark palette switching no longer fails on DesignSystem URI matching.
+2026-12-20 — Fixed live Light/Dark updates by mutating the existing palette dictionary so DynamicResource-bound controls refresh immediately.

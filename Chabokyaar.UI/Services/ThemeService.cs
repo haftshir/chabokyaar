@@ -97,23 +97,24 @@ if (_app is null) return;
             IsDesignSystem(dictionary.Source));
         if (designSystem is null)
             return;
-for (int i = designSystem.MergedDictionaries.Count - 1; i >= 0; i--)
-{
-var d = designSystem.MergedDictionaries[i];
-            if (d.Source is Uri u && u.OriginalString.Contains("Palette.", StringComparison.OrdinalIgnoreCase))
-{
-designSystem.MergedDictionaries.RemoveAt(i);
-}
-}
-
 string file = effective == ThemeMode.Dark ? "Palette.Dark.xaml" : "Palette.Light.xaml";
-var palette = new ResourceDictionary
+        var nextPalette = new ResourceDictionary
 {
 Source = new Uri(
                 "pack://application:,,,/Chabokyaar.UI;component/Resources/Tokens/" + file,
 UriKind.Absolute)
 };
-designSystem.MergedDictionaries.Insert(0, palette);
+        var currentPalette = designSystem.MergedDictionaries.FirstOrDefault(dictionary =>
+            dictionary.Source?.OriginalString.Contains("Palette.", StringComparison.OrdinalIgnoreCase) == true);
+        if (currentPalette is null)
+        {
+            designSystem.MergedDictionaries.Insert(0, nextPalette);
+            return;
+        }
+
+        currentPalette.Clear();
+        foreach (var key in nextPalette.Keys)
+            currentPalette[key] = nextPalette[key];
 }
 
     private static bool IsDesignSystem(Uri? source) =>
