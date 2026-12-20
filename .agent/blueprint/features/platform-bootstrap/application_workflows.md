@@ -3,7 +3,7 @@
 - نسخه: `v0.2-draft`
 - وضعیت: `DRAFT — NOT APPROVED`
 - محدوده و موارد خارج از آن: اعتبارسنجی شروع برنامه، Login مستقل، ویزارد چهارمرحله‌ای، ثبت Draft و هماهنگی بین Platform/Inventory/Treasury/Accounting. طراحی بصری جزئی و پیاده‌سازی UI در Stage 3/4 است؛ ذخیره‌سازی واقعی فایل و دیتابیس در Stage 5 است.
-- محدودیت فعلی: Application کامل هسته‌های Inventory، Treasury و Accounting در این شاخه موجود نیست. این سند برای آن‌ها Port و وضعیت صریح تعریف می‌کند و موفقیت جعلی، `NoOp` یا گزارش تکمیل بدون اثر واقعی مجاز نیست.
+- وضعیت فعلی: Applicationهای موردنیاز Onboarding برای Inventory، Treasury و Accounting در مخزن موجودند و برش‌های Treasury/Accounting در Stage 2B پیاده‌سازی و تست شده‌اند. این سند هنوز workflow خود Platform را تعریف می‌کند؛ هماهنگ‌سازی نهایی باید از همین Portها و آداپتورهای InMemory واقعی استفاده کند. موفقیت جعلی و `NoOp` همچنان مجاز نیست.
 - ورودی‌ها و شواهد: `Core.Platform.md`، `Core.Inventory.md`، `Core.Treasury.md`، `Core.Accounting.md`، `domain_rules.md` و توضیحات جلسهٔ ۲۰۲۶-۱۲-۲۰.
 - تأیید صریح (نسخه، محدوده، تاریخ و مرجع پیام): ثبت نشده.
 
@@ -50,12 +50,12 @@
 | ماژول | وضعیت فعلی در مخزن | حداقل لازم برای Onboarding | Application کامل هسته |
 |---|---|---:|---:|
 | Inventory | Workflowها، Portها، DTOها و Fake موجود است | حدود ۰٫۵ تا ۱٫۵ روز برای کد یکتا، حذف Draft، دو پیش‌فرض و اتصال نهایی | حدود ۲ تا ۴ روز برای بازبینی و تکمیل پوشش فعلی |
-| Treasury | Application ماژول در فهرست فعلی وجود ندارد | حدود ۲ تا ۴ روز برای BankAccount، CashBox، POS، Gateway، اتصال‌ها، Port/Fake و تست | حدود ۵ تا ۸ روز با دریافت/پرداخت، چک و انتقال وجه |
-| Accounting | Core و تست‌های Core موجود؛ Application ماژول در فهرست فعلی وجود ندارد | حدود ۲ تا ۴ روز برای provisioning زیرحساب، نگاشت شناسه‌ها، Port/Fake و تست | حدود ۵ تا ۸ روز با posting، گزارش‌ها، دوره مالی و تعدیلات |
-| Platform integration | قرارداد جریان در این سند؛ کد فعال قابل اتکا برای این محدوده موجود نیست | حدود ۲ تا ۳ روز برای Orchestrator، Draft، retry، خطاهای وابستگی و Login handoff | حدود ۳ تا ۵ روز با تست عمودی کامل و قراردادهای UI |
+| Treasury | Application Onboarding و InMemory در `Chabokyaar.Application/Modules/Treasury` موجود و تست شده است | استفاده از Port موجود و اتصال آن به Orchestrator Platform | Application کامل Treasury خارج از محدوده Onboarding است |
+| Accounting | Port و Fake provisioning در `Chabokyaar.Application/Modules/Accounting` موجود و تست شده است | استفاده از provisioning و ثبت سند افتتاحیه در Orchestrator Platform | Application کامل Accounting خارج از محدوده Onboarding است |
+| Platform integration | قرارداد workflow در این سند؛ Orchestrator فعال Platform هنوز ساخته نشده است | حدود ۲ تا ۳ روز برای Orchestrator، Draft، retry، خطاهای وابستگی و Login handoff | حدود ۳ تا ۵ روز با تست عمودی کامل و قراردادهای UI |
 
 این اعداد تخمینی‌اند و زمان تقویمی را با فرض کار موازی نشان نمی‌دهند؛ بازبینی Core، تغییر قرارداد یا تصمیم جدید می‌تواند آن‌ها را افزایش دهد.
 
 ## پیشنهاد ترتیب اجرا
 
-Platform لازم نیست در Stage 0 و طراحی Stage 2A متوقف شود. پیشنهاد معماری این است که قراردادهای Port و Workflow Platform تثبیت شوند و Applicationهای Inventory، Treasury و Accounting به‌صورت موازی ساخته شوند. پیاده‌سازی Stage 2B Platform می‌تواند با InMemory Adapterهای واقعی و وضعیت صریح وابستگی انجام شود، اما تکمیل عمودی Onboarding و UI Sign-Off باید تا آماده شدن Port/Fake هسته‌های همسایه و حل `PLT-D15` متوقف بماند. هیچ `NoOp` یا موفقیت کاذب در این فاصله مجاز نیست.
+Platform اکنون می‌تواند پس از نهایی‌شدن تصمیم‌های باز وارد Stage 2A و سپس Stage 2B شود، چون Port/Fakeهای موردنیاز Treasury و Accounting آماده‌اند و Inventory نیز Application مصوب دارد. پیاده‌سازی Platform باید با همین آداپتورهای InMemory واقعی و وضعیت صریح وابستگی انجام شود؛ هیچ `NoOp` یا موفقیت کاذب مجاز نیست.

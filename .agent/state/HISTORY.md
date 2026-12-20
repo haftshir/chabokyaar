@@ -74,3 +74,5 @@
 2026-12-21 — Application Workflow v0.1 برای ACC-01 تأیید شد؛ صندوق نیز در Onboarding افزوده شد، خطاهای اعتبارسنجی تجمیعی شدند و Stage 2B عمداً به تعویق افتاد.
 2026-12-21 — Workflow هماهنگ Treasury/Accounting برای Onboarding تأیید شد؛ TRS-01 نیز v0.1 Approved شد و ورود به Stage 2B به درخواست کاربر انجام نشد.
 2026-12-21 — Stage 2B برای برش Onboarding مشترک Treasury/Accounting پیاده شد؛ Command/Query/DTO/Fake، ساخت اتمیک منابع و اسناد افتتاحیه، sync قراردادها و ۹ تست موفق ثبت شد؛ UI/Infrastructure شروع نشد.
+2026-12-21 — تصمیم‌های باز Core.Platform قفل شد؛ وضعیت به READY_FOR_CORE_CODING و Stage 1 تغییر کرد؛ ناسازگاری Applicationهای Onboarding اصلاح شد.
+2026-12-21 — Core.Platform در Stage 1 بازسازی شد: BusinessProfile، User/PIN، OnboardingState و تست‌های واحد اضافه شدند؛ Solution با ۰ خطا/هشدار build شد و ۵۰ تست Core پاس شد.

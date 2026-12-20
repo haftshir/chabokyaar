@@ -4,6 +4,7 @@
     <Project Path="Core.Catalog/Core.Catalog.csproj" />
     <Project Path="Core.Commerce/Core.Commerce.csproj" />
     <Project Path="Core.Inventory/Core.Inventory.csproj" />
+    <Project Path="Core.Platform/Core.Platform.csproj" />
     <Project Path="Core.AiFragrance/Core.AiFragrance.csproj" />
     <Project Path="Core.SharedKernel/Core.SharedKernel.csproj" />
     <Project Path="Core.Treasury/Core.Treasury.csproj" />
