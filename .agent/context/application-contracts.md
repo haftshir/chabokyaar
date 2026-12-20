@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (9 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (12 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -17,11 +17,14 @@
 | `GetInventoryBalancesQuery` | `(Guid? WarehouseId = null, Guid? ProductId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetStockMovementsQuery` | `(Guid ProductId, Guid? WarehouseId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetReplacementReportQuery` | `(Guid? WarehouseId = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
+| `GetStartupStatusQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
+| `GetCurrentSessionQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
+| `GetPlatformDashboardQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
 | `GetFinancialOnboardingReadinessQuery` | `(record properties)` | `—` | `Modules/Treasury/Queries/FinancialOnboardingQueries.cs` |
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (10 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (15 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -33,12 +36,17 @@
 | `StartCountCommand` | `(Guid DocumentId, Guid WarehouseId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveCountLineCommand` | `(Guid DocumentId, CountLineInputDto Line, bool Recount = false)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `PostCountCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
+| `InitializePlatformCommand` | `(record properties)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
+| `SelectFragranceDatabaseCommand` | `(string Path)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
+| `CompleteOnboardingCommand` | `(BusinessProfileInputDto Business, WarehouseSetupInputDto Warehouse, TreasurySetupInputDto Treasury, AdminSetupInputDto Administrator, LogoInputDto? Logo = null)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
+| `SignInWithPinCommand` | `(string Username, string Pin)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
+| `SignOutCommand` | `(record properties)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
 | `CompleteFinancialOnboardingCommand` | `(Guid OperationId, FinancialOnboardingInputDto Input)` | `—` | `Modules/Treasury/Commands/FinancialOnboardingCommands.cs` |
 | `RegisterOpeningBalanceCommand` | `(Guid ResourceId, TreasuryResourceKind ResourceKind, decimal AmountRials, Guid ReferenceId, DateOnly EntryDate)` | `—` | `Modules/Treasury/Commands/FinancialOnboardingCommands.cs` |
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (29 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (44 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -58,6 +66,21 @@
 | `ReplacementReportDto` | `(int ProductTypes, IReadOnlyDictionary<StockUnit, decimal> AmountsByUnit, decimal PricedValueTomans, IReadOnlyList<Guid> UnpricedProducts)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `InventoryItemDto` | `(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
 | `InventoryItemsResult` | `(bool Available, ImmutableArray<InventoryItemDto> Items)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
+| `StartupStatusDto` | `(bool IsRegistered, string FragranceDatabasePath, DependencyHealth FragranceDatabaseHealth, StartupDestination Destination, OnboardingStep? NextOnboardingStep, string? DefaultUsername = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `InitializationResult` | `(StartupStatusDto Startup, DependencyHealth PocketBaseHealth, AppError? Error)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `FragranceDatabaseSelectionResult` | `(StartupStatusDto Startup, AppError? Error)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `BusinessProfileInputDto` | `(string Name, string? Address = null, string? PhoneNumber = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `LogoInputDto` | `(string FileName, ImmutableArray<byte> Content)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `BankAccountInputDto` | `(string Name, string CardNumber, string? Iban = null, string? AccountNumber = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `TreasurySetupInputDto` | `(bool Skip, BankAccountInputDto? BankAccount = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `WarehouseSetupInputDto` | `(bool Skip, string? Name = null, ImmutableArray<Chabokyaar.Application.Modules.Inventory.DTOs.WarehouseInputDto> Warehouses = default, int GeneralIndex = 0, int PurchaseIndex = 0)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `AdminSetupInputDto` | `(string FullName, string Username, string Pin)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `OnboardingResult` | `(OnboardingStep NextStep, CurrentSessionDto? Session, AccountingSetupStatus Accounting, AppError? Error)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `CurrentSessionDto` | `(Guid UserId, string FullName, string Username, string Role)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `SignInResult` | `(CurrentSessionDto? Session, DateTimeOffset? LockedUntil, AppError? Error)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `SignOutResult` | `(bool IsSignedOut)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `BusinessLogoDto` | `(string FileName, ImmutableArray<byte> Content)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `PlatformDashboardDto` | `(string? BusinessName, BusinessLogoDto? Logo, int? ProductCount, bool ShowFirstProductBanner, AppError? Error)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `CashBoxInputDto` | `(string Title, decimal OpeningBalanceRials = 0m, bool IsDefault = false)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
 | `BankAccountInputDto` | `(string BankName, string Title, string CardNumber, string? AccountNumber = null, string? Iban = null, decimal OpeningBalanceRials = 0m)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
 | `PosTerminalInputDto` | `(string Title, string TerminalNumber, int BankIndex, bool IsDefault = false)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
@@ -74,9 +97,13 @@
 
 ---
 
-## ۴. شمارش‌ها (`Enums`) (2 مورد)
+## ۴. شمارش‌ها (`Enums`) (6 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `StockOperation` | `Opening \| Purchase \| Sale \| Transfer \| Loss \| Reverse` | `enum` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `StartupDestination` | `SelectFragranceDatabase \| Onboarding \| SignIn` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `OnboardingStep` | `BusinessProfile \| Warehouse \| Treasury \| Administrator \| Finalize \| Complete` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `AccountingSetupStatus` | `NotPrepared \| SampleOnly` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `DependencyHealth` | `NotChecked \| Available \| Missing \| Unavailable` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `TreasuryResourceKind` | `CashBox \| BankAccount` | `enum` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |

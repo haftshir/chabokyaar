@@ -1,6 +1,6 @@
 # نقشهٔ پیاده‌سازی فیچر — PLT-01 راه‌اندازی، ثبت‌نام اولیه و ورود
 
-- محدوده و نتیجهٔ قابل مشاهده: برش Stage 1 هستهٔ Platform شامل پروفایل کسب‌وکار، کاربر مدیر، PIN و تشخیص مسیر شروع.
+- محدوده و نتیجهٔ قابل مشاهده: Stage 1 هستهٔ Platform و Stage 2B Application شامل Bootstrap، onboarding چهارگامه، Login با PIN، Session حافظه‌ای و هماهنگی InMemory.
 - وضعیت نقشه: `IN PROGRESS`
 - آخرین بررسی: 2026-12-21 — build و تست Core موفق
 - تصمیم‌ها و مشخصات مرتبط: `.agent/blueprint/cores/Core.Platform.md`، `domain_rules.md`، `application_workflows.md`
@@ -9,9 +9,10 @@
 
 | سناریو و نقطهٔ ورود | View → ViewModel | Command/Query → Handler | Core و قانون/عملیات | Port → Fake یا آداپتور | نتیجه و تست |
 |---|---|---|---|---|---|
-| تشخیص مسیر شروع | خارج از محدوده Stage 1 | در Stage 2A/2B | `OnboardingState.GetStartupRequirement`؛ `PLT-R03` | در Stage 2 | `OnboardingTests.DeterminesStartupRequirement` |
-| ساخت پروفایل کسب‌وکار | خارج از محدوده Stage 1 | در Stage 2A/2B | `BusinessProfile.Create`؛ نام اجباری و تماس اختیاری | در Stage 2 | `OnboardingTests.BusinessProfile*` |
-| ساخت مدیر و احراز هویت PIN | خارج از محدوده Stage 1 | در Stage 2A/2B | `User.CreateAdmin` و `AuthenticateWithPin`؛ `PLT-R01` و قفل ۵ تلاش/۱ دقیقه | هش و Session در Application | `UserTests.*` و `PinCodeTests.*` |
+| تشخیص مسیر شروع | خارج از محدوده Stage 1 | `InitializePlatformCommandHandler` | `OnboardingState.GetStartupRequirement`؛ `PLT-R03` | `IAppConfigurationStore` و سرویس‌های سلامت InMemory | `PlatformWorkflowsTests.MissingDatabaseBlocksStartupUntilAValidPathIsSelected` |
+| ساخت پروفایل کسب‌وکار | گام اول onboarding | `CompleteOnboardingCommandHandler` | `BusinessProfile.Create`؛ نام اجباری و تماس اختیاری | `IBusinessProfileRepository` و `IBusinessLogoStore` | `PlatformWorkflowsTests.OnboardingUsesFourStepsAndCreatesSessionOnDashboard` |
+| تعریف انبار و منابع مالی | گام دوم و سوم onboarding | `CompleteOnboardingCommandHandler` | هماهنگی از طریق Portهای Inventory/Treasury/Accounting | `IInventoryOnboardingPort`، `ITreasuryOnboardingPort`، `IAccountingOnboardingPort` | تست جریان چهارگامه و retry |
+| ساخت مدیر و احراز هویت PIN | گام چهارم و Login | `SignInWithPinCommandHandler` | `User.CreateAdmin` و `AuthenticateWithPin`؛ قفل ۵ تلاش/۱ دقیقه | `IUserRepository`، `IPinHasher`، `ICurrentUserSession` | `PlatformWorkflowsTests.LoginPrefillsAdminUsernameConceptuallyButAllowsAnotherUsernameAndLocksPin` |
 
 ## فهرست فایل‌ها و نمادها
 
@@ -24,9 +25,13 @@
 | Core | `Core.Platform/ValueObjects/PinCredential.cs` | `PinCredential` | نگهداری هش PIN بدون وابستگی زیرساختی |
 | Core | `Core.Platform/ValueObjects/PinAuthenticationResult.cs` | `PinAuthenticationResult` | نتیجهٔ معنایی احراز هویت |
 | Tests | `tests/Core.UnitTests/Platform/` | تست‌های Platform | پوشش قوانین و حالت‌های خطا |
+| Application | `Chabokyaar.Application/Modules/Platform/Commands/PlatformCommandHandlers.cs` | Handlerهای Bootstrap، onboarding و Login | اجرای workflow مصوب v0.3 |
+| Application | `Chabokyaar.Application/Modules/Platform/Queries/PlatformQueryHandlers.cs` | Queryهای startup، Session و Dashboard | DTOهای تخت برای UI؛ `StartupStatusDto.DefaultUsername` برای prefill Login |
+| Application | `Chabokyaar.Application/Modules/Platform/Fakes/` | آداپتورهای InMemory | تست UI Sandbox بدون Infrastructure |
+| Application Tests | `tests/Chabokyaar.Application.UnitTests/Platform/PlatformWorkflowsTests.cs` | تست UseCaseهای PLT-01 | پوشش startup، onboarding، PIN و Session |
 
 ## راستی‌آزمایی
 
 - تست‌های مهم: `OnboardingTests`, `PinCodeTests`, `UserTests` در `tests/Core.UnitTests/Platform`.
-- دستور بررسی: `dotnet build Chabokyaar.slnx --nologo` و `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-build --nologo`؛ نتیجه: `0 Error(s), 0 Warning(s)`, تعداد ۵۰ تست موفق.
-- محدودیت: Application orchestration، UI و Infrastructure عمداً در Stageهای بعدی باقی مانده‌اند.
+- دستور بررسی: `dotnet build Chabokyaar.slnx --nologo` و `dotnet test tests/Chabokyaar.Application.UnitTests/Chabokyaar.Application.UnitTests.csproj --no-build --nologo`؛ نتیجه: `0 Error(s), 0 Warning(s)`, تعداد ۱۳ تست Application موفق. رادار قراردادها با `sync-app-contracts.py` اجرا شد و ۷۷ قرارداد استخراج کرد.
+- محدودیت: UI/UX و Infrastructure عمداً در Stageهای بعدی باقی مانده‌اند.

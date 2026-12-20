@@ -77,3 +77,4 @@
 2026-12-21 — تصمیم‌های باز Core.Platform قفل شد؛ وضعیت به READY_FOR_CORE_CODING و Stage 1 تغییر کرد؛ ناسازگاری Applicationهای Onboarding اصلاح شد.
 2026-12-21 — Core.Platform در Stage 1 بازسازی شد: BusinessProfile، User/PIN، OnboardingState و تست‌های واحد اضافه شدند؛ Solution با ۰ خطا/هشدار build شد و ۵۰ تست Core پاس شد.
 2026-12-21 — Workflowهای Application فیچر PLT-01 در نسخه v0.3 تأیید شدند: username پیش‌فرض مدیر با امکان تغییر، Session حافظه‌ای تا پایان اجرای فعلی، Draft قابل retry و ثبت نهایی All-or-Nothing؛ ورود به Stage 2B مجاز شد.
+2026-12-21 — Stage 2B برای PLT-01 پیاده و تست شد: قراردادهای Platform، Bootstrap، onboarding چهارگامه، Login با PIN، Session InMemory، Fakeهای واقعی و ۱۳ تست Application اضافه شدند؛ build کل Solution بدون خطا/هشدار و رادار قراردادها با ۷۷ قرارداد موفق بود.
