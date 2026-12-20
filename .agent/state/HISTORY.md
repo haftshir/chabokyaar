@@ -73,3 +73,4 @@
 2026-12-21 — پیش‌نویس Application Workflow برای ACC-01 ثبت شد: Onboarding اتمیک منابع Treasury، زیرحساب بانک در Accounting، موجودی اولیه در دو مسیر و گزارش تفکیکی POS/درگاه با SourceId.
 2026-12-21 — Application Workflow v0.1 برای ACC-01 تأیید شد؛ صندوق نیز در Onboarding افزوده شد، خطاهای اعتبارسنجی تجمیعی شدند و Stage 2B عمداً به تعویق افتاد.
 2026-12-21 — Workflow هماهنگ Treasury/Accounting برای Onboarding تأیید شد؛ TRS-01 نیز v0.1 Approved شد و ورود به Stage 2B به درخواست کاربر انجام نشد.
+2026-12-21 — Stage 2B برای برش Onboarding مشترک Treasury/Accounting پیاده شد؛ Command/Query/DTO/Fake، ساخت اتمیک منابع و اسناد افتتاحیه، sync قراردادها و ۹ تست موفق ثبت شد؛ UI/Infrastructure شروع نشد.

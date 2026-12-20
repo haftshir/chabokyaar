@@ -23,4 +23,5 @@
 ### آخرین وضعیت
 - `ACC-01` و `Core.Accounting` در Stage 1 پیاده‌سازی و تست شدند؛ کار فعال اکنون Thought Intake برای `Core.Platform` است.
 - آخرین تکمیل Core.Accounting: زیرحساب خزانه، معکوس/تعدیل سند، گزارش سود و قرارداد Auto-Posting؛ تست‌های Core حسابداری پاس شدند.
+- برش مستقل Onboarding برای `TRS-01` و `ACC-01` در Stage 2B پیاده و تست شد؛ `UI` و `Infrastructure` هنوز شروع نشده‌اند و تمرکز فعال پروژه همچنان `Core.Platform` در Stage 0 است.
 - ممیزی Stage 1 در 2026-12-19 برای SharedKernel، Treasury و Accounting موفق شد: قراردادهای ID/Money، استقلال Coreها، تست‌های واحد و build کل Solution بدون خطا/هشدار تأیید شد.

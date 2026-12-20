@@ -8,6 +8,14 @@ using Chabokyaar.Application.Modules.Inventory.Fakes;
 using Chabokyaar.Application.Modules.Inventory.Ports;
 using Chabokyaar.Application.Modules.Inventory.Queries;
 using Chabokyaar.Application.Modules.Inventory.Services;
+using Chabokyaar.Application.Modules.Treasury.Commands;
+using Chabokyaar.Application.Modules.Treasury.DTOs;
+using Chabokyaar.Application.Modules.Treasury.Fakes;
+using Chabokyaar.Application.Modules.Treasury.Ports;
+using Chabokyaar.Application.Modules.Treasury.Queries;
+using Chabokyaar.Application.Modules.Treasury.Services;
+using Chabokyaar.Application.Modules.Accounting.Fakes;
+using Chabokyaar.Application.Modules.Accounting.Ports;
 
 namespace Chabokyaar.Application;
 
@@ -23,6 +31,7 @@ public static class DependencyInjection
         services.AddTransient<StockWorkflows>();
         services.AddTransient<CountWorkflows>();
         services.AddTransient<InventoryReadService>();
+        services.AddTransient<FinancialOnboardingWorkflows>();
         services.AddTransient<ICommandHandler<SetupWarehousesCommand, InventoryResult<WarehouseDefaultsDto>>, SetupWarehousesCommandHandler>();
         services.AddTransient<ICommandHandler<SaveWarehouseCommand, InventoryResult<WarehouseDto>>, SaveWarehouseCommandHandler>();
         services.AddTransient<ICommandHandler<SetWarehouseDefaultsCommand, InventoryResult<WarehouseDefaultsDto>>, SetWarehouseDefaultsCommandHandler>();
@@ -39,6 +48,9 @@ public static class DependencyInjection
         services.AddTransient<IQueryHandler<GetInventoryBalancesQuery, InventoryResult<PagedResult<InventoryBalanceDto>>>, GetInventoryBalancesQueryHandler>();
         services.AddTransient<IQueryHandler<GetStockMovementsQuery, InventoryResult<PagedResult<MovementDto>>>, GetStockMovementsQueryHandler>();
         services.AddTransient<IQueryHandler<GetReplacementReportQuery, InventoryResult<ReplacementReportDto>>, GetReplacementReportQueryHandler>();
+        services.AddTransient<ICommandHandler<CompleteFinancialOnboardingCommand, FinancialOnboardingResult<FinancialOnboardingResultDto>>, CompleteFinancialOnboardingCommandHandler>();
+        services.AddTransient<ICommandHandler<RegisterOpeningBalanceCommand, FinancialOnboardingResult<OpeningBalanceResultDto>>, RegisterOpeningBalanceCommandHandler>();
+        services.AddTransient<IQueryHandler<GetFinancialOnboardingReadinessQuery, FinancialOnboardingResult<FinancialOnboardingReadinessDto>>, GetFinancialOnboardingReadinessQueryHandler>();
         return services;
     }
 
@@ -50,6 +62,8 @@ public static class DependencyInjection
         services.TryAddSingleton(options);
         services.TryAddSingleton<IInventoryRepository, InMemoryInventoryRepository>();
         services.TryAddSingleton<IInventoryCatalogReader, InMemoryInventoryCatalogReader>();
+        services.TryAddSingleton<IFinancialOnboardingRepository, InMemoryFinancialOnboardingRepository>();
+        services.TryAddSingleton<IAccountingProvisioningPort, InMemoryAccountingProvisioningPort>();
         return services;
     }
 }

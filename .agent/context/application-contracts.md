@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (8 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (9 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -17,10 +17,11 @@
 | `GetInventoryBalancesQuery` | `(Guid? WarehouseId = null, Guid? ProductId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetStockMovementsQuery` | `(Guid ProductId, Guid? WarehouseId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetReplacementReportQuery` | `(Guid? WarehouseId = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
+| `GetFinancialOnboardingReadinessQuery` | `(record properties)` | `—` | `Modules/Treasury/Queries/FinancialOnboardingQueries.cs` |
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (8 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (10 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -32,10 +33,12 @@
 | `StartCountCommand` | `(Guid DocumentId, Guid WarehouseId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveCountLineCommand` | `(Guid DocumentId, CountLineInputDto Line, bool Recount = false)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `PostCountCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
+| `CompleteFinancialOnboardingCommand` | `(Guid OperationId, FinancialOnboardingInputDto Input)` | `—` | `Modules/Treasury/Commands/FinancialOnboardingCommands.cs` |
+| `RegisterOpeningBalanceCommand` | `(Guid ResourceId, TreasuryResourceKind ResourceKind, decimal AmountRials, Guid ReferenceId, DateOnly EntryDate)` | `—` | `Modules/Treasury/Commands/FinancialOnboardingCommands.cs` |
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (16 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (29 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -55,11 +58,25 @@
 | `ReplacementReportDto` | `(int ProductTypes, IReadOnlyDictionary<StockUnit, decimal> AmountsByUnit, decimal PricedValueTomans, IReadOnlyList<Guid> UnpricedProducts)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `InventoryItemDto` | `(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
 | `InventoryItemsResult` | `(bool Available, ImmutableArray<InventoryItemDto> Items)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
+| `CashBoxInputDto` | `(string Title, decimal OpeningBalanceRials = 0m, bool IsDefault = false)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `BankAccountInputDto` | `(string BankName, string Title, string CardNumber, string? AccountNumber = null, string? Iban = null, decimal OpeningBalanceRials = 0m)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `PosTerminalInputDto` | `(string Title, string TerminalNumber, int BankIndex, bool IsDefault = false)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `PaymentGatewayInputDto` | `(string Title, string GatewayCode, int BankIndex)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `FinancialOnboardingInputDto` | `( ImmutableArray<CashBoxInputDto> CashBoxes, ImmutableArray<BankAccountInputDto> BankAccounts, ImmutableArray<PosTerminalInputDto> PosTerminals, ImmutableArray<PaymentGatewayInputDto> PaymentGateways, DateOnly OpeningDate)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `CashBoxDto` | `(Guid Id, string Title, decimal BalanceRials, Guid LedgerAccountId, bool IsDefault)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `BankAccountDto` | `(Guid Id, string BankName, string Title, string CardNumber, string? AccountNumber, string? Iban, decimal BalanceRials, Guid LedgerAccountId)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `PosTerminalDto` | `(Guid Id, string Title, string TerminalNumber, Guid BankAccountId, Guid SourceId, bool IsDefault)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `PaymentGatewayDto` | `(Guid Id, string Title, string GatewayCode, Guid BankAccountId, Guid SourceId)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `FinancialOnboardingResultDto` | `( ImmutableArray<CashBoxDto> CashBoxes, ImmutableArray<BankAccountDto> BankAccounts, ImmutableArray<PosTerminalDto> PosTerminals, ImmutableArray<PaymentGatewayDto> PaymentGateways, ImmutableArray<Guid> OpeningJournalIds)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `FinancialOnboardingReadinessDto` | `( int CashBoxCount, int BankAccountCount, int PosTerminalCount, int PaymentGatewayCount, int BanksMissingLedgerLinks, int CashBoxesMissingLedgerLinks, bool CanComplete)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `OpeningBalanceResultDto` | `(Guid ResourceId, Guid JournalId, decimal AmountRials)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `FinancialOnboardingResult<T>` | `(T? Value, ImmutableArray<AppError> Errors)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
 
 ---
 
-## ۴. شمارش‌ها (`Enums`) (1 مورد)
+## ۴. شمارش‌ها (`Enums`) (2 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `StockOperation` | `Opening \| Purchase \| Sale \| Transfer \| Loss \| Reverse` | `enum` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `TreasuryResourceKind` | `CashBox \| BankAccount` | `enum` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |

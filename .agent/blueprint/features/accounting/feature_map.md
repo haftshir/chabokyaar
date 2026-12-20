@@ -28,3 +28,14 @@
 - `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-restore`: ۵۹ تست موفق.
 - Accounting scope validation: 12 focused tests pass, including reversal/adjustment, treasury subaccounts, profit reporting, party balances, and Auto-Posting contracts.
 - هیچ ارجاع مستقیمی به `Core.Treasury`، `Core.Commerce` یا `Core.Inventory` در Accounting ایجاد نشده است.
+
+## Application Stage 2B — Onboarding
+
+| Workflow | Contracts and handlers | Ports/Fakes | Tests |
+|---|---|---|---|
+| `ACC-ONB-W01`, `ACC-ONB-W01C` | `CompleteFinancialOnboardingCommand`, `CompleteFinancialOnboardingCommandHandler` | `IFinancialOnboardingRepository`, `InMemoryFinancialOnboardingRepository` | `CompleteOnboardingCreatesResourcesLedgerLinksAndOpeningJournals` |
+| `ACC-ONB-W02`, `ACC-ONB-W03` | `FinancialOnboardingResultDto`, `FinancialOnboardingReadinessDto`, `GetFinancialOnboardingReadinessQueryHandler` | Atomic in-memory onboarding state; POS/gateway `SourceId` preserved | `InvalidBatchReturnsAllValidationErrorsAndPersistsNothing`, `ReplayingOperationReturnsSameResultWithoutDuplicatingResources` |
+| `ACC-ONB-W04` | `RegisterOpeningBalanceCommand`, `RegisterOpeningBalanceCommandHandler` | Accounting ledger provisioning and opening journal creation | `SeparateOpeningBalanceCreatesOneJournalForExistingResource` |
+
+- Application contracts are synchronized in `.agent/context/application-contracts.md`.
+- Scope remains limited to Onboarding; UI and Infrastructure are not implemented.
