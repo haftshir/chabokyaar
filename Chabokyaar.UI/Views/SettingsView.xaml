@@ -4,70 +4,183 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels"
-             xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel, IsDesignTimeCreatable=True}"
              FlowDirection="RightToLeft"
              FontFamily="{DynamicResource Font.Family}"
              Background="{DynamicResource Bg}">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20,16,20,32">
-        <StackPanel MaxWidth="620" HorizontalAlignment="Right">
+    <UserControl.Resources>
+        <Style x:Key="SettingsCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Surface}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}"/>
+            <Setter Property="Padding" Value="24"/>
+            <Setter Property="Effect" Value="{DynamicResource Shadow.Sm}"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+        </Style>
 
-            <TextBlock Text="تنظیمات ظاهری" FontSize="{DynamicResource Font.Size.Xl}"
-                       FontWeight="Bold" Foreground="{DynamicResource Text}" Margin="0,0,0,4"/>
-            <TextBlock Text="پیکربندی تم، اندازه فونت و چگالی نمایش"
-                       FontSize="{DynamicResource Font.Size.Sm}"
-                       Foreground="{DynamicResource Text2}" Margin="0,0,0,24"/>
+        <Style x:Key="SettingsSwitch" TargetType="CheckBox">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Width="48" Height="28">
+                            <Border x:Name="Track"
+                                    Background="{DynamicResource Surface3}"
+                                    BorderBrush="{DynamicResource BorderStrong}"
+                                    BorderThickness="1"
+                                    CornerRadius="14"/>
+                            <Ellipse x:Name="Thumb"
+                                     Width="20" Height="20"
+                                     Margin="4"
+                                     HorizontalAlignment="Left"
+                                     Fill="{DynamicResource Text3}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource TextOnAccent}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="BorderBrush" Value="{DynamicResource AccentRing}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Track" Property="Opacity" Value="0.55"/>
+                                <Setter TargetName="Thumb" Property="Opacity" Value="0.55"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-            <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}"
-                    BorderThickness="1" CornerRadius="{DynamicResource Radius.Lg}"
-                    Padding="20" Effect="{DynamicResource Shadow.Sm}" Margin="0,0,0,16">
-                <StackPanel>
-                    <Grid Margin="0,0,0,16">
+        <Style x:Key="SettingsSlider" TargetType="Slider">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,24,24,40">
+        <Grid MaxWidth="760" HorizontalAlignment="Center">
+            <StackPanel>
+                <TextBlock Text="تنظیمات"
+                           HorizontalAlignment="Center"
+                           FontSize="{DynamicResource Font.Size.Xl}"
+                           FontWeight="{DynamicResource Font.Weight.ExtraBold}"
+                           Foreground="{DynamicResource Text}"/>
+                <TextBlock Text="تنظیمات محیط کار و نمایش را مدیریت کنید."
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           FontSize="{DynamicResource Font.Size.Sm}"
+                           Foreground="{DynamicResource Text2}"
+                           Margin="0,8,0,28"/>
+
+                <TabControl Background="Transparent"
+                            BorderThickness="0"
+                            Margin="0,0,0,4">
+                    <TabItem Header="تنظیمات ظاهری">
                         <StackPanel>
-                            <TextBlock Text="حالت تاریک" FontSize="{DynamicResource Font.Size.Base}"
-                                       FontWeight="Medium" Foreground="{DynamicResource Text}"/>
-                            <TextBlock Text="تغییر تم بین روشن و تاریک"
-                                       FontSize="{DynamicResource Font.Size.Xs}"
-                                       Foreground="{DynamicResource Text2}" Margin="0,2,0,0"/>
+                <Border Style="{DynamicResource SettingsCard}">
+                    <StackPanel>
+                        <TextBlock Text="تم و رنگ‌بندی" FontSize="{DynamicResource Font.Size.Md}"
+                                   FontWeight="{DynamicResource Font.Weight.Bold}" Foreground="{DynamicResource Text}"/>
+                        <TextBlock Text="رنگ‌های محیط را برای شرایط نوری مختلف انتخاب کنید."
+                                   FontSize="{DynamicResource Font.Size.Xs}" Foreground="{DynamicResource Text2}"
+                                   Margin="0,4,0,20"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="حالت تاریک" FontSize="{DynamicResource Font.Size.Base}"
+                                           FontWeight="{DynamicResource Font.Weight.Medium}" Foreground="{DynamicResource Text}"/>
+                                <TextBlock Text="برای محیط کم‌نور، پس‌زمینهٔ تیره و کنتراست مناسب فعال می‌شود."
+                                           FontSize="{DynamicResource Font.Size.Xs}" Foreground="{DynamicResource Text2}"
+                                           TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{DynamicResource SettingsSwitch}"
+                                      IsChecked="{Binding IsDarkMode, Mode=TwoWay}" AutomationProperties.Name="حالت تاریک"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Style="{DynamicResource SettingsCard}">
+                    <StackPanel>
+                        <TextBlock Text="خوانایی و تراکم" FontSize="{DynamicResource Font.Size.Md}"
+                                   FontWeight="{DynamicResource Font.Weight.Bold}" Foreground="{DynamicResource Text}"/>
+                        <TextBlock Text="اندازهٔ متن و فاصلهٔ عناصر را با حجم کار هماهنگ کنید."
+                                   FontSize="{DynamicResource Font.Size.Xs}" Foreground="{DynamicResource Text2}"
+                                   Margin="0,4,0,20"/>
+                        <TextBlock Text="اندازهٔ متن" FontSize="{DynamicResource Font.Size.Base}"
+                                   FontWeight="{DynamicResource Font.Weight.Medium}" Foreground="{DynamicResource Text}"/>
+                        <TextBlock Text="از ۸۵٪ تا ۲۴۰٪" FontSize="{DynamicResource Font.Size.Xs}"
+                                   Foreground="{DynamicResource Text2}" Margin="0,4,0,8"/>
+                        <Slider Style="{DynamicResource SettingsSlider}" Value="{Binding FontScale, Mode=TwoWay}"
+                                Minimum="0.85" Maximum="2.40" TickFrequency="0.10" IsSnapToTickEnabled="True"/>
+                        <Separator Background="{DynamicResource Border}" Margin="0,20,0,20"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="نمایش فشرده" FontSize="{DynamicResource Font.Size.Base}"
+                                           FontWeight="{DynamicResource Font.Weight.Medium}" Foreground="{DynamicResource Text}"/>
+                                <TextBlock Text="فاصله‌ها و ارتفاع کنترل‌ها برای نمایش دادهٔ بیشتر کاهش می‌یابد."
+                                           FontSize="{DynamicResource Font.Size.Xs}" Foreground="{DynamicResource Text2}"
+                                           TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{DynamicResource SettingsSwitch}"
+                                      IsChecked="{Binding CompactDensity, Mode=TwoWay}" AutomationProperties.Name="نمایش فشرده"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource SettingsCard}">
+                    <StackPanel>
+                        <TextBlock Text="حرکت و بازنشانی" FontSize="{DynamicResource Font.Size.Md}"
+                                   FontWeight="{DynamicResource Font.Weight.Bold}" Foreground="{DynamicResource Text}"/>
+                        <TextBlock Text="رفتارهای حرکتی را کنترل کنید یا تنظیمات نمایش را به حالت پایه برگردانید."
+                                   FontSize="{DynamicResource Font.Size.Xs}" Foreground="{DynamicResource Text2}"
+                                   TextWrapping="Wrap" Margin="0,4,0,20"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="کاهش حرکت رابط" FontSize="{DynamicResource Font.Size.Base}"
+                                           FontWeight="{DynamicResource Font.Weight.Medium}" Foreground="{DynamicResource Text}"/>
+                                <TextBlock Text="انیمیشن‌ها و گذارهای حرکتی تا حد ممکن کوتاه یا حذف می‌شوند."
+                                           FontSize="{DynamicResource Font.Size.Xs}" Foreground="{DynamicResource Text2}"
+                                           TextWrapping="Wrap" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <CheckBox Grid.Column="1" Style="{DynamicResource SettingsSwitch}"
+                                      IsChecked="{Binding ReduceMotion, Mode=TwoWay}" AutomationProperties.Name="کاهش حرکت رابط"/>
+                        </Grid>
+                        <Separator Background="{DynamicResource Border}" Margin="0,20,0,20"/>
+                        <Button Content="بازنشانی تنظیمات نمایش" Command="{Binding ResetToDefaultsCommand}"
+                                Style="{DynamicResource Button.Secondary}" HorizontalAlignment="Center" MinWidth="220"/>
+                    </StackPanel>
+                </Border>
                         </StackPanel>
-                        <CheckBox IsChecked="{Binding IsDarkMode, Mode=TwoWay}"
-                                  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="138,5,0,0"/>
-                    </Grid>
-
-                    <Separator Background="{DynamicResource Border}" Margin="0,0,0,16"/>
-
-                    <comp:FormField Label="اندازهٔ متن" HelpText="لغزنده را برای کوچک یا بزرگ کردن متن جابه‌جا کنید."
-                                    Margin="0,0,0,16">
-                        <comp:FormField.Field>
-                            <Slider Value="{Binding FontScale, Mode=TwoWay}"
-                                    Minimum="0.85" Maximum="2.40" TickFrequency="0.10" IsSnapToTickEnabled="True"/>
-                        </comp:FormField.Field>
-                    </comp:FormField>
-
-                    <Separator Background="{DynamicResource Border}" Margin="0,0,0,16"/>
-
-                    <Grid>
-                        <StackPanel>
-                            <TextBlock Text="نمایش فشرده" FontSize="{DynamicResource Font.Size.Base}"
-                                       FontWeight="Medium" Foreground="{DynamicResource Text}"/>
-                            <TextBlock Text="کاهش padding و ارتفاع کنترل‌ها"
-                                       FontSize="{DynamicResource Font.Size.Xs}"
-                                       Foreground="{DynamicResource Text2}" Margin="0,2,0,0"/>
-                        </StackPanel>
-                        <CheckBox IsChecked="{Binding CompactDensity, Mode=TwoWay}"
-                                  HorizontalAlignment="Left" VerticalAlignment="Top" Margin="138,3,0,0"/>
-                    </Grid>
-                    <CheckBox Content="کاهش حرکت رابط" IsChecked="{Binding ReduceMotion}"
-                              Margin="0,16,0,0" Foreground="{DynamicResource Text}" />
-                </StackPanel>
-            </Border>
-
-            <Button Content="بازگشت به پیش‌فرض"
-                    Command="{Binding ResetToDefaultsCommand}"
-                    Style="{DynamicResource Button.Secondary}"
-                    HorizontalAlignment="Right"/>
-        </StackPanel>
+                    </TabItem>
+                    <TabItem Header="انبار" IsEnabled="False"/>
+                    <TabItem Header="خرید و فروش" IsEnabled="False"/>
+                    <TabItem Header="کل" IsEnabled="False"/>
+                    <TabItem Header="دیتابیس" IsEnabled="False"/>
+                    <TabItem Header="حریم خصوصی و امنیت" IsEnabled="False"/>
+                </TabControl>
+            </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

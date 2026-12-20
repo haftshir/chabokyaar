@@ -63,3 +63,9 @@
 2026-12-20 — Platform Core/Application/UI and tests removed by approval; Core.AiFragrance project added and Stage 0 Thought Intake opened.
 2026-12-20 — Fixed MainMenu theme toggle lookup so Light/Dark palette switching no longer fails on DesignSystem URI matching.
 2026-12-20 — Fixed live Light/Dark updates by mutating the existing palette dictionary so DynamicResource-bound controls refresh immediately.
+2026-12-20 — Removed DashboardView and reduced BuiltInModules to Hub and Settings shell pages; HubView retained.
+2026-12-20 — Redesigned SettingsView with centered Gestalt grouping, clearer hierarchy, and functional switch-style CheckBoxes.
+2026-12-20 — Added Settings tabs with appearance-only content and routed the active page as تنظیمات / تنظیمات ظاهری.
+2026-12-20 — فعال‌سازی Stage 0 برای Core.Platform و ثبت فرایند افتتاح نرم‌افزار، Login/Onboarding چهارمرحله‌ای و تصمیم‌های باز PLT-D06..D11.
+2026-12-20 — ثبت جزئیات مرحلهٔ انبار و منابع مالیِ ویزارد Platform، Toggleها، پیش‌فرض‌های خرید/فروش و پیش‌نویس Application Workflow v0.2؛ نبود Application هسته‌های همسایه به‌عنوان وابستگی صریح ثبت شد.
+2026-12-20 — تصمیم‌های PLT-D12، PLT-D13 و PLT-D16 دربارهٔ کد یکتا، fallback انبار/صندوق و منابع چندگانه قفل شد؛ برآورد ساخت Application هسته‌های همسایه و راهبرد اجرای موازی ثبت شد.

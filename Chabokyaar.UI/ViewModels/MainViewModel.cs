@@ -463,7 +463,7 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
     private string BuildBreadcrumb(string moduleKey, string pageTitle)
     {
         if (moduleKey == "hub") return $"خانه / {pageTitle}";
-        if (moduleKey == "system") return $"سیستم / {pageTitle}";
+        if (moduleKey == "system") return $"تنظیمات / {pageTitle}";
 
         var mod = Modules.FirstOrDefault(m => string.Equals(m.Key, moduleKey, StringComparison.OrdinalIgnoreCase));
         string groupTitle = mod?.Title ?? moduleKey;
