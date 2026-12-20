@@ -1,16 +1,17 @@
 using Chabokyaar.Application.Modules.Inventory.DTOs;
 using Chabokyaar.Application.Modules.Inventory.Ports;
-using Chabokyaar.Application.Modules.Platform.Fakes;
 using Core.Inventory.Enums;
 
 namespace Chabokyaar.Application.Modules.Inventory.Fakes;
+
+public sealed record InMemoryInventoryOptions(bool RegisteredBusiness = false, bool CatalogAvailable = true);
 
 public sealed class InMemoryInventoryRepository : IInventoryRepository
 {
     private readonly object _gate = new();
     private InventoryState _state;
 
-    public InMemoryInventoryRepository(InMemoryPlatformOptions options)
+    public InMemoryInventoryRepository(InMemoryInventoryOptions options)
     {
         _state = InventoryState.Empty;
         if (!options.RegisteredBusiness)
@@ -58,7 +59,7 @@ public sealed class InMemoryInventoryRepository : IInventoryRepository
     }
 }
 
-public sealed class InMemoryInventoryCatalogReader(InMemoryPlatformOptions options) : IInventoryCatalogReader
+public sealed class InMemoryInventoryCatalogReader(InMemoryInventoryOptions options) : IInventoryCatalogReader
 {
     internal static readonly System.Collections.Immutable.ImmutableArray<InventoryItemDto> Samples =
     [

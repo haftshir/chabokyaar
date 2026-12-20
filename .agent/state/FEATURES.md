@@ -9,7 +9,8 @@
 |---|---|---|---|---|
 | `Chabokyaar.UI` | Presentation (WPF .NET 9) | پوستهٔ دسکتاپ، صفحات MVVM، سیستم طراحی فارسی | کل پوسته (`operations`, `resources`, `finance`, `analytics`, `assistant`) | `[x]` اسکلت آماده |
 | `Core.SharedKernel` | Domain Base (Core) | کلاس‌های پایهٔ `Entity<TId>`, `AggregateRoot<TId>`, `IDomainEvent`, `DomainException` | مشترک بین ۵ هستهٔ `Core.*` | `[x]` اسکلت آماده |
-| `Core.Platform` | Domain (Core) | پروفایل کسب‌وکار، مدیر، احراز هویت با PIN و وضعیت راه‌اندازی | راه‌اندازی و ورود | `[x]` Stage 1 تکمیل و تست شد |
+| `Core.Platform` | Domain (Core) | پروفایل کسب‌وکار، مدیر، احراز هویت با PIN و وضعیت راه‌اندازی | راه‌اندازی و ورود | `[ ]` کد حذف شد؛ Blueprint باقی است |
+| `Core.AiFragrance` | Domain (Core) | دامنهٔ جدید هوشمندی عطر؛ جزئیات پس از Thought Intake تعیین می‌شود | در انتظار تعریف | `[~]` Thought Intake در حال انجام |
 | `Core.Catalog` | Domain (Core) | پروفایل عطر، اقلام و دسته‌ها، واحدها، قیمت جایگزینی، کد/بارکد و فرمول ترکیب | `resources/catalog` | `[x]` Stage 1 پیاده و تست شد |
 | `Core.Inventory` | Domain (Core) | انبارها، مانده، حرکات، انبارگردانی و بهای موزون | `resources/inventory-overview`, `resources/thresholds` | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Commerce` | Domain (Core) | مشتریان/مخاطبان، سفارش‌های فروش و خرید، فاکتور، تخفیف و اقلام سفارش | `operations/orders`, `operations/customers` | `[x]` اسکلت آماده |
@@ -26,7 +27,8 @@
 
 | هستهٔ دامنه | فایل تصمیم‌نامه و صندوق افکار | وضعیت تصمیم‌نامه (`Foundation Status`) | مجوز ورود به کدنویسی `Stage 1` |
 |---|---|---|---|
-| `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..05`) | `[x]` Stage 1 تکمیل شد |
+| `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..05`) | `[ ]` نیازمند بازسازی Core |
+| `Core.AiFragrance` | `.agent/blueprint/cores/Core.AiFragrance.md` | `[~]` `THOUGHT_INTAKE_IN_PROGRESS` | `🔒` منوط به تکمیل Thought Intake و تصمیم‌های کاربر |
 | `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[~]` دارای تصمیم باز (`SHK-D01..02` / `ADR-02`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[x]` `READY_FOR_CORE_CODING`؛ `CAT-D01..11` بسته و محدوده مصوب | `[x]` Stage 1 تکمیل شد |
 | `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` `READY_FOR_CORE_CODING` (`INV-D01..09`) | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
@@ -38,7 +40,7 @@
 
 ## ۲. جدول پیگیری مراحل فیچرها (نقشهٔ دو موجی — رجوع به `SYSTEM_DOMAINS_MAP.md`)
 
-> **جلسهٔ فعال:** `CAT-01` آمادهٔ Stage 2A پس از تکمیل Stage 1. `INV-01` با Application مصوب و پیاده‌شدهٔ `v0.4` موقتاً در Stage 3 کنار گذاشته شد؛ `PLT-01` نیز در Stage 3 باقی می‌ماند.
+> **جلسهٔ فعال:** Thought Intake برای `AIF-01` و `Core.AiFragrance`. `INV-01` با Application مصوب و پیاده‌شدهٔ `v0.4` موقتاً در Stage 3 کنار گذاشته شد؛ `PLT-01` برای بازسازی بعدی علامت‌گذاری شده است.
 
 > **توجه معماری:** ترتیب موج‌ها و نحوهٔ یکپارچگی بین‌دامنه‌ای بر اساس پیشنهاد پایه در `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` تنظیم شده و تا تایید نهایی تصمیم‌های باز (`ADR-01` تا `ADR-04`) توسط معمار انسانی قابل بازچینی است.
 
@@ -49,7 +51,8 @@
 | کد فیچر | ماژول Core | عنوان فیچر | Blueprint کاربر | ۱. Core | ★ ۲A. Application Workflow Approval | ۲B. App + DTO | ★ ۳. UI UX Design Approval | ۴. UI + InMemory | ★ UI Sign-Off (تایید کاربر) | ۵. Infrastructure |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `SHELL-00` | — | پوستهٔ پایه WPF، تم، ناوبری و کامپوننت‌ها | `[x]` | — | — | — | — (پوستهٔ موجود) | `[x]` | `[x]` | — |
-| `PLT-01` | `Core.Platform` | راه‌اندازی، ثبت‌نام اولیه و ورود | `[x]` | `[x]` | — (پیش از تعریف ۲A) | `[x]` (پیاده‌سازی موجود) | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `PLT-01` | `Core.Platform` | راه‌اندازی، ثبت‌نام اولیه و ورود | `[x]` | `[ ]` کد حذف شد | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `AIF-01` | `Core.AiFragrance` | دامنهٔ هوشمندی عطر (در حال تعریف) | `[~]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[x]` محدودهٔ Core مصوب | `[x]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `INV-01` | `Core.Inventory` | موجودی انبار، گردش کالا و بهای موزون | `[x]` Core | `[x]` | `[x]` v0.4 | `[x]` v0.4 | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `COM-01` | `Core.Commerce` *(ADR-01)* | مدیریت مشتریان و طرف‌حساب‌ها | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |

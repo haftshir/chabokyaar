@@ -60,3 +60,4 @@
 - 2026-12-19 — Stage 1 Core.Accounting implemented: ledger skeleton, fiscal periods, balanced journal invariants, defaults, expense categories, party balances, tests, and ACC-01 feature map recorded.
 - 2026-12-19 — Core.Accounting completed: treasury subaccounts, reversal/adjustment journals, party balance mutations, posted-only profit reporting, Auto-Posting contracts, and invariant/error tests.
 - 2026-12-19 — Stage 1 audit passed for Core.SharedKernel, Core.Treasury, and Core.Accounting: net9.0, zero external Core packages, isolated project references, 72 Core tests, and solution build with 0 errors/0 warnings.
+2026-12-20 — Platform Core/Application/UI and tests removed by approval; Core.AiFragrance project added and Stage 0 Thought Intake opened.

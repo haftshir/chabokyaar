@@ -1,11 +1,9 @@
 using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Modules.Inventory.Commands;
 using Chabokyaar.Application.Modules.Inventory.DTOs;
+using Chabokyaar.Application.Modules.Inventory.Fakes;
 using Chabokyaar.Application.Modules.Inventory.Ports;
 using Chabokyaar.Application.Modules.Inventory.Queries;
-using Chabokyaar.Application.Modules.Platform.DTOs;
-using Chabokyaar.Application.Modules.Platform.Fakes;
-using Chabokyaar.Application.Modules.Platform.Ports;
 using Core.Inventory.Enums;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,27 +13,6 @@ public sealed class InventoryWorkflowsTests
 {
     private static readonly Guid Product = new("8919b8c4-6914-486d-aefa-6f806ce76e02");
     private static readonly Guid Unpriced = new("8919b8c4-6914-486d-aefa-6f806ce76e05");
-
-    [Fact]
-    public async Task PlatformSetupStoresBothDefaultsAndRetryDoesNotDuplicateWarehouses()
-    {
-        using var services = Build();
-        var platform = services.GetRequiredService<IInventoryOnboardingPort>();
-        var operationId = Guid.NewGuid();
-        var command = new WarehouseSetupInputDto(false, Warehouses: [new("مرکزی"), new("ویترین")],
-            GeneralIndex: 1, PurchaseIndex: 0);
-        Assert.Null(await platform.SetupWarehousesAsync(operationId, command, default));
-        Assert.Null(await platform.SetupWarehousesAsync(operationId, command, default));
-
-        var warehouses = (await Query<GetWarehousesQuery, IReadOnlyList<WarehouseDto>>(services, new())).Value!;
-        var defaults = (await Query<GetWarehouseDefaultsQuery, WarehouseDefaultsDto>(services, new())).Value!;
-        var central = Assert.Single(warehouses, row => row.Name == "مرکزی");
-        var display = Assert.Single(warehouses, row => row.Name == "ویترین");
-        Assert.Equal(2, warehouses.Select(row => row.Code).Distinct().Count());
-        Assert.Equal(central.Id, defaults.PurchaseId);
-        Assert.Equal(display.Id, defaults.GeneralId);
-        Assert.True(display.IsDefault);
-    }
 
     [Fact]
     public async Task InvalidLineRollsBackEntireDocumentAndConcurrentRetryPostsOnce()
@@ -140,7 +117,7 @@ public sealed class InventoryWorkflowsTests
         Assert.Null(result.Value);
     }
 
-    private static ServiceProvider Build(InMemoryPlatformOptions? options = null) => new ServiceCollection()
+    private static ServiceProvider Build(InMemoryInventoryOptions? options = null) => new ServiceCollection()
         .AddChabokyaarApplication().AddChabokyaarInMemoryFakes(options ?? new()).BuildServiceProvider();
 
     private static async Task<(Guid Display, Guid Main)> Setup(ServiceProvider services)
