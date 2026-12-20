@@ -93,12 +93,14 @@ private static void ApplyPalette(ThemeMode effective)
 {
 if (_app is null) return;
 
-var designSystem = _app.Resources.MergedDictionaries.Single(dictionary =>
-    dictionary.Source?.OriginalString.EndsWith("Resources/DesignSystem.xaml", StringComparison.Ordinal) == true);
+        var designSystem = _app.Resources.MergedDictionaries.FirstOrDefault(dictionary =>
+            IsDesignSystem(dictionary.Source));
+        if (designSystem is null)
+            return;
 for (int i = designSystem.MergedDictionaries.Count - 1; i >= 0; i--)
 {
 var d = designSystem.MergedDictionaries[i];
-if (d.Source is Uri u && u.OriginalString.Contains("Palette.", StringComparison.Ordinal))
+            if (d.Source is Uri u && u.OriginalString.Contains("Palette.", StringComparison.OrdinalIgnoreCase))
 {
 designSystem.MergedDictionaries.RemoveAt(i);
 }
@@ -108,11 +110,14 @@ string file = effective == ThemeMode.Dark ? "Palette.Dark.xaml" : "Palette.Light
 var palette = new ResourceDictionary
 {
 Source = new Uri(
-"pack://application:,,,/Chabokyaar.UI;component/Resources/Tokens/" + file,
+                "pack://application:,,,/Chabokyaar.UI;component/Resources/Tokens/" + file,
 UriKind.Absolute)
 };
 designSystem.MergedDictionaries.Insert(0, palette);
 }
+
+    private static bool IsDesignSystem(Uri? source) =>
+        source?.OriginalString.EndsWith("DesignSystem.xaml", StringComparison.OrdinalIgnoreCase) == true;
 
 private static void UpdateFontScaleResources(double scale)
 {
