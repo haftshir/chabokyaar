@@ -12,7 +12,7 @@
 
 ## ۲. اقدام بعدی
 - Stage 0 برای `TRS-01` و `ACC-01` تکمیل شد؛ ADR-01..04 و تمام تصمیم‌های `TRS-D01..08` و `ACC-D01..09` قفل شدند.
-- گام فعلی: Application `PLT-01` در Stage 2B پیاده و تست شد؛ مرحلهٔ بعد طراحی UI/UX در Stage 3 است.
+- گام فعلی: پیش‌نویس طراحی UI/UX `PLT-01` در `.agent/blueprint/features/platform-bootstrap/ui_ux_design.md` آمادهٔ بازبینی است؛ تأیید طراحی ثبت نشده و Stage 3 ادامه دارد.
 - مایعات در نوع «وزنی» با میلی‌لیتر و گرد کردن تا سه اعشار ثبت می‌شوند. اثر بر مدل `Counted/Weighed` انبار هنگام طراحی اتصال بررسی شود.
 
 ## ۳. بازبینی فرایند
@@ -23,5 +23,5 @@
 ### آخرین وضعیت
 - `ACC-01`، `Core.Accounting` و `Core.Platform` در Stage 1 پیاده‌سازی و تست شدند؛ workflowهای `PLT-01` تأیید و Application آن در Stage 2B پیاده/تست شد.
 - آخرین تکمیل Core.Accounting: زیرحساب خزانه، معکوس/تعدیل سند، گزارش سود و قرارداد Auto-Posting؛ تست‌های Core حسابداری پاس شدند.
-- برش مستقل Onboarding برای `TRS-01` و `ACC-01` و اکنون `PLT-01` در Stage 2B پیاده و تست شده‌اند؛ `UI` و `Infrastructure` هنوز شروع نشده‌اند و تمرکز فعال پروژه اکنون طراحی UI/UX Platform در Stage 3 است.
+- برش مستقل Onboarding برای `TRS-01` و `ACC-01` و اکنون `PLT-01` در Stage 2B پیاده و تست شده‌اند؛ پیش‌نویس UI/UX Platform آمادهٔ تأیید است، اما `UI` و `Infrastructure` هنوز شروع نشده‌اند.
 - ممیزی Stage 1 در 2026-12-19 برای SharedKernel، Treasury و Accounting موفق شد: قراردادهای ID/Money، استقلال Coreها، تست‌های واحد و build کل Solution بدون خطا/هشدار تأیید شد.

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Chabokyaar.Application.Common;
+using Chabokyaar.Application.Modules.Treasury.DTOs;
 
 namespace Chabokyaar.Application.Modules.Platform.DTOs;
 
@@ -16,7 +17,14 @@ public sealed record FragranceDatabaseSelectionResult(StartupStatusDto Startup, 
 public sealed record BusinessProfileInputDto(string Name, string? Address = null, string? PhoneNumber = null);
 public sealed record LogoInputDto(string FileName, ImmutableArray<byte> Content);
 public sealed record BankAccountInputDto(string Name, string CardNumber, string? Iban = null, string? AccountNumber = null);
-public sealed record TreasurySetupInputDto(bool Skip, BankAccountInputDto? BankAccount = null);
+public sealed record TreasurySetupInputDto(
+    bool Skip,
+    BankAccountInputDto? BankAccount = null,
+    ImmutableArray<CashBoxInputDto> CashBoxes = default,
+    ImmutableArray<Chabokyaar.Application.Modules.Treasury.DTOs.BankAccountInputDto> BankAccounts = default,
+    ImmutableArray<PosTerminalInputDto> PosTerminals = default,
+    ImmutableArray<PaymentGatewayInputDto> PaymentGateways = default,
+    DateOnly? OpeningDate = null);
 public sealed record WarehouseSetupInputDto(bool Skip, string? Name = null,
     ImmutableArray<Chabokyaar.Application.Modules.Inventory.DTOs.WarehouseInputDto> Warehouses = default,
     int GeneralIndex = 0, int PurchaseIndex = 0);

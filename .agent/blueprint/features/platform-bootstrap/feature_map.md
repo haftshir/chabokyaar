@@ -2,7 +2,7 @@
 
 - محدوده و نتیجهٔ قابل مشاهده: Stage 1 هستهٔ Platform و Stage 2B Application شامل Bootstrap، onboarding چهارگامه، Login با PIN، Session حافظه‌ای و هماهنگی InMemory.
 - وضعیت نقشه: `IN PROGRESS`
-- آخرین بررسی: 2026-12-21 — build و تست Core موفق
+- آخرین بررسی: 2026-12-21 — Stage 2B برای چندمنبع خزانه و کد یکتای انبار بازسازی و تست شد
 - تصمیم‌ها و مشخصات مرتبط: `.agent/blueprint/cores/Core.Platform.md`، `domain_rules.md`، `application_workflows.md`
 
 ## مسیر اجرای سناریوها
@@ -11,7 +11,7 @@
 |---|---|---|---|---|---|
 | تشخیص مسیر شروع | خارج از محدوده Stage 1 | `InitializePlatformCommandHandler` | `OnboardingState.GetStartupRequirement`؛ `PLT-R03` | `IAppConfigurationStore` و سرویس‌های سلامت InMemory | `PlatformWorkflowsTests.MissingDatabaseBlocksStartupUntilAValidPathIsSelected` |
 | ساخت پروفایل کسب‌وکار | گام اول onboarding | `CompleteOnboardingCommandHandler` | `BusinessProfile.Create`؛ نام اجباری و تماس اختیاری | `IBusinessProfileRepository` و `IBusinessLogoStore` | `PlatformWorkflowsTests.OnboardingUsesFourStepsAndCreatesSessionOnDashboard` |
-| تعریف انبار و منابع مالی | گام دوم و سوم onboarding | `CompleteOnboardingCommandHandler` | هماهنگی از طریق Portهای Inventory/Treasury/Accounting | `IInventoryOnboardingPort`، `ITreasuryOnboardingPort`، `IAccountingOnboardingPort` | تست جریان چهارگامه و retry |
+| تعریف انبار و منابع مالی | گام دوم و سوم onboarding | `CompleteOnboardingCommandHandler` | `Code` اجباری/یکتا؛ چند صندوق، بانک، POS و درگاه با اتصال به بانک | `IInventoryOnboardingPort`، `ITreasuryOnboardingPort`، `IAccountingOnboardingPort`؛ خزانه از `FinancialOnboardingWorkflows` استفاده می‌کند | `WarehouseCodesAreRequiredAndUnique` و `OnboardingAcceptsMultipleTreasuryResourcesAndLinksEachTerminalToItsBank` |
 | ساخت مدیر و احراز هویت PIN | گام چهارم و Login | `SignInWithPinCommandHandler` | `User.CreateAdmin` و `AuthenticateWithPin`؛ قفل ۵ تلاش/۱ دقیقه | `IUserRepository`، `IPinHasher`، `ICurrentUserSession` | `PlatformWorkflowsTests.LoginPrefillsAdminUsernameConceptuallyButAllowsAnotherUsernameAndLocksPin` |
 
 ## فهرست فایل‌ها و نمادها
@@ -33,5 +33,5 @@
 ## راستی‌آزمایی
 
 - تست‌های مهم: `OnboardingTests`, `PinCodeTests`, `UserTests` در `tests/Core.UnitTests/Platform`.
-- دستور بررسی: `dotnet build Chabokyaar.slnx --nologo` و `dotnet test tests/Chabokyaar.Application.UnitTests/Chabokyaar.Application.UnitTests.csproj --no-build --nologo`؛ نتیجه: `0 Error(s), 0 Warning(s)`, تعداد ۱۳ تست Application موفق. رادار قراردادها با `sync-app-contracts.py` اجرا شد و ۷۷ قرارداد استخراج کرد.
+- دستور بررسی: `dotnet build Chabokyaar.Application/Chabokyaar.Application.csproj --nologo` و `dotnet test tests/Chabokyaar.Application.UnitTests/Chabokyaar.Application.UnitTests.csproj --nologo`؛ نتیجه: `0 Error(s), 0 Warning(s)`, تعداد ۱۵ تست Application موفق. رادار قراردادها با `sync-app-contracts.py` اجرا شد و ۷۷ قرارداد استخراج کرد.
 - محدودیت: UI/UX و Infrastructure عمداً در Stageهای بعدی باقی مانده‌اند.

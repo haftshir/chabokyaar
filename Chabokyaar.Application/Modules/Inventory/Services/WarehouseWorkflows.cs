@@ -16,7 +16,10 @@ public sealed class WarehouseWorkflows(IInventoryRepository repository)
                 return (state, saved);
             if (command.OperationId == Guid.Empty)
                 throw new InventoryDomainException("شناسهٔ راه‌اندازی الزامی است.", "INV.SETUP_ID_REQUIRED");
-            var inputs = command.Skip ? [new WarehouseInputDto("انبار اصلی")] : command.Warehouses;
+            var codes = new HashSet<string>(state.Warehouses.Values
+                .Where(item => !string.IsNullOrWhiteSpace(item.Code))
+                .Select(item => item.Code!), StringComparer.OrdinalIgnoreCase);
+            var inputs = command.Skip ? [new WarehouseInputDto("انبار اصلی", Code: NextGeneratedCode(codes))] : command.Warehouses;
             var general = command.Skip ? 0 : command.GeneralIndex;
             var purchase = command.Skip ? 0 : command.PurchaseIndex;
             if (inputs.IsDefaultOrEmpty || general < 0 || general >= inputs.Length || purchase < 0 || purchase >= inputs.Length)
@@ -25,9 +28,10 @@ public sealed class WarehouseWorkflows(IInventoryRepository repository)
             var added = new List<Guid>();
             foreach (var input in inputs)
             {
-                var warehouse = NewWarehouse(state, input);
+                var warehouse = NewWarehouse(state, input, codes);
                 state = state with { Warehouses = state.Warehouses.Add(warehouse.Id, warehouse) };
                 added.Add(warehouse.Id);
+                codes.Add(warehouse.Code!);
             }
             var defaults = new WarehouseDefaultsDto(added[general], added[purchase]);
             state = Configure(state, defaults);
@@ -39,7 +43,9 @@ public sealed class WarehouseWorkflows(IInventoryRepository repository)
         {
             var warehouse = command.Id is { } id
                 ? UpdateWarehouse(state, id, command.Warehouse)
-                : NewWarehouse(state, command.Warehouse);
+                : NewWarehouse(state, command.Warehouse, new(state.Warehouses.Values
+                    .Where(item => !string.IsNullOrWhiteSpace(item.Code))
+                    .Select(item => item.Code!), StringComparer.OrdinalIgnoreCase));
             return (state with { Warehouses = state.Warehouses.SetItem(warehouse.Id, warehouse) }, warehouse);
         }), token);
 
@@ -50,16 +56,36 @@ public sealed class WarehouseWorkflows(IInventoryRepository repository)
             return (Configure(state, defaults), defaults);
         }), token);
 
-    private static WarehouseDto NewWarehouse(InventoryState state, WarehouseInputDto input)
+    private static WarehouseDto NewWarehouse(InventoryState state, WarehouseInputDto input, HashSet<string> existingCodes)
     {
-        var warehouse = Warehouse.Create(input.Name, $"WH-{state.Warehouses.Count + 1:0000}", input.Description);
+        var code = string.IsNullOrWhiteSpace(input.Code)
+            ? throw new InventoryDomainException("کد انبار الزامی است.", "INV.WAREHOUSE_CODE_REQUIRED")
+            : input.Code.Trim();
+        if (!existingCodes.Add(code))
+            throw new InventoryDomainException("کد انبار باید یکتا باشد.", "INV.WAREHOUSE_CODE_DUPLICATE");
+        var warehouse = Warehouse.Create(input.Name, code, input.Description);
         return new(warehouse.Id, warehouse.Code!, warehouse.Name, warehouse.Description, false);
+    }
+
+    private static string NextGeneratedCode(HashSet<string> existingCodes)
+    {
+        var index = existingCodes.Count + 1;
+        string code;
+        do code = $"WH-{index++:0000}";
+        while (existingCodes.Contains(code));
+        return code;
     }
 
     private static WarehouseDto UpdateWarehouse(InventoryState state, Guid id, WarehouseInputDto input)
     {
         var current = RequireWarehouse(state, id);
-        var updated = Warehouse.Create(input.Name, current.Code, input.Description);
+        var code = string.IsNullOrWhiteSpace(input.Code) ? current.Code : input.Code.Trim();
+        if (string.IsNullOrWhiteSpace(code))
+            throw new InventoryDomainException("کد انبار الزامی است.", "INV.WAREHOUSE_CODE_REQUIRED");
+        if (state.Warehouses.Values.Any(item => item.Id != id &&
+            string.Equals(item.Code, code, StringComparison.OrdinalIgnoreCase)))
+            throw new InventoryDomainException("کد انبار باید یکتا باشد.", "INV.WAREHOUSE_CODE_DUPLICATE");
+        var updated = Warehouse.Create(input.Name, code, input.Description);
         return current with { Name = updated.Name, Description = updated.Description };
     }
 

@@ -7,12 +7,16 @@ using Chabokyaar.Application.Modules.Inventory.Ports;
 using Chabokyaar.Application.Modules.Inventory.Services;
 using Chabokyaar.Application.Modules.Platform.DTOs;
 using Chabokyaar.Application.Modules.Platform.Ports;
+using Chabokyaar.Application.Modules.Treasury.Commands;
+using Chabokyaar.Application.Modules.Treasury.Services;
 namespace Chabokyaar.Application.Modules.Platform.Fakes;
-public sealed class InMemoryTreasuryOnboarding : ITreasuryOnboardingPort
+public sealed class InMemoryTreasuryOnboarding(FinancialOnboardingWorkflows workflows) : ITreasuryOnboardingPort
 {
-    private readonly ConcurrentDictionary<Guid, InitialTreasuryAccount> _accounts = new();
-    public ImmutableArray<InitialTreasuryAccount> Accounts => [.. _accounts.Values];
-    public Task<AppError?> CreateAsync(Guid operationId, InitialTreasuryAccount account, CancellationToken token) { token.ThrowIfCancellationRequested(); _accounts.TryAdd(operationId, account); return Task.FromResult<AppError?>(null); }
+    public async Task<AppError?> CreateAsync(Guid operationId, InitialTreasuryResources resources, CancellationToken token)
+    {
+        var result = await workflows.CompleteAsync(new CompleteFinancialOnboardingCommand(operationId, resources.Input), token);
+        return result.Error;
+    }
 }
 public sealed class InMemoryInventoryOnboarding(InMemoryPlatformOptions options, IInventoryRepository? repository = null) : IInventoryOnboardingPort
 {

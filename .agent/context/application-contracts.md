@@ -52,7 +52,7 @@
 |---|---|---|---|
 | `PagedResult<T>` | `( IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize)` | `—` | `Common/Results.cs` |
 | `InventoryResult<T>` | `(T? Value, AppError? Error = null, int? Line = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
-| `WarehouseInputDto` | `(string Name, string? Description = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `WarehouseInputDto` | `(string Name, string? Description = null, string? Code = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `WarehouseDto` | `(Guid Id, string Code, string Name, string? Description, bool IsDefault)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `WarehouseDefaultsDto` | `(Guid? GeneralId, Guid? PurchaseId)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `StockLineInputDto` | `(Guid ProductId, decimal Quantity, Guid? WarehouseId = null, Guid? DestinationId = null, decimal? UnitCostTomans = null, StockLossReason? LossReason = null, string? Description = null, Guid? OriginalMovementId = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
@@ -72,7 +72,7 @@
 | `BusinessProfileInputDto` | `(string Name, string? Address = null, string? PhoneNumber = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `LogoInputDto` | `(string FileName, ImmutableArray<byte> Content)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `BankAccountInputDto` | `(string Name, string CardNumber, string? Iban = null, string? AccountNumber = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
-| `TreasurySetupInputDto` | `(bool Skip, BankAccountInputDto? BankAccount = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
+| `TreasurySetupInputDto` | `( bool Skip, BankAccountInputDto? BankAccount = null, ImmutableArray<CashBoxInputDto> CashBoxes = default, ImmutableArray<Chabokyaar.Application.Modules.Treasury.DTOs.BankAccountInputDto> BankAccounts = default, ImmutableArray<PosTerminalInputDto> PosTerminals = default, ImmutableArray<PaymentGatewayInputDto> PaymentGateways = default, DateOnly? OpeningDate = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `WarehouseSetupInputDto` | `(bool Skip, string? Name = null, ImmutableArray<Chabokyaar.Application.Modules.Inventory.DTOs.WarehouseInputDto> Warehouses = default, int GeneralIndex = 0, int PurchaseIndex = 0)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `AdminSetupInputDto` | `(string FullName, string Username, string Pin)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `OnboardingResult` | `(OnboardingStep NextStep, CurrentSessionDto? Session, AccountingSetupStatus Accounting, AppError? Error)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |

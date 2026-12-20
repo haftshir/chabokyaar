@@ -78,3 +78,5 @@
 2026-12-21 — Core.Platform در Stage 1 بازسازی شد: BusinessProfile، User/PIN، OnboardingState و تست‌های واحد اضافه شدند؛ Solution با ۰ خطا/هشدار build شد و ۵۰ تست Core پاس شد.
 2026-12-21 — Workflowهای Application فیچر PLT-01 در نسخه v0.3 تأیید شدند: username پیش‌فرض مدیر با امکان تغییر، Session حافظه‌ای تا پایان اجرای فعلی، Draft قابل retry و ثبت نهایی All-or-Nothing؛ ورود به Stage 2B مجاز شد.
 2026-12-21 — Stage 2B برای PLT-01 پیاده و تست شد: قراردادهای Platform، Bootstrap، onboarding چهارگامه، Login با PIN، Session InMemory، Fakeهای واقعی و ۱۳ تست Application اضافه شدند؛ build کل Solution بدون خطا/هشدار و رادار قراردادها با ۷۷ قرارداد موفق بود.
+2026-12-21 — Stage 3 برای PLT-01 آغاز شد: پیش‌نویس UI/UX مسیر کامل startup، انتخاب fragrance.db، Login مستقل، Onboarding چهارگامه و handoff به Dashboard ثبت شد؛ شکاف‌های قرارداد چندمنبعی و Code انبار جداگانه علامت‌گذاری شدند.
+2026-12-21 — Stage 2B برای PLT-01 تکمیل شد: Platform به FinancialOnboardingWorkflows متصل شد، چند صندوق/بانک/POS/درگاه پشتیبانی شد، Code انبار اجباری/یکتا شد و ۱۵ تست Application پاس شدند.

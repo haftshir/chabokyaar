@@ -3,7 +3,7 @@
 - نسخه: `v0.3`
 - وضعیت: `APPROVED — READY FOR STAGE 2B`
 - محدوده و موارد خارج از آن: اعتبارسنجی شروع برنامه، Login مستقل، ویزارد چهارمرحله‌ای، ثبت Draft و هماهنگی بین Platform/Inventory/Treasury/Accounting. طراحی بصری جزئی و پیاده‌سازی UI در Stage 3/4 است؛ ذخیره‌سازی واقعی فایل و دیتابیس در Stage 5 است.
-- وضعیت فعلی: Applicationهای موردنیاز Onboarding برای Inventory، Treasury و Accounting در مخزن موجودند و برش‌های Treasury/Accounting در Stage 2B پیاده‌سازی و تست شده‌اند. این سند هنوز workflow خود Platform را تعریف می‌کند؛ هماهنگ‌سازی نهایی باید از همین Portها و آداپتورهای InMemory واقعی استفاده کند. موفقیت جعلی و `NoOp` همچنان مجاز نیست.
+- وضعیت فعلی: Applicationهای موردنیاز Onboarding برای Inventory، Treasury و Accounting در مخزن موجودند؛ Platform اکنون از Port خزانه و `FinancialOnboardingWorkflows` برای چندمنبع استفاده می‌کند و کد یکتای انبار در workflow اعمال می‌شود. موفقیت جعلی و `NoOp` همچنان مجاز نیست.
 - ورودی‌ها و شواهد: `Core.Platform.md`، `Core.Inventory.md`، `Core.Treasury.md`، `Core.Accounting.md`، `domain_rules.md` و توضیحات جلسهٔ ۲۰۲۶-۱۲-۲۰.
 - تأیید صریح (نسخه، محدوده، تاریخ و مرجع پیام): `v0.3` در ۲۰۲۶-۱۲-۲۱ توسط کاربر تأیید شد؛ همین پیام مرجع تأیید است.
 

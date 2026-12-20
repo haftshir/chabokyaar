@@ -7,7 +7,7 @@ namespace Chabokyaar.Application.Modules.Inventory.DTOs;
 public enum StockOperation { Opening, Purchase, Sale, Transfer, Loss, Reverse }
 
 public sealed record InventoryResult<T>(T? Value, AppError? Error = null, int? Line = null);
-public sealed record WarehouseInputDto(string Name, string? Description = null);
+public sealed record WarehouseInputDto(string Name, string? Description = null, string? Code = null);
 public sealed record WarehouseDto(Guid Id, string Code, string Name, string? Description, bool IsDefault);
 public sealed record WarehouseDefaultsDto(Guid? GeneralId, Guid? PurchaseId);
 public sealed record StockLineInputDto(Guid ProductId, decimal Quantity, Guid? WarehouseId = null,

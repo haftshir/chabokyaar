@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Chabokyaar.Application.Common;
 using Chabokyaar.Application.Modules.Platform.DTOs;
+using Chabokyaar.Application.Modules.Treasury.DTOs;
 using Core.Platform.Entities;
 using Core.Platform.ValueObjects;
 
@@ -34,8 +35,8 @@ public interface IUserRepository
 }
 public interface IPinHasher { string Hash(PinCode pin); bool Verify(PinCode pin, string storedHash); }
 public interface ICurrentUserSession { CurrentSessionDto? Current { get; } void Start(CurrentSessionDto session); void Clear(); }
-public sealed record InitialTreasuryAccount(string Name, BankAccountInputDto? BankAccount);
-public interface ITreasuryOnboardingPort { Task<AppError?> CreateAsync(Guid operationId, InitialTreasuryAccount account, CancellationToken cancellationToken); }
+public sealed record InitialTreasuryResources(FinancialOnboardingInputDto Input);
+public interface ITreasuryOnboardingPort { Task<AppError?> CreateAsync(Guid operationId, InitialTreasuryResources resources, CancellationToken cancellationToken); }
 public interface IInventoryOnboardingPort
 {
     Task<AppError?> SetupWarehousesAsync(Guid operationId, WarehouseSetupInputDto input, CancellationToken cancellationToken);

@@ -3,6 +3,7 @@ using Chabokyaar.Application.Common;
 using Chabokyaar.Application.Modules.Platform.DTOs;
 using Chabokyaar.Application.Modules.Platform.Ports;
 using Chabokyaar.Application.Modules.Platform.Services;
+using Chabokyaar.Application.Modules.Treasury.DTOs;
 using Core.Platform.Entities;
 using Core.Platform.Exceptions;
 using Core.Platform.ValueObjects;
@@ -47,9 +48,8 @@ public sealed class CompleteOnboardingCommandHandler(StartupService startup, IBo
                     if (await inventory.SetupWarehousesAsync(progress.OperationId, command.Warehouse, token) is { } warehouseError) return Failure(progress, warehouseError);
                     state.Progress = progress = progress with { NextStep = OnboardingStep.Treasury }; return new(OnboardingStep.Treasury, null, progress.Accounting, null);
                 case OnboardingStep.Treasury:
-                    var bank = command.Treasury.BankAccount; InitialTreasuryAccount account;
-                    if (command.Treasury.Skip) account = new("صندوق اصلی", null); else { if (bank is null || string.IsNullOrWhiteSpace(bank.Name)) return Failure(progress, new("PLT.BANK_NAME_REQUIRED", "نام حساب بانکی الزامی است.")); if (string.IsNullOrWhiteSpace(bank.CardNumber)) return Failure(progress, new("PLT.BANK_CARD_REQUIRED", "شمارهٔ کارت بانکی الزامی است.")); account = new(bank.Name.Trim(), bank with { Name = bank.Name.Trim(), CardNumber = bank.CardNumber.Trim(), Iban = Optional(bank.Iban), AccountNumber = Optional(bank.AccountNumber) }); }
-                    if (await treasury.CreateAsync(progress.OperationId, account, token) is { } treasuryError) return Failure(progress, treasuryError);
+                    var financialInput = ToFinancialInput(command.Treasury);
+                    if (await treasury.CreateAsync(progress.OperationId, new(financialInput), token) is { } treasuryError) return Failure(progress, treasuryError);
                     var accountingResult = await accounting.PrepareSampleAsync(progress.OperationId, token); if (accountingResult.Error is { } accountingError) return Failure(progress, accountingError);
                     state.Progress = progress = progress with { NextStep = OnboardingStep.Administrator, Accounting = accountingResult.Status }; return new(OnboardingStep.Administrator, null, accountingResult.Status, null);
                 case OnboardingStep.Administrator:
@@ -62,5 +62,17 @@ public sealed class CompleteOnboardingCommandHandler(StartupService startup, IBo
         catch (PlatformDomainException ex) { return Failure(progress, new(ex.Code, ex.Message)); }
     }
     private static string? Optional(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    private static FinancialOnboardingInputDto ToFinancialInput(TreasurySetupInputDto input)
+    {
+        if (input.Skip)
+            return new([new CashBoxInputDto("صندوق اصلی")], [], [], [], DateOnly.FromDateTime(DateTime.Today));
+
+        var banks = input.BankAccounts.IsDefaultOrEmpty && input.BankAccount is { } legacy
+            ? [new Chabokyaar.Application.Modules.Treasury.DTOs.BankAccountInputDto(
+                legacy.Name.Trim(), legacy.Name.Trim(), legacy.CardNumber.Trim(), null, Optional(legacy.Iban), 0m)]
+            : input.BankAccounts;
+        return new(input.CashBoxes, banks, input.PosTerminals, input.PaymentGateways,
+            input.OpeningDate ?? DateOnly.FromDateTime(DateTime.Today));
+    }
     private static OnboardingResult Failure(OnboardingProgress progress, AppError error) => new(progress.NextStep, null, progress.Accounting, error);
 }

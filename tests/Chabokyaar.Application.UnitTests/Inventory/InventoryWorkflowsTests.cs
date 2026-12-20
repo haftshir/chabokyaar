@@ -123,9 +123,22 @@ public sealed class InventoryWorkflowsTests
     private static async Task<(Guid Display, Guid Main)> Setup(ServiceProvider services)
     {
         var result = await Command<SetupWarehousesCommand, WarehouseDefaultsDto>(services,
-            new(Guid.NewGuid(), [new("ویترین"), new("مرکزی")], 0, 1));
+            new(Guid.NewGuid(), [new("ویترین", Code: "WH-001"), new("مرکزی", Code: "WH-002")], 0, 1));
         Assert.Null(result.Error);
         return (result.Value!.GeneralId!.Value, result.Value.PurchaseId!.Value);
+    }
+
+    [Fact]
+    public async Task WarehouseCodesAreRequiredAndUnique()
+    {
+        using var services = Build();
+        var missing = await Command<SetupWarehousesCommand, WarehouseDefaultsDto>(services,
+            new(Guid.NewGuid(), [new("ویترین")], 0, 0));
+        Assert.Equal("INV.WAREHOUSE_CODE_REQUIRED", missing.Error?.Code);
+
+        var duplicate = await Command<SetupWarehousesCommand, WarehouseDefaultsDto>(services,
+            new(Guid.NewGuid(), [new("ویترین", Code: "WH-001"), new("مرکزی", Code: "wh-001")], 0, 1));
+        Assert.Equal("INV.WAREHOUSE_CODE_DUPLICATE", duplicate.Error?.Code);
     }
 
     private static async Task<decimal> Balance(ServiceProvider services, Guid warehouse)
