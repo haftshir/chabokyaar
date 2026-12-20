@@ -69,3 +69,7 @@
 2026-12-20 — فعال‌سازی Stage 0 برای Core.Platform و ثبت فرایند افتتاح نرم‌افزار، Login/Onboarding چهارمرحله‌ای و تصمیم‌های باز PLT-D06..D11.
 2026-12-20 — ثبت جزئیات مرحلهٔ انبار و منابع مالیِ ویزارد Platform، Toggleها، پیش‌فرض‌های خرید/فروش و پیش‌نویس Application Workflow v0.2؛ نبود Application هسته‌های همسایه به‌عنوان وابستگی صریح ثبت شد.
 2026-12-20 — تصمیم‌های PLT-D12، PLT-D13 و PLT-D16 دربارهٔ کد یکتا، fallback انبار/صندوق و منابع چندگانه قفل شد؛ برآورد ساخت Application هسته‌های همسایه و راهبرد اجرای موازی ثبت شد.
+2026-12-21 — استقلال POS و درگاه قطعی شد؛ پیش‌نویس Application Workflow برای TRS-01 با Portهای Treasury/Accounting و سیاست عدم استفاده از NoOp ثبت شد؛ Stage 2B تا تأیید workflow قفل است.
+2026-12-21 — پیش‌نویس Application Workflow برای ACC-01 ثبت شد: Onboarding اتمیک منابع Treasury، زیرحساب بانک در Accounting، موجودی اولیه در دو مسیر و گزارش تفکیکی POS/درگاه با SourceId.
+2026-12-21 — Application Workflow v0.1 برای ACC-01 تأیید شد؛ صندوق نیز در Onboarding افزوده شد، خطاهای اعتبارسنجی تجمیعی شدند و Stage 2B عمداً به تعویق افتاد.
+2026-12-21 — Workflow هماهنگ Treasury/Accounting برای Onboarding تأیید شد؛ TRS-01 نیز v0.1 Approved شد و ورود به Stage 2B به درخواست کاربر انجام نشد.
