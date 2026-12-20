@@ -80,3 +80,4 @@
 2026-12-21 — Stage 2B برای PLT-01 پیاده و تست شد: قراردادهای Platform، Bootstrap، onboarding چهارگامه، Login با PIN، Session InMemory، Fakeهای واقعی و ۱۳ تست Application اضافه شدند؛ build کل Solution بدون خطا/هشدار و رادار قراردادها با ۷۷ قرارداد موفق بود.
 2026-12-21 — Stage 3 برای PLT-01 آغاز شد: پیش‌نویس UI/UX مسیر کامل startup، انتخاب fragrance.db، Login مستقل، Onboarding چهارگامه و handoff به Dashboard ثبت شد؛ شکاف‌های قرارداد چندمنبعی و Code انبار جداگانه علامت‌گذاری شدند.
 2026-12-21 — Stage 2B برای PLT-01 تکمیل شد: Platform به FinancialOnboardingWorkflows متصل شد، چند صندوق/بانک/POS/درگاه پشتیبانی شد، Code انبار اجباری/یکتا شد و ۱۵ تست Application پاس شدند.
+2026-12-21 — تأیید UI UX Design برای PLT-01 نسخه v1-draft و محدوده Stage 4 ثبت شد؛ شروع Stage 4 به درخواست کاربر به نوبت بعد موکول ماند.
