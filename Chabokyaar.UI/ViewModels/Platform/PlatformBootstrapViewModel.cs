@@ -31,6 +31,7 @@ public partial class PlatformBootstrapViewModel(
     [ObservableProperty] private string databasePath = "";
     [ObservableProperty] private string username = "";
     [ObservableProperty] private string pin = "";
+    [ObservableProperty] private string confirmPin = "";
     [ObservableProperty] private string fullName = "";
     [ObservableProperty] private string businessName = "";
     [ObservableProperty] private string phoneNumber = "";
@@ -64,6 +65,10 @@ public partial class PlatformBootstrapViewModel(
     [ObservableProperty] private int editorBankIndex;
 
     public ObservableCollection<string> Steps { get; } = ["کسب‌وکار", "انبارها", "منابع مالی", "حساب مدیر"];
+    public bool Step1Active => OnboardingStep == 1;
+    public bool Step2Active => OnboardingStep == 2;
+    public bool Step3Active => OnboardingStep == 3;
+    public bool Step4Active => OnboardingStep == 4;
     public ObservableCollection<WarehouseDraft> Warehouses { get; } = [new()];
     public ObservableCollection<BankDraft> Banks { get; } = [];
     public ObservableCollection<CashBoxDraft> CashBoxes { get; } = [];
@@ -77,6 +82,13 @@ public partial class PlatformBootstrapViewModel(
         "ذخیره و بازیابی Draft هر مرحله به‌صورت مستقل هنوز در UI ارائه نشده و state آن در Application نگهداری می‌شود."
     ];
     public bool AllFinanceDisabled => !CashBoxesEnabled && !BanksEnabled && !PosEnabled && !GatewaysEnabled;
+    partial void OnOnboardingStepChanged(int value)
+    {
+        OnPropertyChanged(nameof(Step1Active));
+        OnPropertyChanged(nameof(Step2Active));
+        OnPropertyChanged(nameof(Step3Active));
+        OnPropertyChanged(nameof(Step4Active));
+    }
     partial void OnCashBoxesEnabledChanged(bool value) => OnPropertyChanged(nameof(AllFinanceDisabled));
     partial void OnBanksEnabledChanged(bool value) => OnPropertyChanged(nameof(AllFinanceDisabled));
     partial void OnPosEnabledChanged(bool value) => OnPropertyChanged(nameof(AllFinanceDisabled));
@@ -126,6 +138,8 @@ public partial class PlatformBootstrapViewModel(
     {
         ErrorMessage = "";
         if (OnboardingStep < 4) { OnboardingStep++; return; }
+        if (string.IsNullOrWhiteSpace(Pin) || Pin.Length is < 4 or > 6 || Pin.Any(c => !char.IsDigit(c))) { ErrorMessage = "PIN باید بین ۴ تا ۶ رقم باشد."; return; }
+        if (!string.Equals(Pin, ConfirmPin, StringComparison.Ordinal)) { ErrorMessage = "PIN و تکرار PIN یکسان نیستند."; return; }
         await RunSafeAsync(async ct =>
         {
             var allFinanceDisabled = !CashBoxesEnabled && !BanksEnabled && !PosEnabled && !GatewaysEnabled;

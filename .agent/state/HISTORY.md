@@ -87,3 +87,6 @@
 2026-12-21 — Fixed PlatformBootstrap XAML resources, PasswordBox styles, malformed margins, and moved Platform View/ViewModel into module folders; UI build passes with 0 warnings/errors.
 2026-12-21 — Redesigned PLT-01 Stage 4 against v0.3 Application contracts: multi-warehouse, multi-bank, cashbox, POS/gateway rows, explicit unsupported capability report, and no fake success/NoOp.
 2026-12-21 — Corrected PLT-01 Stage 4 per user UI feedback: separate Login/Onboarding windows, centered modal editors with required-field *, labeled cards, independent finance toggles, and explicit default-cashbox fallback; UI build passed.
+2026-12-21 — Refined PLT-01 Stage 4 visual hierarchy: active-step indicator, centered headings, full-window modal scrim, Checkbox.Card, balanced finance cards, and two-field 4–6 digit PIN confirmation; UI build passed.
+2026-12-21 — Applied visual hierarchy refinements for PLT-01: active step indicator, centered headings, full-window modal scrim, styled finance checkboxes/cards, and confirmed admin PIN fields.
+2026-12-21 — Repaired Platform XAML text encoding after accidental mojibake conversion and restored Persian UI labels; build passed.

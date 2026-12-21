@@ -122,7 +122,7 @@
 
 ---
 
-## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (60 کلید در `Resources/Styles/`)
+## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (61 کلید در `Resources/Styles/`)
 
 | کلید (`x:Key`) | نوع / `TargetType` | ارث‌بری (`BasedOn`) | فایل منبع | قانون کاربرد شناختی |
 |---|---|---|---|---|
@@ -153,6 +153,7 @@
 | `FilterPill` | `RadioButton` | `—` | `Styles/Controls.xaml` | قرص فیلتر تک‌انتخابی (`RadioButton`) |
 | `GroupToggle` | `RadioButton` | `—` | `Styles/Controls.xaml` | استایل استاندارد سیستم طراحی |
 | `TabButton` | `Button` | `—` | `Styles/Controls.xaml` | استایل استاندارد سیستم طراحی |
+| `Checkbox.Card` | `CheckBox` | `—` | `Styles/Controls.xaml` | استایل استاندارد سیستم طراحی |
 | `FocusRing` | `Control` | `—` | `Styles/Core.xaml` | حلقهٔ فوکوس واضح کیبورد برای دسترس‌پذیری |
 | `BtnPrimary` | `Button` | `—` | `Styles/Core.xaml` | نام مستعار سازگار با نسخهٔ پایه (در کدهای جدید `Button.Primary` ترجیح دارد) |
 | `BtnDanger` | `Button` | `BtnPrimary` | `Styles/Core.xaml` | دکمهٔ حذف پررنگ (فقط درون `RiskConfirmDialog` سطح زیاد) |

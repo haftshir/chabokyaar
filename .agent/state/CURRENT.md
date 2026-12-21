@@ -28,3 +28,6 @@
 - برش مستقل Onboarding برای `TRS-01` و `ACC-01` و اکنون `PLT-01` در Stage 2B پیاده و تست شده‌اند؛ پیش‌نویس UI/UX Platform آمادهٔ تأیید است، اما `UI` و `Infrastructure` هنوز شروع نشده‌اند.
 - ممیزی Stage 1 در 2026-12-19 برای SharedKernel، Treasury و Accounting موفق شد: قراردادهای ID/Money، استقلال Coreها، تست‌های واحد و build کل Solution بدون خطا/هشدار تأیید شد.
 - 2026-12-21: Stage 4 correction applied: Login and Onboarding are separate windows; + actions use labeled centered modals; finance toggles are independent with explicit default-cashbox fallback. UI Sign-Off remains pending.
+- 2026-12-21: Stage 4 visual refinement applied: active step styling, centered section headings, modal scrim, finance checkbox/card styling, and confirmed 4–6 digit admin PIN.
+- 2026-12-21: PLT-01 visual hierarchy refinements completed; build passed with 0 warnings/errors.
+- 2026-12-21: Repaired Platform UI text encoding; Persian labels restored and verified by source scan.
