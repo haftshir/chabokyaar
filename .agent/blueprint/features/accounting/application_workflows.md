@@ -5,7 +5,7 @@
 - Scope: onboarding of cash boxes, bank accounts, POS terminals, and payment gateways, with Accounting provisioning coordinated through Treasury.
 - Out of scope: daily receipts/payments, cheque lifecycle, sales posting, and infrastructure persistence.
 - Inputs and evidence: `Core.Accounting.md`, `Core.Treasury.md`, `Core.Platform.md`, `SYSTEM_DOMAINS_MAP.md`, and the decisions recorded below.
-- Explicit approval: `v0.1` approved by user on `2026-12-21`; Stage 2B is intentionally not started.
+- Explicit approval: `v0.1` approved by user on `2026-12-21`; the onboarding slice was subsequently implemented and tested in Stage 2B.
 
 ## Workflows
 

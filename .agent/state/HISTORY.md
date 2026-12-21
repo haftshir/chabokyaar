@@ -90,3 +90,5 @@
 2026-12-21 — Refined PLT-01 Stage 4 visual hierarchy: active-step indicator, centered headings, full-window modal scrim, Checkbox.Card, balanced finance cards, and two-field 4–6 digit PIN confirmation; UI build passed.
 2026-12-21 — Applied visual hierarchy refinements for PLT-01: active step indicator, centered headings, full-window modal scrim, styled finance checkboxes/cards, and confirmed admin PIN fields.
 2026-12-21 — Repaired Platform XAML text encoding after accidental mojibake conversion and restored Persian UI labels; build passed.
+2026-12-21 — Reconciled feature status, stage approvals, ADR decisions, and onboarding documentation with recorded implementation.
+2026-12-21 — Updated solution map against project structure and reviewed cross-domain map without changing domain decisions.

@@ -231,7 +231,7 @@ flowchart TD
 
 ## تأیید پیش از اجرا
 
-این نسخه برای بازبینی طراحی ارائه شده است. تا زمانی که کاربر صریحاً نسخه، محدوده و معیارهای پذیرش را تأیید نکند، `UI UX Design Approval` ثبت نمی‌شود و Stage 3 ادامه دارد.
+کاربر نسخهٔ `v1-draft` و محدودهٔ Stage 4 را در ۲۰۲۶-۱۲-۲۱ تأیید کرد؛ UI Sign-Off برای پیاده‌سازی Stage 4 جداگانه و همچنان در انتظار بازبینی است.
 ## Stage 4 correction ledger — user-confirmed decisions (2026-12-21)
 
 | ID | Decision | Acceptance behavior |

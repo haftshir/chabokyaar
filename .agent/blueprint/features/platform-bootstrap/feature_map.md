@@ -43,4 +43,4 @@
 
 - تست‌های مهم: `OnboardingTests`, `PinCodeTests`, `UserTests` در `tests/Core.UnitTests/Platform`.
 - دستور بررسی: `dotnet build Chabokyaar.Application/Chabokyaar.Application.csproj --nologo` و `dotnet test tests/Chabokyaar.Application.UnitTests/Chabokyaar.Application.UnitTests.csproj --nologo`؛ نتیجه: `0 Error(s), 0 Warning(s)`, تعداد ۱۵ تست Application موفق. رادار قراردادها با `sync-app-contracts.py` اجرا شد و ۷۷ قرارداد استخراج کرد.
-- محدودیت: UI/UX و Infrastructure عمداً در Stageهای بعدی باقی مانده‌اند.
+- محدودیت: UI در Stage 4 در حال تکمیل و بازبینی است؛ Infrastructure در انتظار UI Sign-Off باقی مانده است.

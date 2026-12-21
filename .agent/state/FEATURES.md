@@ -14,9 +14,9 @@
 | `Core.Catalog` | Domain (Core) | پروفایل عطر، اقلام و دسته‌ها، واحدها، قیمت جایگزینی، کد/بارکد و فرمول ترکیب | `resources/catalog` | `[x]` Stage 1 پیاده و تست شد |
 | `Core.Inventory` | Domain (Core) | انبارها، مانده، حرکات، انبارگردانی و بهای موزون | `resources/inventory-overview`, `resources/thresholds` | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Commerce` | Domain (Core) | مشتریان/مخاطبان، سفارش‌های فروش و خرید، فاکتور، تخفیف و اقلام سفارش | `operations/orders`, `operations/customers` | `[x]` اسکلت آماده |
-| `Core.Treasury` | Domain (Core) | خزانه، صندوق و حساب‌های بانکی، دریافت و پرداخت، چک‌ها، تعهدات و سررسیدها | `finance/treasury-overview`, `finance/commitments` | `[x]` اسکلت آماده |
-| `Core.Accounting` | Domain (Core) | کدینگ حسابداری، اسناد روزنامه (دوطرفه تراز)، دفاتر کل/معین/تفصیلی و دوره مالی | `finance/journals`, `analytics/reports` | `[x]` اسکلت آماده |
-| `Chabokyaar.Application` | Application (CQRS) | UseCaseها (`Commands`/`Queries`)، `DTO`ها، پورت‌ها (`IRepository`) و آداپتورهای `InMemory` | پل ارتباطی تمام ماژول‌ها با UI | `[x]` Application فیچر Platform پیش از تعریف ۲A/۲B تکمیل شد |
+| `Core.Treasury` | Domain (Core) | خزانه، صندوق و حساب‌های بانکی، دریافت و پرداخت، چک‌ها، تعهدات و سررسیدها | `finance/treasury-overview`, `finance/commitments` | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
+| `Core.Accounting` | Domain (Core) | کدینگ حسابداری، اسناد روزنامه (دوطرفه تراز)، دفاتر کل/معین/تفصیلی و دوره مالی | `finance/journals`, `analytics/reports` | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
+| `Chabokyaar.Application` | Application (CQRS) | UseCaseها (`Commands`/`Queries`)، `DTO`ها، پورت‌ها (`IRepository`) و آداپتورهای `InMemory` | پل ارتباطی ماژول‌ها با UI | `[x]` محدودهٔ مصوب Platform v0.3 و برش Onboarding خزانه و حسابداری پیاده و تست شد |
 | `Chabokyaar.Infrastructure` | Infrastructure | پیاده‌سازی واقعی دیتابیس، فایل، کش، چاپ و سرویس‌های بیرونی | بدون ارتباط مستقیم با UI (فقط در Composition Root) | `🔒` اسکلت خالی (قفل تا تایید UI) |
 
 ---
@@ -29,29 +29,29 @@
 |---|---|---|---|
 | `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..17`) | `[x]` Stage 1 تکمیل شد |
 | `Core.AiFragrance` | `.agent/blueprint/cores/Core.AiFragrance.md` | `[~]` `THOUGHT_INTAKE_IN_PROGRESS` | `🔒` منوط به تکمیل Thought Intake و تصمیم‌های کاربر |
-| `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[~]` دارای تصمیم باز (`SHK-D01..02` / `ADR-02`) | `🔒` منوط به پرسش و تایید کاربر |
+| `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[x]` تصمیم‌های `SHK-D01..02` و `ADR-02` تعیین تکلیف شدند | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[x]` `READY_FOR_CORE_CODING`؛ `CAT-D01..11` بسته و محدوده مصوب | `[x]` Stage 1 تکمیل شد |
 | `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` `READY_FOR_CORE_CODING` (`INV-D01..09`) | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Commerce` | `.agent/blueprint/cores/Core.Commerce.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`COM-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
-| `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[x]` `READY_FOR_CORE_CODING`؛ `TRS-D01..08` بسته شد | `[x]` مجاز برای Stage 1 |
-| `Core.Accounting` | `.agent/blueprint/cores/Core.Accounting.md` | `[x]` `READY_FOR_CORE_CODING`؛ `ACC-D01..09` بسته شد | `[x]` مجاز برای Stage 1 |
+| `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[x]` `READY_FOR_CORE_CODING`؛ `TRS-D01..08` بسته شد | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
+| `Core.Accounting` | `.agent/blueprint/cores/Core.Accounting.md` | `[x]` `READY_FOR_CORE_CODING`؛ `ACC-D01..09` بسته شد | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 
 ---
 
 ## ۲. جدول پیگیری مراحل فیچرها (نقشهٔ دو موجی — رجوع به `SYSTEM_DOMAINS_MAP.md`)
 
-> **جلسهٔ فعال:** Thought Intake برای `AIF-01` و `Core.AiFragrance`. `INV-01` با Application مصوب و پیاده‌شدهٔ `v0.4` موقتاً در Stage 3 کنار گذاشته شد؛ `PLT-01` برای بازسازی بعدی علامت‌گذاری شده است.
+> **جلسهٔ فعال:** `PLT-01` در Stage 4 و در انتظار تکمیل و بازبینی UI است. `AIF-01` در حال Thought Intake است؛ `INV-01` با Application مصوب و پیاده‌شدهٔ `v0.4` موقتاً در Stage 3 کنار گذاشته شد.
 
-> **توجه معماری:** ترتیب موج‌ها و نحوهٔ یکپارچگی بین‌دامنه‌ای بر اساس پیشنهاد پایه در `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` تنظیم شده و تا تایید نهایی تصمیم‌های باز (`ADR-01` تا `ADR-04`) توسط معمار انسانی قابل بازچینی است.
+> **توجه معماری:** تصمیم‌های `ADR-01` تا `ADR-04` در `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` تعیین تکلیف شده‌اند؛ محدودهٔ دقیق هر تصمیم در همان سند مرجع است.
 
 ### الف) موج اول (`Wave 1 — Walking Skeletons`: برش‌های پایه و مستقل هر دامنه)
 
-> آخرین وضعیت: `ACC-01`، بخش Core در Stage 1 پیاده‌سازی و تست شده است؛ مراحل Application/UI/Infrastructure هنوز قفل هستند.
+> آخرین وضعیت: Core و برش Onboarding Application برای `ACC-01` و `TRS-01` پیاده و تست شده‌اند؛ سایر جریان‌ها و UI/Infrastructure تکمیل نشده‌اند.
 
 | کد فیچر | ماژول Core | عنوان فیچر | Blueprint کاربر | ۱. Core | ★ ۲A. Application Workflow Approval | ۲B. App + DTO | ★ ۳. UI UX Design Approval | ۴. UI + InMemory | ★ UI Sign-Off (تایید کاربر) | ۵. Infrastructure |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `SHELL-00` | — | پوستهٔ پایه WPF، تم، ناوبری و کامپوننت‌ها | `[x]` | — | — | — | — (پوستهٔ موجود) | `[x]` | `[x]` | — |
-| `PLT-01` | `Core.Platform` | راه‌اندازی، ثبت‌نام اولیه و ورود | `[x]` | `[x]` Stage 1 پیاده و تست شد | `[x]` `v0.3` تأیید و Stage 2B پیاده/تست شد؛ چندمنبع خزانه و کد یکتای انبار تکمیل شد | `[x]` `v1-draft` تأیید کاربر در ۲۰۲۶-۱۲-۲۱؛ محدودهٔ Stage 4 مشخص شد | `[ ]` | `[ ]` | `🔒` |
+| `PLT-01` | `Core.Platform` | راه‌اندازی، ثبت‌نام اولیه و ورود | `[x]` | `[x]` Stage 1 پیاده و تست شد | `[x]` workflow نسخهٔ `v0.3` تأیید شد | `[x]` محدودهٔ `v0.3` پیاده و تست شد | `[x]` طرح `v1-draft` در ۲۰۲۶-۱۲-۲۱ تأیید شد | `[~]` UI در حال تکمیل و بازبینی | `[ ]` | `🔒` |
 | `AIF-01` | `Core.AiFragrance` | دامنهٔ هوشمندی عطر (در حال تعریف) | `[~]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[x]` محدودهٔ Core مصوب | `[x]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `INV-01` | `Core.Inventory` | موجودی انبار، گردش کالا و بهای موزون | `[x]` Core | `[x]` | `[x]` v0.4 | `[x]` v0.4 | `[ ]` | `[ ]` | `[ ]` | `🔒` |
@@ -60,7 +60,7 @@
 | `COM-02` | `Core.Commerce` | ثبت و مدیریت سفارش / فاکتور فروش پایه | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `ACC-01` | `Core.Accounting` | کدینگ حساب‌ها، ثبت سند روزنامهٔ تراز و دفاتر پایه | `[x]` محدودهٔ Core مصوب | `[x]` | `[x]` `application_workflows.md` v0.1 تأیید شد | `[x]` Onboarding Application + InMemory پیاده و تست شد | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 
-> ممیزی Stage 1 در 2026-12-19 برای `Core.SharedKernel`، `Core.Treasury` و `Core.Accounting` موفق بود؛ Application/UI/Infrastructure برای `ACC-01` و `TRS-01` همچنان قفل هستند.
+> ممیزی Stage 1 در 2026-12-19 برای `Core.SharedKernel`، `Core.Treasury` و `Core.Accounting` موفق بود؛ تنها برش Onboarding Application برای `ACC-01` و `TRS-01` پیاده شده است.
 
 ### ب) موج دوم (`Wave 2 — Deep Vertical Slices & Cross-Domain Workflows`: پس از تثبیت موج اول و تایید `ADR`ها)
 
