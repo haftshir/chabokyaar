@@ -81,3 +81,8 @@
 2026-12-21 — Stage 3 برای PLT-01 آغاز شد: پیش‌نویس UI/UX مسیر کامل startup، انتخاب fragrance.db، Login مستقل، Onboarding چهارگامه و handoff به Dashboard ثبت شد؛ شکاف‌های قرارداد چندمنبعی و Code انبار جداگانه علامت‌گذاری شدند.
 2026-12-21 — Stage 2B برای PLT-01 تکمیل شد: Platform به FinancialOnboardingWorkflows متصل شد، چند صندوق/بانک/POS/درگاه پشتیبانی شد، Code انبار اجباری/یکتا شد و ۱۵ تست Application پاس شدند.
 2026-12-21 — تأیید UI UX Design برای PLT-01 نسخه v1-draft و محدوده Stage 4 ثبت شد؛ شروع Stage 4 به درخواست کاربر به نوبت بعد موکول ماند.
+
+2026-12-21 — Stage 4 PLT-01 UI implemented: bootstrap/database selection, login, four-step onboarding, Application handler wiring, and shell handoff; UI build passed with 0 errors.
+2026-12-21 — Fixed Platform startup DI: registered InMemory Application fakes in Chabokyaar.UI Composition Root; UI build passes with 0 warnings/errors.
+2026-12-21 — Fixed PlatformBootstrap XAML resources, PasswordBox styles, malformed margins, and moved Platform View/ViewModel into module folders; UI build passes with 0 warnings/errors.
+2026-12-21 — Redesigned PLT-01 Stage 4 against v0.3 Application contracts: multi-warehouse, multi-bank, cashbox, POS/gateway rows, explicit unsupported capability report, and no fake success/NoOp.

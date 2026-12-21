@@ -1,7 +1,7 @@
 # نقشهٔ پیاده‌سازی فیچر — PLT-01 راه‌اندازی، ثبت‌نام اولیه و ورود
 
 - محدوده و نتیجهٔ قابل مشاهده: Stage 1 هستهٔ Platform و Stage 2B Application شامل Bootstrap، onboarding چهارگامه، Login با PIN، Session حافظه‌ای و هماهنگی InMemory.
-- وضعیت نقشه: `IN PROGRESS`
+- وضعیت نقشه: `IN PROGRESS — Stage 4 contract-aligned UI`
 - آخرین بررسی: 2026-12-21 — Stage 2B برای چندمنبع خزانه و کد یکتای انبار بازسازی و تست شد
 - تصمیم‌ها و مشخصات مرتبط: `.agent/blueprint/cores/Core.Platform.md`، `domain_rules.md`، `application_workflows.md`
 
@@ -29,6 +29,14 @@
 | Application | `Chabokyaar.Application/Modules/Platform/Queries/PlatformQueryHandlers.cs` | Queryهای startup، Session و Dashboard | DTOهای تخت برای UI؛ `StartupStatusDto.DefaultUsername` برای prefill Login |
 | Application | `Chabokyaar.Application/Modules/Platform/Fakes/` | آداپتورهای InMemory | تست UI Sandbox بدون Infrastructure |
 | Application Tests | `tests/Chabokyaar.Application.UnitTests/Platform/PlatformWorkflowsTests.cs` | تست UseCaseهای PLT-01 | پوشش startup، onboarding، PIN و Session |
+
+## Stage 4 UI delivery
+
+- `Chabokyaar.UI/Views/Platform/PlatformBootstrapWindow.xaml` implements the RTL bootstrap, database selection, login, and four-step onboarding surfaces using design-system resources.
+- `Chabokyaar.UI/ViewModels/Platform/PlatformBootstrapViewModel.cs` connects the views to Platform Application contracts and opens the existing shell after successful sign-in or onboarding.
+- `Chabokyaar.UI/App.xaml.cs` registers the Application InMemory services and routes startup to the Platform bootstrap window when required.
+- Validation: `dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj --nologo` — 0 errors.
+- Contract gap and unsupported capability report: `.agent/blueprint/features/platform-bootstrap/ui_delivery.md`.
 
 ## راستی‌آزمایی
 

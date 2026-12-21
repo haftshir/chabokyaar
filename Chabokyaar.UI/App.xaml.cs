@@ -4,6 +4,11 @@ using System.Windows.Controls;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels;
 using Chabokyaar.UI.Modules;
+using Chabokyaar.Application;
+using Chabokyaar.Application.Abstractions;
+using Chabokyaar.Application.Modules.Platform.Commands;
+using Chabokyaar.Application.Modules.Platform.DTOs;
+using Chabokyaar.Application.Modules.Platform.Queries;
 using Microsoft.Extensions.DependencyInjection;
 using WpfApp = System.Windows.Application;
 
@@ -78,6 +83,8 @@ public partial class App : WpfApp
 
         var services = new ServiceCollection();
         services.AddCoreUIServices();
+        services.AddChabokyaarApplication();
+        services.AddChabokyaarInMemoryFakes();
         services.AddAppShellViewModels();
 
         _provider = services.BuildServiceProvider();
@@ -88,7 +95,19 @@ public partial class App : WpfApp
         Window window;
         try
         {
-            window = new MainWindow { DataContext = mainVm };
+            var startup = _provider.GetRequiredService<IQueryHandler<GetStartupStatusQuery, StartupStatusDto>>();
+            var status = startup.HandleAsync(new GetStartupStatusQuery()).GetAwaiter().GetResult();
+            if (status.Destination is StartupDestination.SignIn or StartupDestination.Onboarding or StartupDestination.SelectFragranceDatabase)
+            {
+                window = new Views.PlatformBootstrapWindow
+                {
+                    DataContext = ActivatorUtilities.CreateInstance<ViewModels.Platform.PlatformBootstrapViewModel>(_provider, mainVm)
+                };
+            }
+            else
+            {
+                window = new MainWindow { DataContext = mainVm };
+            }
         }
         catch (Exception ex)
         {

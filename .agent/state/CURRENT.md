@@ -21,6 +21,8 @@
 - Core.SharedKernel، Core.Treasury و Core.Accounting در Stage 1 پیاده‌سازی و تست شدند؛ نقشهٔ `ACC-01` ثبت شد و هیچ کد Application/UI/Infrastructure اضافه نشد.
 
 ### آخرین وضعیت
+- 2026-12-21: Stage 4 PLT-01 با قراردادهای `application_workflows.md v0.3` بازطراحی شد؛ UI چندانباره/چندحسابی و گزارش صریح شکاف قرارداد در `ui_delivery.md` ثبت شد. UI Sign-Off هنوز باز است.
+- 2026-12-21: Stage 4 برای PLT-01 اجرا شد؛ پنجره‌ی Bootstrap، انتخاب fragrance.db، ورود PIN، onboarding چهارمرحله‌ای و handoff به Shell پیاده‌سازی شد. UI Sign-Off هنوز پس از بازبینی بصری کاربر باز است.
 - `ACC-01`، `Core.Accounting` و `Core.Platform` در Stage 1 پیاده‌سازی و تست شدند؛ workflowهای `PLT-01` تأیید و Application آن در Stage 2B پیاده/تست شد.
 - آخرین تکمیل Core.Accounting: زیرحساب خزانه، معکوس/تعدیل سند، گزارش سود و قرارداد Auto-Posting؛ تست‌های Core حسابداری پاس شدند.
 - برش مستقل Onboarding برای `TRS-01` و `ACC-01` و اکنون `PLT-01` در Stage 2B پیاده و تست شده‌اند؛ پیش‌نویس UI/UX Platform آمادهٔ تأیید است، اما `UI` و `Infrastructure` هنوز شروع نشده‌اند.
