@@ -39,3 +39,13 @@
 ## راستی‌آزمایی
 
 - `dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj --nologo`
+
+## Stage 4 user corrections — locked UI behavior (2026-12-21)
+
+- Login and Onboarding are separate WPF windows selected from `StartupStatusDto.Destination`.
+- Every `+` opens a centered modal editor; it never appends an unlabeled empty row.
+- Required fields show `*` in the modal label. Optional fields have no optional marker.
+- The onboarding form is centered and constrained to `520px` so the business name field does not span the window.
+- Warehouse rows are labeled cards with edit/delete actions; the add modal contains name, code, and description.
+- Each finance toggle reveals only its own section. When all toggles are off, the UI submits `TreasurySetupInputDto.Skip=true` and the Application handler creates the default cashbox.
+- General and purchase warehouse defaults are explicit selectors submitted as `GeneralIndex` and `PurchaseIndex`.

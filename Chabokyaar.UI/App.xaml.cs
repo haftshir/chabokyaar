@@ -99,9 +99,12 @@ public partial class App : WpfApp
             var status = startup.HandleAsync(new GetStartupStatusQuery()).GetAwaiter().GetResult();
             if (status.Destination is StartupDestination.SignIn or StartupDestination.Onboarding or StartupDestination.SelectFragranceDatabase)
             {
-                window = new Views.PlatformBootstrapWindow
+                var vm = ActivatorUtilities.CreateInstance<ViewModels.Platform.PlatformBootstrapViewModel>(_provider, mainVm);
+                window = status.Destination switch
                 {
-                    DataContext = ActivatorUtilities.CreateInstance<ViewModels.Platform.PlatformBootstrapViewModel>(_provider, mainVm)
+                    StartupDestination.SignIn => new Views.PlatformLoginWindow { DataContext = vm },
+                    StartupDestination.Onboarding => new Views.PlatformOnboardingWindow { DataContext = vm },
+                    _ => new Views.PlatformBootstrapWindow { DataContext = vm }
                 };
             }
             else

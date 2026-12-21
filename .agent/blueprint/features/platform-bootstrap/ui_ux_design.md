@@ -232,3 +232,14 @@ flowchart TD
 ## تأیید پیش از اجرا
 
 این نسخه برای بازبینی طراحی ارائه شده است. تا زمانی که کاربر صریحاً نسخه، محدوده و معیارهای پذیرش را تأیید نکند، `UI UX Design Approval` ثبت نمی‌شود و Stage 3 ادامه دارد.
+## Stage 4 correction ledger — user-confirmed decisions (2026-12-21)
+
+| ID | Decision | Acceptance behavior |
+|---|---|---|
+| PLT-UX08 | Add/edit uses a modal | Every `+` opens a modal editor; rows are not created as raw inline inputs. |
+| PLT-UX09 | Wizard is constrained and centered | Onboarding content is centered with a maximum width of `520px`. |
+| PLT-UX10 | Finance toggles are independent | Enabling a toggle reveals only its own labeled section. |
+| PLT-UX11 | All finance toggles off means default cashbox | The UI submits `Skip=true`; the Application contract creates the default cashbox. |
+| PLT-UX12 | Modal labels are explicit | Required labels carry `*`; optional labels carry no optional marker. |
+| PLT-UX13 | Draft rows are cards | Warehouse and finance rows show values as labeled cards with edit/delete actions. |
+| PLT-UX14 | Login and Onboarding are separate pages | Startup routing creates different windows for `SignIn` and `Onboarding`. |

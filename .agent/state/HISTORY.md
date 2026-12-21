@@ -86,3 +86,4 @@
 2026-12-21 — Fixed Platform startup DI: registered InMemory Application fakes in Chabokyaar.UI Composition Root; UI build passes with 0 warnings/errors.
 2026-12-21 — Fixed PlatformBootstrap XAML resources, PasswordBox styles, malformed margins, and moved Platform View/ViewModel into module folders; UI build passes with 0 warnings/errors.
 2026-12-21 — Redesigned PLT-01 Stage 4 against v0.3 Application contracts: multi-warehouse, multi-bank, cashbox, POS/gateway rows, explicit unsupported capability report, and no fake success/NoOp.
+2026-12-21 — Corrected PLT-01 Stage 4 per user UI feedback: separate Login/Onboarding windows, centered modal editors with required-field *, labeled cards, independent finance toggles, and explicit default-cashbox fallback; UI build passed.

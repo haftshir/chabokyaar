@@ -32,7 +32,8 @@
 
 ## Stage 4 UI delivery
 
-- `Chabokyaar.UI/Views/Platform/PlatformBootstrapWindow.xaml` implements the RTL bootstrap, database selection, login, and four-step onboarding surfaces using design-system resources.
+- `Chabokyaar.UI/Views/Platform/PlatformBootstrapWindow.xaml` implements database selection using design-system resources.
+- `Chabokyaar.UI/Views/Platform/PlatformLoginWindow.xaml` and `PlatformOnboardingWindow.xaml` keep Login and Onboarding as separate pages.
 - `Chabokyaar.UI/ViewModels/Platform/PlatformBootstrapViewModel.cs` connects the views to Platform Application contracts and opens the existing shell after successful sign-in or onboarding.
 - `Chabokyaar.UI/App.xaml.cs` registers the Application InMemory services and routes startup to the Platform bootstrap window when required.
 - Validation: `dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj --nologo` — 0 errors.

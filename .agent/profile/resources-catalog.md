@@ -122,7 +122,7 @@
 
 ---
 
-## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (58 کلید در `Resources/Styles/`)
+## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (60 کلید در `Resources/Styles/`)
 
 | کلید (`x:Key`) | نوع / `TargetType` | ارث‌بری (`BasedOn`) | فایل منبع | قانون کاربرد شناختی |
 |---|---|---|---|---|
@@ -163,8 +163,10 @@
 | `BtnIcon` | `Button` | `—` | `Styles/Core.xaml` | استایل استاندارد سیستم طراحی |
 | `BtnBack` | `Button` | `—` | `Styles/Core.xaml` | دکمهٔ بازگشت به نمای قبلی در هدر صفحات فرعی |
 | `FormTextBox` | `TextBox` | `—` | `Styles/Core.xaml` | فیلد متنی استاندارد فرم (ارتفاع ۴۰px؛ همیشه زیر برچسب یا درون `FormField`) |
+| `FormPasswordBox` | `PasswordBox` | `—` | `Styles/Core.xaml` | استایل استاندارد سیستم طراحی |
 | `SearchBox` | `TextBox` | `—` | `Styles/Core.xaml` | فیلد جستجو (همیشه در ViewModel با `Debouncer` حدود ۲۵۰-۳۰۰ms متصل شود) |
 | `Input.Text` | `TextBox` | `FormTextBox` | `Styles/Core.xaml` | نام استاندارد یکپارچه برای فیلد متنی فرم (`40px`) |
+| `Input.Password` | `PasswordBox` | `FormPasswordBox` | `Styles/Core.xaml` | استایل استاندارد سیستم طراحی |
 | `Input.Search` | `TextBox` | `SearchBox` | `Styles/Core.xaml` | نام استاندارد یکپارچه برای فیلد جستجوی Debounceشده |
 | `GridInput` | `TextBox` | `—` | `Styles/Core.xaml` | ورودی فشردهٔ درون‌سلولی جدول |
 | `GridHost` | `Border` | `—` | `Styles/DataGrid.xaml` | ظرف `Border` بیرونی جدول داده |
