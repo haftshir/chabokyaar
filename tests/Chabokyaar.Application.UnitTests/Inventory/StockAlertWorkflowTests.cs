@@ -108,6 +108,64 @@ public sealed class StockAlertWorkflowTests
     }
 
     [Fact]
+    public async Task CombinedAlertsKeepAggregateMembershipAcrossWarehouseSelectionsAndPages()
+    {
+        using var services = Build();
+        var products = await Products(services);
+        var bottle = products.Single(row => row.Item.Category == "شیشه");
+        var zero = products.First(row => row.Item.Id != bottle.Item.Id);
+        var warehouses = (await Query<GetWarehousesQuery, IReadOnlyList<WarehouseDto>>(services, new())).Value!;
+        var source = warehouses.Single(row => row.IsDefault);
+        var destination = warehouses.First(row => !row.IsDefault);
+        await PostLoss(services, bottle.Item.Id, source.Id, bottle.Quantity - 8);
+        await PostLoss(services, zero.Item.Id, source.Id, zero.Quantity);
+        Assert.Null((await Command<SetStockThresholdCommand, StockThresholdDto>(services, new(bottle.Item.Id, 10, true))).Error);
+        Assert.Null((await Command<SetStockThresholdCommand, StockThresholdDto>(services, new(zero.Item.Id, null, false))).Error);
+        var document = Guid.NewGuid();
+        Assert.Null((await Command<SaveGroupTransferDraftCommand, StockDocumentDto>(services,
+            new(document, source.Id, destination.Id, [new(bottle.Item.Id, 5)]))).Error);
+        Assert.Null((await Command<PostStockDocumentCommand, StockDocumentDto>(services, new(document))).Error);
+
+        var summary = (await Query<GetInventoryAlertSummaryQuery, InventoryAlertSummaryDto>(services, new())).Value!;
+        var all = (await Query<GetInventoryAlertProductsQuery, PagedResult<InventoryAlertProductDto>>(services, new())).Value!;
+        Assert.Equal(summary.LowStockCount + summary.OutOfStockCount, summary.NeedsAttentionCount);
+        Assert.Equal(summary.NeedsAttentionCount, all.TotalCount);
+        Assert.Equal(all.TotalCount, all.Items.Select(row => row.Item.Id).Distinct().Count());
+        Assert.Equal(InventoryAlertKind.OutOfStock, all.Items.Single(row => row.Item.Id == zero.Item.Id).AlertKind);
+        var bottleAlert = all.Items.Single(row => row.Item.Id == bottle.Item.Id);
+        Assert.Equal(8m, bottleAlert.TotalQuantity);
+        Assert.Equal(10m, bottleAlert.EffectiveThreshold);
+        Assert.Equal(InventoryAlertKind.LowStock, bottleAlert.AlertKind);
+        Assert.Equal(warehouses.Count, bottleAlert.WarehouseBalances.Length);
+        Assert.Equal(8m, bottleAlert.WarehouseBalances.Sum(balance => balance.Quantity));
+        foreach (var (warehouse, expected) in new[] { (source, 3m), (destination, 5m) })
+        {
+            var selected = (await Query<GetInventoryAlertProductsQuery, PagedResult<InventoryAlertProductDto>>(services, new(WarehouseId: warehouse.Id))).Value!;
+            Assert.Equal(all.Items.Select(row => row.Item.Id), selected.Items.Select(row => row.Item.Id));
+            var row = selected.Items.Single(row => row.Item.Id == bottle.Item.Id);
+            Assert.Equal(8m, row.TotalQuantity);
+            Assert.Equal(bottleAlert.EffectiveThreshold, row.EffectiveThreshold);
+            Assert.Equal(new InventoryAlertWarehouseBalanceDto(warehouse.Id, warehouse.Name, expected), Assert.Single(row.WarehouseBalances));
+            Assert.Equal(0m, Assert.Single(selected.Items.Single(item => item.Item.Id == zero.Item.Id).WarehouseBalances).Quantity);
+        }
+        var category = (await Query<GetInventoryAlertProductsQuery, PagedResult<InventoryAlertProductDto>>(services, new(CategoryId: bottle.Item.CategoryId))).Value!;
+        Assert.Equal(bottle.Item.Id, Assert.Single(category.Items).Item.Id);
+        for (var page = 1; page <= all.TotalCount; page++)
+        {
+            var paged = (await Query<GetInventoryAlertProductsQuery, PagedResult<InventoryAlertProductDto>>(services, new(PageNumber: page, PageSize: 1))).Value!;
+            Assert.Equal(all.TotalCount, paged.TotalCount);
+            Assert.Equal(all.Items[page - 1].Item.Id, Assert.Single(paged.Items).Item.Id);
+        }
+        var invalid = await Query<GetInventoryAlertProductsQuery, PagedResult<InventoryAlertProductDto>>(services, new(WarehouseId: Guid.NewGuid()));
+        Assert.Null(invalid.Value);
+        Assert.Equal("INV.WAREHOUSE_NOT_FOUND", invalid.Error?.Code);
+        using var unavailable = Build(false);
+        var failed = await Query<GetInventoryAlertProductsQuery, PagedResult<InventoryAlertProductDto>>(unavailable, new());
+        Assert.Null(failed.Value);
+        Assert.Equal("INV.CATALOG_UNAVAILABLE", failed.Error?.Code);
+    }
+
+    [Fact]
     public async Task GroupTransferRollsBackAndRetryPostsOnceEvenForArchivedItem()
     {
         using var services = Build();

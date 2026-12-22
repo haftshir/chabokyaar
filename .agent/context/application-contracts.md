@@ -28,7 +28,7 @@
 | `GetReplacementReportQuery` | `(Guid? WarehouseId = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetStockThresholdQuery` | `(Guid ProductId)` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
 | `GetInventoryAlertSummaryQuery` | `()` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
-| `GetInventoryAlertProductsQuery` | `(InventoryAlertKind Kind, int PageNumber = 1, int PageSize = 20, string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null)` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
+| `GetInventoryAlertProductsQuery` | `(InventoryAlertKind? Kind = null, int PageNumber = 1, int PageSize = 20, string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, Guid? WarehouseId = null)` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
 | `GetStartupStatusQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
 | `GetCurrentSessionQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
 | `GetPlatformDashboardQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
@@ -70,7 +70,7 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (67 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (68 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -107,7 +107,8 @@
 | `StockThresholdSettingsDto` | `(decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `StockThresholdDto` | `(Guid ProductId, StockUnit Unit, decimal? CustomQuantity, decimal? DefaultQuantity, decimal? EffectiveQuantity, ThresholdSource Source, bool IsEnabled, bool IsProductActive, decimal TotalQuantity, bool IsLowStock)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `InventoryAlertSummaryDto` | `(int LowStockCount, int OutOfStockCount)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
-| `InventoryAlertProductDto` | `(CatalogItemDto Item, string Group, string CategoryPath, CatalogItemKind Kind, decimal? VolumeMl, PerfumeEdition? Edition, string? Quality, string? Scent, string? PackageType, string? FixativeType, string? Model, decimal TotalQuantity, decimal? EffectiveThreshold, InventoryAlertKind AlertKind)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `InventoryAlertWarehouseBalanceDto` | `(Guid WarehouseId, string WarehouseName, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `InventoryAlertProductDto` | `(CatalogItemDto Item, string Group, string CategoryPath, CatalogItemKind Kind, decimal? VolumeMl, PerfumeEdition? Edition, string? Quality, string? Scent, string? PackageType, string? FixativeType, string? Model, decimal TotalQuantity, decimal? EffectiveThreshold, InventoryAlertKind AlertKind, ImmutableArray<InventoryAlertWarehouseBalanceDto> WarehouseBalances)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `TransferQuantityDto` | `(Guid ProductId, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `StockThresholdInputDto` | `(Guid ProductId, decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `CategoryStockThresholdDefaultDto` | `(Guid CategoryId, StockUnit Unit, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |

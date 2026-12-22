@@ -1,5 +1,16 @@
 # نقشهٔ پیاده‌سازی فیچر — INV-01: موجودی انبار
 
+## Stage 2B v0.10 — هشدار مشترک و ماندهٔ تفکیکی، 2026-12-23
+
+محدودهٔ INV-W15 و INV-A23/24؛ مسیرهای جدول نسبت به `Chabokyaar.Application/Modules/Inventory/` هستند.
+
+| سناریو | Query → Handler و DTO | Core و سرویس | Port → Fake و ثبت DI | نتیجه |
+|---|---|---|---|---|
+| شمارندهٔ نیازمند توجه | `Queries/StockAlertQueries.cs`: GetInventoryAlertSummaryQuery → `Services/StockAlertWorkflows.cs`: HandleAsync؛ `DTOs/StockAlertDtos.cs`: InventoryAlertSummaryDto.NeedsAttentionCount | Alerts، StockThreshold.IsLowStock | `Ports/InventoryPorts.cs`: IInventoryRepository و IInventoryCatalogReader → `Fakes/InMemoryInventoryRepository.cs` و CatalogInventoryReader؛ ثبت موجود در DependencyInjection.cs | گروه‌های مجزا و مجموع صحیح؛ UI v5.2 در انتظار برنامهٔ اجرا |
+| فهرست مشترک، فیلتر دسته و صفحه، ماندهٔ تفکیکی | GetInventoryAlertProductsQuery (Kind اختیاری، WarehouseId) → StockAlertWorkflows.HandleAsync؛ InventoryAlertProductDto.WarehouseBalances و InventoryAlertWarehouseBalanceDto | InventoryLedger.Quantity، ProductStockLedger.TotalQuantity؛ عضویت تجمعی ثابت | همان پورت‌ها، Fake و ثبت DI مشترک | ماندهٔ ۳/۵ در کنار مجموع ۸؛ انبار نامعتبر و Catalog ناموجود خطای صریح |
+
+راستی‌آزمایی: `tests/Chabokyaar.Application.UnitTests/Inventory/StockAlertWorkflowTests.cs`، CombinedAlertsKeepAggregateMembershipAcrossWarehouseSelectionsAndPages و HubCountsAndDetailsAreDisjointAndFollowChangesToStockAndLifecycle موفق؛ Application 28/28، Core 80/80، build صفر خطا/هشدار، رادار 127 قرارداد. نقشه `IN PROGRESS` تا تکمیل UI و تحویل نهایی.
+
 ## Stage 2B v0.9 — کاردکس مستقل، 2026-12-23
 
 محدودهٔ مصوب INV-W05/W06 و INV-A20..22؛ مسیرها نسبت به `Chabokyaar.Application/Modules/Inventory/` هستند. پورت موجود `Ports/InventoryPorts.cs`: `IInventoryRepository` → `Fakes/InMemoryInventoryRepository.cs`: `InMemoryInventoryRepository` (Singleton، دادهٔ نمونهٔ فارسی). DI در `Chabokyaar.Application/DependencyInjection.cs`: `AddChabokyaarApplication` و `AddChabokyaarInMemoryFakes`.

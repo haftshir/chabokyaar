@@ -171,10 +171,11 @@ public sealed class StockAlertWorkflows(IInventoryRepository repository, IInvent
     public Task<InventoryResult<PagedResult<InventoryAlertProductDto>>> HandleAsync(GetInventoryAlertProductsQuery query, CancellationToken cancellationToken = default) =>
         Read(state =>
         {
-            if (!Enum.IsDefined(query.Kind) || query.PageNumber < 1 || query.PageSize is < 1 or > 200)
+            if ((query.Kind is { } kind && !Enum.IsDefined(kind)) || query.PageNumber < 1 || query.PageSize is < 1 or > 200)
                 throw new InventoryDomainException("فیلتر یا صفحه‌بندی معتبر نیست.", "INV.INVALID_ALERT_QUERY");
+            if (query.WarehouseId is { } warehouseId) WarehouseWorkflows.RequireWarehouse(state, warehouseId);
             var matching = CatalogWorkflows.Filter(state.Catalog, query.SearchTerm, query.CategoryId, query.Brand).Select(item => item.Id).ToHashSet();
-            return CatalogWorkflows.Page(Alerts(state).Where(row => row.AlertKind == query.Kind && matching.Contains(row.Item.Id))
+            return CatalogWorkflows.Page(Alerts(state, query.WarehouseId).Where(row => (query.Kind is null || row.AlertKind == query.Kind) && matching.Contains(row.Item.Id))
                 .OrderBy(row => row.Item.Name).ThenBy(row => row.Item.Id), query.PageNumber, query.PageSize);
         }, cancellationToken);
 
@@ -242,10 +243,12 @@ public sealed class StockAlertWorkflows(IInventoryRepository repository, IInvent
             source, threshold.IsEnabled, item.IsActive, productLedger.TotalQuantity, threshold.IsLowStock(productLedger, defaults, item.CategoryId, item.IsActive));
     }
 
-    private static IEnumerable<InventoryAlertProductDto> Alerts(InventoryState state)
+    private static IEnumerable<InventoryAlertProductDto> Alerts(InventoryState state, Guid? warehouseId = null)
     {
         var ledger = new InventoryLedger(state);
         var defaults = Defaults(state);
+        var warehouses = state.Warehouses.Values.Where(warehouse => warehouseId is null || warehouse.Id == warehouseId)
+            .OrderBy(warehouse => warehouse.Name).ThenBy(warehouse => warehouse.Id).ToArray();
         foreach (var item in state.Catalog.Items.Where(item => item.IsActive))
         {
             var threshold = DescribeThreshold(state, item, ledger, defaults);
@@ -259,9 +262,13 @@ public sealed class StockAlertWorkflows(IInventoryRepository repository, IInvent
             }
             var spec = item.Specification;
             var model = state.Catalog.Products.FirstOrDefault(product => product.Id == spec.ProductProfileId)?.Model;
+            var productLedger = ledger.GetLedger(item.Id, threshold.Unit);
+            var balances = warehouses.Select(warehouse => new InventoryAlertWarehouseBalanceDto(warehouse.Id, warehouse.Name,
+                ledger.Quantity(productLedger, warehouse.Id))).ToImmutableArray();
             yield return new(CatalogWorkflows.Describe(state.Catalog, item), path[0], string.Join(" / ", path), spec.Kind,
                 spec.BottleVolumeMl, spec.Edition, spec.EssenceQuality, spec.Scent, spec.PackageType, spec.FixativeType, model,
-                threshold.TotalQuantity, threshold.EffectiveQuantity, threshold.TotalQuantity == 0 ? InventoryAlertKind.OutOfStock : InventoryAlertKind.LowStock);
+                threshold.TotalQuantity, threshold.EffectiveQuantity, threshold.TotalQuantity == 0 ? InventoryAlertKind.OutOfStock : InventoryAlertKind.LowStock,
+                balances);
         }
     }
 }
