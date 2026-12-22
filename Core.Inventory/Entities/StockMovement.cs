@@ -1,5 +1,6 @@
 using Core.Inventory.Enums;
 using Core.Inventory.ValueObjects;
+using Core.SharedKernel;
 
 namespace Core.Inventory.Entities;
 
@@ -11,15 +12,16 @@ public sealed class StockMovement
     public StockLocation Source { get; }
     public StockLocation Destination { get; }
     public decimal Quantity { get; }
-    public decimal? UnitCostTomans { get; }
+    public Money? UnitCost { get; }
+    public decimal? UnitCostTomans => UnitCost?.Rials / 10m;
     public DateTimeOffset PostedAt { get; }
     public Guid? ReversesMovementId { get; }
     public StockLossReason? LossReason { get; }
     public string? Description { get; }
-    internal decimal? AddedUnitCostTomans { get; }
+    internal Money? AddedUnitCost { get; }
 
     internal StockMovement(Guid productId, StockMovementKind kind, StockLocation source, StockLocation destination,
-        decimal quantity, decimal? unitCostTomans, DateTimeOffset postedAt, decimal? addedUnitCostTomans = null,
+        decimal quantity, Money? unitCost, DateTimeOffset postedAt, Money? addedUnitCost = null,
         Guid? reversesMovementId = null, StockLossReason? lossReason = null, string? description = null)
     {
         ProductId = productId;
@@ -27,9 +29,9 @@ public sealed class StockMovement
         Source = source;
         Destination = destination;
         Quantity = quantity;
-        UnitCostTomans = unitCostTomans;
+        UnitCost = unitCost;
         PostedAt = postedAt.ToUniversalTime();
-        AddedUnitCostTomans = addedUnitCostTomans;
+        AddedUnitCost = addedUnitCost;
         ReversesMovementId = reversesMovementId;
         LossReason = lossReason;
         Description = description;

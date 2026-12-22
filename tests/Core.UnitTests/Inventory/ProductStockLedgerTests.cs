@@ -1,6 +1,7 @@
 using Core.Inventory.Entities;
 using Core.Inventory.Enums;
 using Core.Inventory.Exceptions;
+using Core.SharedKernel;
 
 namespace Core.UnitTests.Inventory;
 
@@ -51,6 +52,50 @@ public sealed class ProductStockLedgerTests
             () => weighed.PostOpening(_shop, 1.0001m, 100, PostedAt)).Code);
         weighed.PostOpening(_shop, 1.001m, 100, PostedAt);
         Assert.Equal(1.001m, weighed.TotalQuantity);
+        Assert.Equal("INVENTORY_INVALID_QUANTITY", Assert.Throws<InventoryDomainException>(
+            () => weighed.PostOpening(_shop, 0m, Money.FromRials(100), PostedAt)).Code);
+        Assert.Equal("INVENTORY_QUANTITY_PRECISION", Assert.Throws<InventoryDomainException>(
+            () => weighed.RecordCount(_shop, 0.0004m, PostedAt)).Code);
+        Assert.Single(weighed.Movements);
+        Assert.Equal(StockMovementKind.CountShortage, weighed.RecordCount(_shop, 0m, PostedAt)!.Kind);
+        Assert.Equal(0m, weighed.TotalQuantity);
+    }
+
+    [Fact]
+    public void RialCostsAndLegacyTomanInputsShareOneLedgerWithoutChangingHistoricalCosts()
+    {
+        var opening = _ledger.PostOpening(_shop, 3, Money.FromRials(101), PostedAt);
+        var purchase = _ledger.PostPurchase(_storage, 3, 20m, PostedAt);
+        var sale = _ledger.PostSale(_shop, 1, PostedAt);
+
+        Assert.Equal(Money.FromRials(101), opening.UnitCost);
+        Assert.Equal(10.1m, opening.UnitCostTomans);
+        Assert.Equal(Money.FromRials(200), purchase.UnitCost);
+        Assert.Equal(Money.FromRials(150.5m), sale.UnitCost);
+        Assert.Equal(15.05m, _ledger.AverageUnitCostTomans);
+
+        _ledger.Reverse(purchase.Id, 3, PostedAt);
+        Assert.Equal(Money.FromRials(101), _ledger.GetBalance(_shop.Id).AverageUnitCost);
+        Assert.Equal(Money.FromRials(150.5m), sale.UnitCost);
+        _ledger.RecordCount(_shop, 4, PostedAt, Money.FromRials(302));
+        Assert.Equal(Money.FromRials(201.5m), _ledger.AverageUnitCost);
+        Assert.Equal(20.15m, _ledger.GetBalance(_shop.Id).AverageUnitCostTomans);
+    }
+
+    [Fact]
+    public void VariantsKeepIndependentOpeningBalancesAndCosts()
+    {
+        var otherVariant = new ProductStockLedger(Guid.NewGuid(), StockUnit.Counted);
+        _ledger.PostOpening(_shop, 2, Money.FromRials(101), PostedAt);
+        otherVariant.PostOpening(_shop, 5, Money.FromRials(202), PostedAt);
+
+        Assert.Equal(2m, _ledger.TotalQuantity);
+        Assert.Equal(5m, otherVariant.TotalQuantity);
+        Assert.Equal(Money.FromRials(101), _ledger.AverageUnitCost);
+        Assert.Equal(Money.FromRials(202), otherVariant.AverageUnitCost);
+        Assert.Equal("INVENTORY_NEGATIVE_UNIT_COST", Assert.Throws<InventoryDomainException>(
+            () => otherVariant.PostOpening(_shop, 1, Money.FromRials(-1), PostedAt)).Code);
+        Assert.Single(otherVariant.Movements);
     }
 
     [Fact]

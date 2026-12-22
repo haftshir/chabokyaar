@@ -1,6 +1,7 @@
 using Core.Inventory.Enums;
 using Core.Inventory.Exceptions;
 using Core.Inventory.ValueObjects;
+using Core.SharedKernel;
 
 namespace Core.Inventory.Entities;
 
@@ -15,7 +16,8 @@ public sealed class ProductStockLedger
     public StockUnit Unit { get; }
     public IReadOnlyList<StockMovement> Movements { get; }
     public decimal TotalQuantity => _state.TotalQuantity;
-    public decimal? AverageUnitCostTomans => _state.AverageUnitCostTomans;
+    public Money? AverageUnitCost => _state.AverageUnitCost;
+    public decimal? AverageUnitCostTomans => AverageUnitCost?.Rials / 10m;
 
     public ProductStockLedger(Guid productId, StockUnit unit)
     {
@@ -30,13 +32,19 @@ public sealed class ProductStockLedger
     }
 
     public StockBalance GetBalance(Guid warehouseId) =>
-        new(warehouseId, ProductId, Unit, _state.QuantityAt(warehouseId), AverageUnitCostTomans);
+        new(warehouseId, ProductId, Unit, _state.QuantityAt(warehouseId), AverageUnitCost);
 
     public StockMovement PostOpening(Warehouse warehouse, decimal quantity, decimal unitCostTomans, DateTimeOffset postedAt) =>
-        Post(StockMovementKind.Opening, new(StockLocationKind.Opening), InWarehouse(warehouse), quantity, postedAt, unitCostTomans);
+        PostOpening(warehouse, quantity, Money.FromRials(unitCostTomans * 10m), postedAt);
+
+    public StockMovement PostOpening(Warehouse warehouse, decimal quantity, Money unitCost, DateTimeOffset postedAt) =>
+        Post(StockMovementKind.Opening, new(StockLocationKind.Opening), InWarehouse(warehouse), quantity, postedAt, unitCost);
 
     public StockMovement PostPurchase(Warehouse warehouse, decimal quantity, decimal unitCostTomans, DateTimeOffset postedAt) =>
-        Post(StockMovementKind.Purchase, new(StockLocationKind.Supplier), InWarehouse(warehouse), quantity, postedAt, unitCostTomans);
+        PostPurchase(warehouse, quantity, Money.FromRials(unitCostTomans * 10m), postedAt);
+
+    public StockMovement PostPurchase(Warehouse warehouse, decimal quantity, Money unitCost, DateTimeOffset postedAt) =>
+        Post(StockMovementKind.Purchase, new(StockLocationKind.Supplier), InWarehouse(warehouse), quantity, postedAt, unitCost);
 
     public StockMovement PostSale(Warehouse warehouse, decimal quantity, DateTimeOffset postedAt) =>
         Post(StockMovementKind.Sale, InWarehouse(warehouse), new(StockLocationKind.Customer), quantity, postedAt);
@@ -62,7 +70,16 @@ public sealed class ProductStockLedger
     }
 
     public StockMovement? RecordCount(Warehouse warehouse, decimal countedQuantity, DateTimeOffset postedAt,
-        decimal? surplusUnitCostTomans = null)
+        decimal? surplusUnitCostTomans = null) =>
+        RecordCountCore(warehouse, countedQuantity, postedAt,
+            surplusUnitCostTomans is { } cost ? Money.FromRials(cost * 10m) : null);
+
+    public StockMovement? RecordCount(Warehouse warehouse, decimal countedQuantity, DateTimeOffset postedAt,
+        Money surplusUnitCost) =>
+        RecordCountCore(warehouse, countedQuantity, postedAt, surplusUnitCost);
+
+    private StockMovement? RecordCountCore(Warehouse warehouse, decimal countedQuantity, DateTimeOffset postedAt,
+        Money? surplusUnitCost)
     {
         ValidateQuantity(countedQuantity, allowZero: true);
         var location = InWarehouse(warehouse);
@@ -70,11 +87,11 @@ public sealed class ProductStockLedger
 
         if (difference > 0)
         {
-            if (surplusUnitCostTomans is null && AverageUnitCostTomans is null)
+            if (surplusUnitCost is null && AverageUnitCost is null)
                 throw new InventoryDomainException("بهای واحد مقدار اضافه را وارد کنید.", "INVENTORY_SURPLUS_COST_REQUIRED");
 
             return Post(StockMovementKind.CountSurplus, new(StockLocationKind.StockCount), location,
-                difference, postedAt, surplusUnitCostTomans);
+                difference, postedAt, surplusUnitCost);
         }
 
         return difference < 0
@@ -110,7 +127,7 @@ public sealed class ProductStockLedger
             _ => StockMovementKind.Correction
         };
         var reversal = new StockMovement(ProductId, kind, original.Destination, original.Source,
-            quantity, original.UnitCostTomans, postedAt, reversesMovementId: original.Id);
+            quantity, original.UnitCost, postedAt, reversesMovementId: original.Id);
 
         var next = _state.Copy();
         next.Apply(reversal, quantity);
@@ -122,15 +139,15 @@ public sealed class ProductStockLedger
     }
 
     private StockMovement Post(StockMovementKind kind, StockLocation source, StockLocation destination,
-        decimal quantity, DateTimeOffset postedAt, decimal? addedUnitCostTomans = null,
+        decimal quantity, DateTimeOffset postedAt, Money? addedUnitCost = null,
         StockLossReason? lossReason = null, string? description = null)
     {
         ValidateQuantity(quantity);
-        if (addedUnitCostTomans is < 0)
+        if (addedUnitCost is { Rials: < 0 })
             throw new InventoryDomainException("بهای واحد نمی‌تواند منفی باشد.", "INVENTORY_NEGATIVE_UNIT_COST");
 
         var movement = new StockMovement(ProductId, kind, source, destination, quantity,
-            addedUnitCostTomans ?? AverageUnitCostTomans, postedAt, addedUnitCostTomans,
+            addedUnitCost ?? AverageUnitCost, postedAt, addedUnitCost,
             lossReason: lossReason, description: description);
 
         var next = _state.Copy();
@@ -207,7 +224,7 @@ public sealed class ProductStockLedger
     {
         private readonly Dictionary<Guid, decimal> _quantities;
         public decimal TotalQuantity { get; private set; }
-        public decimal? AverageUnitCostTomans { get; private set; }
+        public Money? AverageUnitCost { get; private set; }
 
         public StockState() => _quantities = [];
 
@@ -215,7 +232,7 @@ public sealed class ProductStockLedger
         {
             _quantities = new(source._quantities);
             TotalQuantity = source.TotalQuantity;
-            AverageUnitCostTomans = source.AverageUnitCostTomans;
+            AverageUnitCost = source.AverageUnitCost;
         }
 
         public StockState Copy() => new(this);
@@ -230,11 +247,11 @@ public sealed class ProductStockLedger
             if (source is { } warehouseId && QuantityAt(warehouseId) < quantity)
                 throw new InventoryDomainException("موجودی انبار مبدأ برای ثبت این حرکت کافی نیست.", "INVENTORY_INSUFFICIENT_STOCK");
 
-            if (movement.AddedUnitCostTomans is { } addedCost)
-                AverageUnitCostTomans = TotalQuantity == 0 ? addedCost
-                    : (TotalQuantity * AverageUnitCostTomans!.Value + quantity * addedCost) / (TotalQuantity + quantity);
+            if (movement.AddedUnitCost is { } addedCost)
+                AverageUnitCost = TotalQuantity == 0 ? addedCost
+                    : (TotalQuantity * AverageUnitCost!.Value + quantity * addedCost) / (TotalQuantity + quantity);
             else if (movement.Kind == StockMovementKind.CountSurplus)
-                AverageUnitCostTomans ??= movement.UnitCostTomans;
+                AverageUnitCost ??= movement.UnitCost;
 
             if (source.HasValue)
                 _quantities[source.Value] = QuantityAt(source.Value) - quantity;

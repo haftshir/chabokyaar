@@ -1,8 +1,8 @@
 # نقشهٔ پیاده‌سازی فیچر — INV-01: موجودی انبار
 
 - محدوده: هستهٔ انبار و گردش‌های Application در نسخهٔ مصوب `v0.4`.
-- وضعیت نقشه: `IN PROGRESS — RECONCILIATION REQUIRED`؛ Core و Application بستهٔ v0.4 موجودند، اما تطبیق قراردادها و تصمیم‌های جدید لازم است. UI مستقل و زیرساخت در انتظارند.
-- آخرین بررسی: 2026-12-21، ممیزی Core و Application پیش از ادامهٔ طراحی.
+- وضعیت نقشه: `IN PROGRESS — CORE RECONCILED`؛ Core ثبت گروهی تطبیق یافت؛ Application بستهٔ v0.4 سازگار است و گردش توسعهٔ جدید نیازمند تصویب Stage 2A است. UI مستقل و زیرساخت در انتظارند.
+- آخرین بررسی: 2026-12-22، تطبیق INV-D11/12 و تست بازگشتی.
 - مرجع: [تصمیم‌نامهٔ هستهٔ انبار](../../cores/Core.Inventory.md) و [گردش کار مصوب](application_workflows.md).
 
 ## مسیر اجرای سناریوها
@@ -32,6 +32,8 @@
 | تست Application | `tests/Chabokyaar.Application.UnitTests/Inventory/InventoryWorkflowsTests.cs` | `InventoryWorkflowsTests` | ۶ آزمون پذیرش انبار |
 
 ## راستی‌آزمایی
+
+- 2026-12-22: `ProductStockLedger.AverageUnitCost`، `StockMovement.UnitCost` و `StockBalance.AverageUnitCost` با Money ریالی؛ ورودی/خروجی تومانی v0.4 تبدیل در مرز سازگاری دارند. `RialCostsAndLegacyTomanInputsShareOneLedgerWithoutChangingHistoricalCosts`، `VariantsKeepIndependentOpeningBalancesAndCosts` و تست اعتبار مقدار صفر/سه‌اعشار موفق شدند. گرد کردن ورودی مایع در Stage 2A/2B تعریف و اجرا می‌شود. 76 تست Core و 15 تست Application موفق؛ بیلد کل Solution بدون خطا و هشدار.
 
 - بیلد Solution با صفر خطا و هشدار؛ ۳۴ تست Core و ۱۶ تست Application پاس شدند. بررسی برخط آسیب‌پذیری NuGet برای اجرای آفلاین غیرفعال شد. رادار قراردادها به‌روز شد.
 - ذخیرهٔ واقعی، اتصال Catalog، فهرست ترکیبی و آستانهٔ هشدار خارج از تحویل `v0.4` هستند.
