@@ -3,16 +3,16 @@
 > این فایل نقطهٔ شروع ایجنت است. مسیر مرحله‌ها را از `AGENTS.md` ریشهٔ پروژه بخوان. پس از هر تسک این فایل را به‌روز کن و زیر ۴۰ خط نگه دار.
 
 ## ۱. موقعیت فعال
-- **مرحله:** `INV-01/CAT-01 — Stage 2A draft; Core reconciliation pending`؛ تمرکز بر ثبت گروهی کالا و موجودی، پیش از ادامهٔ Stage 3.
-- **Feature فعال:** `INV-01` — موجودی و گردش کالا.
-- **دامنهٔ فعال:** `Core.Inventory`.
-- **مسیر نیازمندی‌ها:** [تصمیم‌نامهٔ Inventory](../blueprint/cores/Core.Inventory.md)، [گردش مصوب v0.4](../blueprint/features/inventory/application_workflows.md) و [ممیزی نقشهٔ فیچر](../blueprint/features/inventory/feature_map.md).
+- **مرحله:** `Stage 1 — Core.Catalog reconciliation / CORE Q&A`؛ پیش از کدنویسی و سپس تطبیق Inventory طبق مسیر تحویل.
+- **Feature فعال:** `CAT-01` به‌عنوان پیش‌نیاز ثبت گروهی `INV-01`.
+- **دامنهٔ فعال:** `Core.Catalog`؛ سپس `Core.Inventory` به صورت تک‌رشته‌ای.
+- **مسیر نیازمندی‌ها:** [تصمیم‌نامهٔ Catalog](../blueprint/cores/Core.Catalog.md)، [تصمیم‌نامهٔ Inventory](../blueprint/cores/Core.Inventory.md)، [پیش‌نویس ثبت گروهی](../blueprint/features/inventory/initial_stock_batch.md) و [مسیر اجرا و پرامپت‌ها](../blueprint/features/inventory/initial_stock_delivery.md).
 - **زمینهٔ موقتاً کنار گذاشته‌شده:** `PLT-01` در Stage 4؛ UI Sign-Off هنوز ثبت نشده است. به درخواست کاربر فعلاً Stage 4 فیچرهای دیگر آغاز نمی‌شود تا ساخت فیچرها تثبیت شود.
 - **زمینهٔ تکمیل‌شده:** Core و Application برای `PLT-01` پیاده و تست شده‌اند؛ طراحی UI تأیید و پیاده‌سازی Stage 4 آغاز شده است. Infrastructure در انتظار UI Sign-Off است.
 
 ## ۲. اقدام بعدی
 - Stage 0 برای `TRS-01` و `ACC-01` تکمیل شد؛ ADR-01..04 و تمام تصمیم‌های `TRS-D01..08` و `ACC-D01..09` قفل شدند.
-- گام فعلی: [پیش‌نویس ثبت گروهی کالا و موجودی](../blueprint/features/inventory/initial_stock_batch.md)؛ B01..03 تعیین تکلیف شدند: سقف ۲۰ کارت، هدایت قلم موجود به افزایش موجودی، افتتاحیه اجباری و قیمت‌های مستقل. مشخصات ProductProfile/variant و تطبیق Core باقی مانده‌اند. حفظ Onboarding و استفادهٔ مجدد از جست‌وجوی مرجع ضروری است. بستهٔ v0.4 مستقل باقی می‌ماند.
+- گام فعلی: پرامپت ۱ در مسیر تحویل؛ CAT-D12 و B01..03/B06 مصوب هستند (حجم‌های متفاوت قلم مستقل). CAT-D13/14 باز هستند؛ قبل از کدنویسی همهٔ موارد باز و محدودهٔ Core تأیید شوند. سپس پرامپت ۲ تا ۶ به ترتیب، با حفظ Onboarding و بستهٔ مستقل v0.4.
 - مایعات در نوع «وزنی» با میلی‌لیتر و گرد کردن تا سه اعشار ثبت می‌شوند. اثر بر مدل `Counted/Weighed` انبار هنگام طراحی اتصال بررسی شود.
 
 ## ۳. بازبینی فرایند

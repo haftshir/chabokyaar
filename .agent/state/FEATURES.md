@@ -30,8 +30,8 @@
 | `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..17`) | `[x]` Stage 1 تکمیل شد |
 | `Core.AiFragrance` | `.agent/blueprint/cores/Core.AiFragrance.md` | `[~]` `THOUGHT_INTAKE_IN_PROGRESS` | `🔒` منوط به تکمیل Thought Intake و تصمیم‌های کاربر |
 | `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[x]` تصمیم‌های `SHK-D01..02` و `ADR-02` تعیین تکلیف شدند | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
-| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[x]` `READY_FOR_CORE_CODING`؛ `CAT-D01..11` بسته و محدوده مصوب | `[x]` Stage 1 تکمیل شد |
-| `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` `READY_FOR_CORE_CODING` (`INV-D01..09`) | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
+| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[~]` `RECONCILIATION_REQUIRED`؛ CAT-D12 مصوب، CAT-D13/14 باز | `🔒` توسعهٔ جدید تا تعیین تکلیف و تأیید؛ محدودهٔ قبلی تکمیل شد |
+| `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[~]` `RECONCILIATION_REQUIRED`؛ INV-D10 مصوب، INV-D11/12 باز | `🔒` توسعهٔ جدید تا تعیین تکلیف و تأیید؛ محدودهٔ قبلی تکمیل شد |
 | `Core.Commerce` | `.agent/blueprint/cores/Core.Commerce.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`COM-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[x]` `READY_FOR_CORE_CODING`؛ `TRS-D01..08` بسته شد | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Accounting` | `.agent/blueprint/cores/Core.Accounting.md` | `[x]` `READY_FOR_CORE_CODING`؛ `ACC-D01..09` بسته شد | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
@@ -40,7 +40,7 @@
 
 ## ۲. جدول پیگیری مراحل فیچرها (نقشهٔ دو موجی — رجوع به `SYSTEM_DOMAINS_MAP.md`)
 
-> **جلسهٔ فعال:** `INV-01/CAT-01`؛ توسعهٔ ثبت گروهی کالا و موجودی در پیش‌نویس Stage 2A، منوط به تطبیق Core و تأیید محدودهٔ جدید (`inventory/initial_stock_batch.md`). `PLT-01` در Stage 4 بدون UI Sign-Off باقی مانده است؛ `AIF-01` در Thought Intake است.
+> **جلسهٔ فعال:** `CAT-01` — دروازهٔ Core Q&A برای پیش‌نیاز ثبت گروهی `INV-01`، مطابق `inventory/initial_stock_delivery.md`. Stage 2A توسعهٔ جدید هنوز پیش‌نویس است. `PLT-01` در Stage 4 بدون UI Sign-Off باقی مانده است؛ `AIF-01` در Thought Intake است.
 
 > **توجه معماری:** تصمیم‌های `ADR-01` تا `ADR-04` در `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` تعیین تکلیف شده‌اند؛ محدودهٔ دقیق هر تصمیم در همان سند مرجع است.
 
@@ -53,7 +53,7 @@
 | `SHELL-00` | — | پوستهٔ پایه WPF، تم، ناوبری و کامپوننت‌ها | `[x]` | — | — | — | — (پوستهٔ موجود) | `[x]` | `[x]` | — |
 | `PLT-01` | `Core.Platform` | راه‌اندازی، ثبت‌نام اولیه و ورود | `[x]` | `[x]` Stage 1 پیاده و تست شد | `[x]` workflow نسخهٔ `v0.3` تأیید شد | `[x]` محدودهٔ `v0.3` پیاده و تست شد | `[x]` طرح `v1-draft` در ۲۰۲۶-۱۲-۲۱ تأیید شد | `[~]` UI در حال تکمیل و بازبینی | `[ ]` | `🔒` |
 | `AIF-01` | `Core.AiFragrance` | دامنهٔ هوشمندی عطر (در حال تعریف) | `[~]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[x]` محدودهٔ Core مصوب | `[x]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[~]` توسعهٔ جدید؛ پیشین مصوب | `[~]` پیشین تکمیل؛ تطبیق جدید باز | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `INV-01` | `Core.Inventory` | موجودی انبار، گردش کالا و بهای موزون | `[x]` محدودهٔ Core | `[x]` محدودهٔ موجود؛ نیازمند تطبیق | `[x]` v0.4؛ نیازمند تطبیق با تصمیم‌های بعدی | `[~]` v0.4 موجود و تست‌شده؛ مغایرت‌های ممیزی باز | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `COM-01` | `Core.Commerce` *(ADR-01)* | مدیریت مشتریان و طرف‌حساب‌ها | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 | `TRS-01` | `Core.Treasury` | حساب‌های خزانه (صندوق/بانک)، دریافت و پرداخت پایه | `[x]` محدودهٔ Core مصوب | `[x]` | `[x]` `application_workflows.md` v0.1 تأیید شد | `[x]` Onboarding Application + InMemory پیاده و تست شد | `[ ]` | `[ ]` | `[ ]` | `🔒` |

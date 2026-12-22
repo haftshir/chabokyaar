@@ -96,3 +96,4 @@
 - 2026-12-21: Activated INV-01, audited Core/Application and stale UI references; 12 Core and 6 Application inventory tests passed; reconciliation findings recorded in feature_map.md before further implementation.
 - 2026-12-22: Captured initial stock batch workflow draft and CAT/INV prerequisites, shared search, draft persistence and atomic commit; new scope awaits decisions and approval; no product code changed.
 - 2026-12-22: Recorded batch decisions B01-B03: 20 cards, existing-item increase-stock navigation, mandatory opening stock and independent prices; general product variant design remains open.
+- 2026-12-22: Recorded independent volume variants; prepared six gated delivery prompts through Stage 4 and activated CAT-01 Core reconciliation before INV-01 batch implementation.
