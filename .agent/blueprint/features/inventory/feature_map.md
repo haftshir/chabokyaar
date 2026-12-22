@@ -9,9 +9,9 @@
 | INV-W19/20 | `Commands/InventoryCommands.cs`: SaveWarehouseCommand, SetWarehouseDefaultsCommand؛ Handlerهای متناظر در InventoryCommandHandlers.cs؛ WarehouseDto در DTOs/InventoryDtos.cs؛ GetWarehousesQuery و Handler در Queries | `Services/WarehouseWorkflows.cs`: SaveAsync, SetDefaultsAsync؛ Warehouse.Activate/Deactivate؛ `Services/InventoryLedger.cs`: Apply, HasPositiveBalance؛ Write مشترک | InventoryWorkflowsTests.WarehouseLifecyclePreservesHistoryAndRejectsInactiveDestinations |
 | INV-W21 | ReviewCountQuery, GetCountSummaryQuery و Handlerهای متناظر در Queries/InventoryQueryHandlers.cs؛ CountSummaryDto؛ FillUncountedPageCommand, SaveCountLineCommand, PostCountCommand و Handlerهای متناظر | `Services/InventoryReadService.cs`: ReviewAsync, CountSummaryAsync؛ `Services/CountWorkflows.cs`: FillAsync, SaveAsync, PostAsync؛ ProductStockLedger.RecordCount | InventoryWorkflowsTests.CountSearchSummaryAndFillPreserveExplicitZeroAndFractionalCounts و تست‌های پیشین شمارش |
 
-تست‌ها: `tests/Chabokyaar.Application.UnitTests/Inventory/InventoryWorkflowsTests.cs`؛ Application 24/24، Core 80/80، build صفر خطا/هشدار؛ رادار 124 قرارداد. برنامهٔ v0.3 و طرح v4.2 مصوب‌اند؛ Stage 4 پیاده شد و در انتظار بازبینی UI است. کاردکس خارج از این برش است.
+تست‌ها: `tests/Chabokyaar.Application.UnitTests/Inventory/InventoryWorkflowsTests.cs`؛ Application 24/24، Core 80/80، build صفر خطا/هشدار؛ رادار 124 قرارداد. برنامهٔ v0.3 و طرح v4.2 مصوب‌اند؛ Stage 4 پیاده شد و UI Sign-Off در 2026-12-23 ثبت شد. کاردکس خارج از این برش است.
 
-> وضعیت فعال 2026-12-22: Stage 4 برش انبارگردانی و مدیریت انبار ([طرح v4.2](ui_ux_design.md)، [پیش‌نمایش](warehouse_stocktake_mockup.html))؛ قراردادهای v0.8 تکمیل و برنامهٔ v0.3 پیاده شد؛ بازبینی UI و تأیید نهایی باز است. کاردکس برش مستقل بعدی است. Stage 4 طرح v2.3/v3.0 و اجرای v0.1/v0.2 با تأیید صریح کاربر UI Sign-Off گرفت. [مرجع تأیید](ui_delivery.md). زیرساخت باقی است.
+> وضعیت فعال 2026-12-23: Stage 4 برش انبارگردانی و مدیریت انبار ([طرح v4.2](ui_ux_design.md)، [پیش‌نمایش](warehouse_stocktake_mockup.html))؛ قراردادهای v0.8 تکمیل و اجرای v0.3 با تأیید صریح کاربر UI Sign-Off گرفت. کاردکس برش مستقل بعدی است. تأیید قبلی v0.1/v0.2 معتبر است. [مرجع تأیید](ui_delivery.md). زیرساخت باقی است.
 
 | مسیر ثبت در `Chabokyaar.UI/Modules/InventoryModule.cs` | View → ViewModel (پوشهٔ Inventory) | فرمان یا Query |
 |---|---|---|
@@ -19,7 +19,7 @@
 | `inventory/stocktaking` | `StocktakingView.xaml` → `StocktakingViewModel.StartAsync/OpenAsync/ReloadAsync/ReviewAsync/FillAsync/PostAsync/SaveItemAsync` | GetCountDocumentsQuery، StartCountCommand، ReviewCountQuery، GetCountSummaryQuery، SaveCountLineCommand، FillUncountedPageCommand، PostCountCommand، GetStoreCatalogItemsQuery |
 | عملیات موجودی و ثبت گروهی | `InventoryOverviewViewModel.ReloadAsync` و `InitialStockCardViewModel` | GetWarehousesQuery(ActiveOnly: true) |
 
-اتصال به Handlerهای جدول بالا از `InitialStockSession` با DI مشترک انجام می‌شود. بازخورد 2026-12-23: `StocktakingViewModel.ReviewQuantityAsync` بعد از پایان ویرایش مقدار `SaveCountLineCommand`، `ReviewCountQuery` و `GetCountSummaryQuery` را فراخوانی می‌کند؛ `GoToPageAsync` صفحه را با Enter باز می‌کند؛ `PageDescriptor.CollapseSidebarOnEntry` برای مسیر انبارگردانی ثبت شده است. وضعیت نقشه `IN PROGRESS` تا بازبینی اجرایی و UI Sign-Off.
+اتصال به Handlerهای جدول بالا از `InitialStockSession` با DI مشترک انجام می‌شود. بازخورد 2026-12-23: `StocktakingViewModel.ReviewQuantityAsync` بعد از پایان ویرایش مقدار `SaveCountLineCommand`، `ReviewCountQuery` و `GetCountSummaryQuery` را فراخوانی می‌کند؛ `GoToPageAsync` صفحه را با Enter باز می‌کند؛ `PageDescriptor.CollapseSidebarOnEntry` برای مسیر انبارگردانی ثبت شده است. وضعیت نقشه `IN PROGRESS — SCOPED UI SIGN-OFF` تا تحویل زیرساخت.
 
 ## قابلیت‌های باقی‌مانده پس از تأیید UI
 
