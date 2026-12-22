@@ -122,3 +122,4 @@
 - [2026-12-22] Stage 2B v0.6 operations and stock alerts implemented; 20 Application tests passed, build 0 errors/warnings, 117 contracts synchronized; ready for Stage 3.
 - 2026-12-22: Stage 3 عملیات تکمیلی موجودی v3.0: تصمیم‌های OP-01..03 ثبت، موکاپ و پرامپت یکپارچه آماده؛ OP-05/06 و تأیید طرح باز.
 - 2026-12-22: Stage 4 stock operations requested; delivery v0.2 drafted, awaiting OP-05/06 and scoped approval before implementation.
+- 2026-12-22: Recorded explicit user approval of Application v0.7 atomic group thresholds/lifecycle, UI design v3.0 and delivery v0.2; Stage 2B implementation pending, then direct Stage 4 without repeat approval; UI Sign-Off pending.
