@@ -153,3 +153,4 @@
 - 2026-12-23: UI UX Design Approval v5.2 پس از مشاهده موکاپ ثبت شد؛ INV-A23/24 بسته، گردش v0.10 مصوب و CURRENT به Stage 2B منتقل شد.
 - 2026-12-23: INV-01 Stage 2B v0.10 تکمیل شد؛ هشدار مشترک و ماندهٔ تفکیکی، 28/28 Application و 80/80 Core، build صفر خطا/هشدار، 127 قرارداد؛ Stage 4 در انتظار تأیید برنامهٔ اجرا.
 - 2026-12-23: INV-01 به درخواست کاربر وارد Stage 4 (برنامه‌ریزی) شد؛ طرح v5.2 مصوب، برنامهٔ اجرا v0.4 در انتظار تأیید مستقل، کد UI هنوز تغییر نکرده است.
+2026-12-23: INV-01 Stage 4 v0.4 approved and implemented: ledger, transfer reversal, replacement report, Hub alerts; build 0 warnings/errors, Core 80/80, Application 28/28; UI Sign-Off pending.

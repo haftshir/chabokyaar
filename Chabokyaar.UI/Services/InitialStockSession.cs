@@ -8,6 +8,7 @@ namespace Chabokyaar.UI.Services;
 
 public sealed class InitialStockSession(IServiceProvider services)
 {
+    public LedgerSelection? LedgerOrigin { get; set; }
     public Guid BatchId { get; private set; } = Guid.NewGuid();
     public void StartNew() => BatchId = Guid.NewGuid();
     public Task<TResult> Query<TQuery, TResult>(TQuery query, CancellationToken token = default) =>

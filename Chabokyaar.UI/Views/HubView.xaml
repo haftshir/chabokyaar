@@ -183,7 +183,7 @@
                 </Button>
 
                 <Button Style="{StaticResource KpiCard}" Margin="4"
-                        Command="{Binding NavigateToModuleCommand}" CommandParameter="inventory">
+                        Command="{Binding OpenAlertsCommand}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -303,11 +303,14 @@
                                        FontWeight="Bold" Foreground="{DynamicResource Text}" Margin="54,0,0,0"/>
                             <Border Background="{DynamicResource DangerSoft}" CornerRadius="999"
                                     Padding="8,2" HorizontalAlignment="Left" Margin="5,0,0,0">
-                                <TextBlock Text="۵ مورد" FontSize="{DynamicResource Font.Size.Xs}" FontWeight="SemiBold"
+                                <TextBlock Text="{Binding AttentionCount}" Style="{StaticResource Text.TabularNumber}" FontSize="{DynamicResource Font.Size.Xs}" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Danger}"/>
                             </Border>
                         </Grid>
 
+                        <TextBlock Text="{Binding AlertError}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap"/>
+                        <Button Content="مشاهده همه" Command="{Binding OpenAlertsCommand}" Style="{StaticResource Button.Secondary}" Margin="0,4,0,8"/>
+                        <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding AttentionItems}"
                                       Visibility="{Binding HasAttentionItems, Converter={StaticResource BoolToVis}}">
                             <ItemsControl.ItemTemplate>
@@ -342,12 +345,13 @@
 
                                             <Button Grid.Column="2" Content="{Binding ActionLabel}"
                                                     Style="{DynamicResource Button.Secondary.Small}"
-                                                    VerticalAlignment="Center"/>
+                                                    Command="{Binding DataContext.OpenAlertsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        </ScrollViewer>
                     </StackPanel>
                 </Border>
 

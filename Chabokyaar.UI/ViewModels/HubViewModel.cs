@@ -2,6 +2,10 @@ using System.Globalization;
 using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Modules.Platform.Queries;
 using Chabokyaar.Application.Modules.Platform.DTOs;
+using Chabokyaar.Application.Common;
+using Chabokyaar.Application.Modules.Inventory.DTOs;
+using Chabokyaar.Application.Modules.Inventory.Queries;
+using Chabokyaar.UI.ViewModels.Inventory;
 using System.Windows;
 using System.Windows.Media;
 using Chabokyaar.UI.Helpers;
@@ -31,6 +35,8 @@ public partial class HubViewModel : PageViewModelBase
 
     [ObservableProperty] private string lowStockLabel = "۰";
     [ObservableProperty] private bool hasLowStock;
+    [ObservableProperty] private string attentionCount = "—";
+    [ObservableProperty] private string alertError = "";
 
     [ObservableProperty] private string treasuryBalanceLabel = "۰";
     [ObservableProperty] private string upcomingChequesLabel = "۰";
@@ -71,7 +77,8 @@ public partial class HubViewModel : PageViewModelBase
             OnPropertyChanged(nameof(HasRecentActivities));
         }));
 
-        LoadMockData();
+        if (_stockSession is null) LoadMockData();
+        else LowStockLabel = "—";
         Loaded = true;
     }
 
@@ -82,6 +89,7 @@ public partial class HubViewModel : PageViewModelBase
         if (_dashboard is null) return;
         var result = await _dashboard.HandleAsync(new(), token);
         ShowFirstProductBanner = result.Error is null && result.ProductCount == 0 && result.ShowFirstProductBanner;
+        await LoadInventoryAlertsAsync(token);
     }, "خواندن شمارش کالا انجام نشد.", "دوباره تلاش کنید.");
 
     [RelayCommand]
@@ -91,12 +99,39 @@ public partial class HubViewModel : PageViewModelBase
     }
 
     [RelayCommand]
-    private Task ReloadAsync() => RunSafeAsync(_ =>
+    private Task ReloadAsync() => RefreshProductsAsync();
+
+    [RelayCommand] private void OpenAlerts() => _nav?.NavigateToPage("inventory", "alerts");
+
+    private async Task LoadInventoryAlertsAsync(CancellationToken token)
     {
-        LoadMockData();
-        IsEmpty = AttentionItems.Count == 0 && RecentActivities.Count == 0;
-        return Task.CompletedTask;
-    }, "تازه‌سازی پیشخوان انجام نشد.", "دوباره تلاش کنید.");
+        if (_stockSession is null) return;
+        LowStockLabel = "—"; AttentionCount = "—"; AlertError = "";
+        AttentionItems.Clear(); OnPropertyChanged(nameof(HasAttentionItems));
+        try
+        {
+            var summary = await _stockSession.Query<GetInventoryAlertSummaryQuery, InventoryResult<InventoryAlertSummaryDto>>(new(), token);
+            if (summary.Error is not null || summary.Value is null) throw new InvalidOperationException(summary.Error?.Message);
+            var items = new List<HubAttentionItem>();
+            for (int page = 1; ; page++)
+            {
+                var result = await _stockSession.Query<GetInventoryAlertProductsQuery, InventoryResult<PagedResult<InventoryAlertProductDto>>>(new(PageNumber: page), token);
+                if (result.Error is not null || result.Value is null) throw new InvalidOperationException(result.Error?.Message);
+                foreach (var item in result.Value.Items)
+                    items.Add(new HubAttentionItem { Title = item.Item.Name,
+                        Subtitle = $"{InventoryInsightViewModel.AlertLabel(item)} · مجموع {InventoryInsightViewModel.Number(item.TotalQuantity)} {InventoryInsightViewModel.Unit(item.Item)} · آستانه {InventoryInsightViewModel.Number(item.EffectiveThreshold)}",
+                        Kind = item.AlertKind == InventoryAlertKind.OutOfStock ? "danger" : "warn" });
+                if (items.Count >= result.Value.TotalCount || result.Value.Items.Count == 0) break;
+            }
+            token.ThrowIfCancellationRequested();
+            LowStockLabel = InventoryInsightViewModel.Number(summary.Value.LowStockCount);
+            AttentionCount = $"{InventoryInsightViewModel.Number(summary.Value.NeedsAttentionCount)} مورد";
+            foreach (var item in items) AttentionItems.Add(item);
+            OnPropertyChanged(nameof(HasAttentionItems));
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex) { AlertError = $"خواندن هشدارها ناموفق بود. {ex.Message}"; }
+    }
 
     [RelayCommand] private void GoToModules() => _nav?.NavigateToModule("analytics");
     [RelayCommand] private void GoToAllActivities() => _nav?.NavigateToPage("analytics", "reports");
@@ -123,10 +158,10 @@ public partial class HubViewModel : PageViewModelBase
         });
         Modules.Add(new HubModuleCard
         {
-            Key = "resources",
+            Key = "inventory",
             Title = "منابع و موجودی",
             Subtitle = "موجودی، آستانه‌ها و کاتالوگ",
-            StatusLabel = "۳ هشدار آستانه",
+            StatusLabel = "مشاهده موجودی",
             StatusKind = "warn",
             IconKey = "Icon.Warehouse",
             IconBrush = MakeGradient("#3EA874", "#1F8F5C")
@@ -202,7 +237,7 @@ public partial class HubViewModel : PageViewModelBase
 
     partial void OnLowStockLabelChanged(string value)
     {
-        HasLowStock = LowStockLabel != "۰";
+        HasLowStock = LowStockLabel != "۰" && LowStockLabel != "—";
     }
 }
 

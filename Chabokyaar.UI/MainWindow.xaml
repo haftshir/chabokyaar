@@ -303,7 +303,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <Path Grid.Column="0"
-                              Data="{DynamicResource Icon.Bottle}"
+                              Data="{DynamicResource Icon.Perfume}"
                               Style="{DynamicResource SidebarIcon}"/>
                                     <TextBlock Grid.Column="1"
                                    Text="کاتالوگ عطر"

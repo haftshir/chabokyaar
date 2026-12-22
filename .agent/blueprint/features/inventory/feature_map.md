@@ -1,5 +1,19 @@
 # نقشهٔ پیاده‌سازی فیچر — INV-01: موجودی انبار
 
+## Stage 4 v0.4 — کاردکس، ارزش جایگزینی و هشدار Hub
+
+2026-12-23؛ محدودهٔ مصوب v5.2 و برنامهٔ v0.4؛ وضعیت `IN PROGRESS — AWAITING USER UI REVIEW`. ثبت سه صفحه در `Chabokyaar.UI/Modules/InventoryModule.cs` و ViewModelهای جدید در `Chabokyaar.UI/ViewModels/Inventory/InventoryInsightViewModels.cs`؛ اتصال از طریق InitialStockSession به DI و InMemory مشترک (مراجع Stage 2B پایین).
+
+| مسیر و سناریو | View → ViewModel و عضو | قرارداد و نتیجه |
+|---|---|---|
+| inventory/ledger، ورود از ردیف موجودی | Views/Inventory/StockLedgerView.xaml → StockLedgerViewModel.LoadAsync؛ InventoryOverviewViewModel.Ledger | GetStoreCatalogItemsQuery، GetWarehousesQuery، GetStockMovementsQuery؛ فیلتر و صفحه، ماندهٔ تاریخی |
+| معکوس انتقال | TransferReversalWindow.xaml → TransferReversalViewModel.LoadBalanceAsync/SaveAsync | GetInventoryBalancesQuery، SaveTransferReversalDraftCommand، PostTransferReversalCommand؛ بازخوانی کاردکس پس از موفقیت |
+| inventory/replacement | ReplacementReportView.xaml → ReplacementReportViewModel.LoadAsync | GetReplacementReportQuery؛ خلاصه و اقلام فاقد قیمت |
+| inventory/alerts | InventoryAlertsView.xaml → InventoryAlertsViewModel.LoadAsync/Ledger | GetInventoryAlertProductsQuery، GetCatalogCategoriesQuery، GetWarehousesQuery؛ ماندهٔ تفکیکی و ورود به کاردکس |
+| hub/hub | Views/HubView.xaml → HubViewModel.RefreshProductsAsync/LoadInventoryAlertsAsync/OpenAlerts | GetInventoryAlertSummaryQuery و GetInventoryAlertProductsQuery؛ شمارندهٔ واقعی و فهرست قابل اسکرول |
+
+بیلد UI بدون خطا/هشدار؛ Core 80/80 و Application 28/28. بازبینی دستی UI و تأیید مستقل کاربر باقی است؛ Infrastructure خارج از این برنامه است.
+
 ## Stage 2B v0.10 — هشدار مشترک و ماندهٔ تفکیکی، 2026-12-23
 
 محدودهٔ INV-W15 و INV-A23/24؛ مسیرهای جدول نسبت به `Chabokyaar.Application/Modules/Inventory/` هستند.

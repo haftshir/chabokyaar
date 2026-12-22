@@ -15,6 +15,7 @@ namespace Chabokyaar.UI.ViewModels.Inventory;
 public partial class InventoryOverviewViewModel : PageViewModelBase
 {
     private readonly InitialStockSession? _session;
+    private readonly INavigationService? _navigation;
     private readonly Debouncer _debouncer = new(TimeSpan.FromMilliseconds(280));
     [ObservableProperty] private string search = "";
     [ObservableProperty] private string brand = "";
@@ -33,7 +34,13 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
     private int _page = 1, _total;
     public InventoryOverviewViewModel() { LoadDesignData(); }
     partial void LoadDesignData();
-    public InventoryOverviewViewModel(InitialStockSession session) { _session = session; }
+    public InventoryOverviewViewModel(InitialStockSession session, INavigationService navigation) { _session = session; _navigation = navigation; }
+    [RelayCommand] private void Ledger(InventoryRow? row)
+    {
+        if (_session is null || row is null) return;
+        _session.LedgerOrigin = new(row.Source.Item.Id, Warehouse?.Id);
+        _navigation?.NavigateToPage("inventory", "ledger");
+    }
     partial void OnSearchChanged(string value) => Filter();
     partial void OnBrandChanged(string value) => Filter();
     partial void OnCategoryChanged(CatalogCategoryDto? value) => Filter();

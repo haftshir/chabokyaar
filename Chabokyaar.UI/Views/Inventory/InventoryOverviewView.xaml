@@ -52,6 +52,9 @@
             <DataGridTextColumn Header="واحد" Binding="{Binding Unit}" Width="0.8*" MinWidth="80"/>
             <DataGridTextColumn Header="میانگین قیمت خرید" Binding="{Binding Average}" Width="1.3*" MinWidth="120" ElementStyle="{StaticResource Text.TabularNumber}"/>
             <DataGridTextColumn Header="قیمت جایگزینی" Binding="{Binding Replacement}" Width="1.3*" MinWidth="120" ElementStyle="{StaticResource Text.TabularNumber}"/>
+            <DataGridTemplateColumn Header="کاردکس" Width="104" CanUserSort="False">
+                <DataGridTemplateColumn.CellTemplate><DataTemplate><Button Content="کاردکس" MinHeight="32" Style="{StaticResource Button.Secondary}" Command="{Binding DataContext.LedgerCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
             <DataGridTemplateColumn Header="عملیات" Width="136" CanUserSort="False">
                 <DataGridTemplateColumn.CellTemplate><DataTemplate>
                     <StackPanel Orientation="Horizontal">
