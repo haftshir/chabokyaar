@@ -6,7 +6,11 @@ namespace Chabokyaar.UI.Views;
 
 public partial class HubView : UserControl
 {
-    public HubView() => InitializeComponent();
+    public HubView()
+    {
+        InitializeComponent();
+        Loaded += async (_, _) => { if (DataContext is HubViewModel vm) await vm.RefreshProductsAsync(); };
+    }
 
     private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {

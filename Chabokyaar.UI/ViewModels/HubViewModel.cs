@@ -1,4 +1,7 @@
 using System.Globalization;
+using Chabokyaar.Application.Abstractions;
+using Chabokyaar.Application.Modules.Platform.Queries;
+using Chabokyaar.Application.Modules.Platform.DTOs;
 using System.Windows;
 using System.Windows.Media;
 using Chabokyaar.UI.Helpers;
@@ -14,6 +17,9 @@ public partial class HubViewModel : PageViewModelBase
 {
     private readonly IModuleEventBus _events;
     private readonly INavigationService? _nav;
+    private readonly InitialStockSession? _stockSession;
+    private readonly IQueryHandler<GetPlatformDashboardQuery, PlatformDashboardDto>? _dashboard;
+    [ObservableProperty] private bool showFirstProductBanner;
 
     [ObservableProperty] private string greetingName = "سامی";
     [ObservableProperty] private string todayLabel = "";
@@ -43,10 +49,13 @@ public partial class HubViewModel : PageViewModelBase
     {
     }
 
-    public HubViewModel(IModuleEventBus events, INavigationService? nav)
+    public HubViewModel(IModuleEventBus events, INavigationService? nav, InitialStockSession? stockSession = null,
+        IQueryHandler<GetPlatformDashboardQuery, PlatformDashboardDto>? dashboard = null)
     {
         _events = events;
         _nav = nav;
+        _stockSession = stockSession;
+        _dashboard = dashboard;
 
         TodayLabel = BuildTodayLabel();
         BuildModules();
@@ -64,6 +73,21 @@ public partial class HubViewModel : PageViewModelBase
 
         LoadMockData();
         Loaded = true;
+    }
+
+    [RelayCommand]
+    public Task RefreshProductsAsync() => RunSafeAsync(async token =>
+    {
+        ShowFirstProductBanner = false;
+        if (_dashboard is null) return;
+        var result = await _dashboard.HandleAsync(new(), token);
+        ShowFirstProductBanner = result.Error is null && result.ProductCount == 0 && result.ShowFirstProductBanner;
+    }, "خواندن شمارش کالا انجام نشد.", "دوباره تلاش کنید.");
+
+    [RelayCommand]
+    private async Task AddFirstProductAsync()
+    {
+        if (_stockSession?.Open(true) == true) await RefreshProductsAsync();
     }
 
     [RelayCommand]

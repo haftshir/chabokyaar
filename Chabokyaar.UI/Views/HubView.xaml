@@ -103,6 +103,12 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="{DynamicResource Space.PagePadding}">
         <StackPanel>
+            <Border Style="{StaticResource Card.Surface}" Margin="0,0,0,16" Visibility="{Binding ShowFirstProductBanner, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Left" Content="افزودن محصول" Command="{Binding AddFirstProductCommand}" Style="{StaticResource Button.Primary}" Margin="8"/>
+                    <TextBlock Text="اولین محصولتان را ثبت بکنید" VerticalAlignment="Center" FontSize="{DynamicResource Font.Size.Lg}" FontWeight="Bold" Margin="8"/>
+                </DockPanel>
+            </Border>
 
             <!-- ═══ Modules ═══ -->
             <Grid Margin="0,0,0,16">

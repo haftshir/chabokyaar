@@ -1,0 +1,25 @@
+<Window x:Class="Chabokyaar.UI.Views.Inventory.WarehouseAllocationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+        Title="افزودن موجودی" Width="540" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft"
+        FontFamily="{DynamicResource Font.Family}" FontSize="{DynamicResource Font.Size.Base}"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" Loaded="OnLoaded">
+    <StackPanel>
+        <Border Padding="24,16" Background="{DynamicResource Surface}">
+            <DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding ProductTitle}" Foreground="{DynamicResource Text2}"/><TextBlock Text="افزودن موجودی" FontWeight="Bold" FontSize="{DynamicResource Font.Size.Lg}"/></DockPanel>
+        </Border>
+        <StackPanel Margin="24">
+            <comp:FormField Label="انبار" IsRequired="True" Margin="0,0,0,16">
+                <comp:FormField.Field><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding SelectedWarehouse}" DisplayMemberPath="Name"/></comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="مقدار" IsRequired="True" ErrorText="{Binding ValidationMessage}" HelpText="برای قلم تعدادی مقدار صحیح؛ برای مایع تا سه رقم اعشار.">
+                <comp:FormField.Field><DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding Unit}" VerticalAlignment="Center" Margin="8" Foreground="{DynamicResource Text2}"/><TextBox Style="{StaticResource Input.Text}" Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"/></DockPanel></comp:FormField.Field>
+            </comp:FormField>
+        </StackPanel>
+        <Border Padding="24,16" Background="{DynamicResource Surface}">
+            <DockPanel><Button DockPanel.Dock="Left" Content="تأیید تخصیص" Command="{Binding ConfirmCommand}" Style="{StaticResource Button.Primary}"/><Button Content="لغو" IsCancel="True" HorizontalAlignment="Right" Style="{StaticResource Button.Secondary}"/></DockPanel>
+        </Border>
+    </StackPanel>
+</Window>

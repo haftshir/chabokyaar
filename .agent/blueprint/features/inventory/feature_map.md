@@ -1,7 +1,22 @@
 # نقشهٔ پیاده‌سازی فیچر — INV-01: موجودی انبار
 
 - محدوده: هستهٔ انبار و گردش‌های Application در نسخهٔ مصوب `v0.4`.
-- وضعیت نقشه: `IN PROGRESS — STAGE 2B VERIFIED`؛ بسته‌های v0.4 و v0.5 ثبت گروهی؛ UI مستقل و زیرساخت در انتظارند.
+- وضعیت نقشه: `IN PROGRESS — STAGE 4`؛ بسته‌های v0.4 و v0.5 ثبت گروهی؛ UI ثبت گروهی متصل به InMemory، بازبینی بصری و زیرساخت در انتظارند.
+
+## اتصال Stage 4 ثبت گروهی
+
+- `InitialStockCardWindow.xaml` بازسازی دوگامی v2.3؛ `InitialStockCardViewModel.AdvanceAsync` و `VariantEditor`، `WarehouseAllocationWindow.xaml` / `WarehouseAllocationViewModel.Confirm` برای تخصیص محلی پیش از `SaveInitialStockCardCommand`. بازبینی بصری طبق درخواست کاربر انجام نشد.
+
+- مبدل‌های Visibility در منابع محلی پنج نمای Inventory تعریف شده‌اند؛ بیلد پس از اصلاح موفق بود.
+
+| نقطه ورود | View / ViewModel | قرارداد |
+|---|---|---|
+| `inventory/overview` | `Chabokyaar.UI/Views/Inventory/InventoryOverviewView.xaml` / `InventoryOverviewViewModel.ReloadAsync` | `GetStoreInventoryProductsQuery` |
+| `inventory/entry` و مبدأ Hub | `StockEntryViewModel.Open` / `HubViewModel.AddFirstProductAsync` → `InitialStockSession.Open` | `GetPlatformDashboardQuery` برای بنر |
+| پنجره مشترک | `InitialStockBatchWindow.xaml` / `InitialStockBatchViewModel` | `GetInitialStockDraftQuery`، `RemoveInitialStockCardCommand`، `CommitInitialStockBatchCommand` |
+| تعریف و افتتاحیه | `InitialStockCardWindow.xaml` / `InitialStockCardViewModel`، `ExistingOpeningWindow.xaml` / `ExistingOpeningViewModel` | `CheckInitialStockCardQuery`، `SaveInitialStockCardCommand`، `GetWarehousesQuery`، `SaveStockDraftCommand`، `PostStockDocumentCommand` |
+
+ثبت DI و ناوبری: `Chabokyaar.UI/Modules/InventoryModule.cs` و `InitialStockSession.cs`. نتیجه بیلد و تست و موارد باز در `ui_delivery.md`.
 - آخرین بررسی: 2026-12-22، تطبیق INV-D11/12 و تست بازگشتی.
 - مرجع: [تصمیم‌نامهٔ هستهٔ انبار](../../cores/Core.Inventory.md) و [گردش کار مصوب](application_workflows.md).
 

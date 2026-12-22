@@ -47,3 +47,10 @@
 - `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-restore --nologo`: ۷۴ موفق، شامل ۱۲ تست Catalog؛ این پروژه جداگانه اجرا می‌شود.
 - `dotnet test Chabokyaar.slnx --no-build --no-restore --nologo`: ۱۵ آزمون Application موفق.
 - مدل Core هیچ فایل یا داده‌ای را وارد و ذخیره نمی‌کند و سند تولید، حرکت یا فروش ایجاد نمی‌کند. اتصال، ذخیره، کنترل همزمانی، گردش تولید/فروش و نمای UI در مرحله‌های مربوط طراحی می‌شوند.
+## اتصال Stage 4 ثبت گروهی
+
+- انتخابگر مرجع کارتی `ReferenceSelectorViewModel.ReloadAsync` از `SearchReferenceFragrancesQuery` و `GetCatalogImageQuery` استفاده می‌کند؛ نبود تصویر با آیکون نمایش داده می‌شود.
+
+- `Chabokyaar.UI/Views/Inventory/InitialStockCardWindow.xaml` → `InitialStockCardViewModel.NextAsync/SaveAsync` → `GetCatalogCategoriesQuery`، `CheckInitialStockCardQuery` و `SaveInitialStockCardCommand`.
+- `Chabokyaar.UI/Views/Inventory/ReferenceSelectorWindow.xaml` → `ReferenceSelectorViewModel.ReloadAsync/ChooseAsync` → `SearchReferenceFragrancesQuery` و `GetReferenceFragranceDetailsQuery`.
+- ثبت نهایی از `InitialStockBatchViewModel.CommitAsync` با `CommitInitialStockBatchCommand`؛ وضعیت بازبینی در `../inventory/ui_delivery.md`.

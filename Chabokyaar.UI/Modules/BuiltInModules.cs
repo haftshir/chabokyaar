@@ -11,7 +11,7 @@ internal static class BuiltInModules
 {
     public static IEnumerable<IUIModule> All =>
     [
-        new ShellPages()
+        new ShellPages(), new InventoryModule()
     ];
 
     internal static PageRegistry CreateRegistry(IEnumerable<IUIModule> modules)

@@ -108,3 +108,8 @@
 - 2026-12-22 — Stage 3 CAT-01/INV-01: پیش‌نویس طراحی v2 و موکاپ ثبت گروهی تهیه شد؛ تصمیم‌های طراحی و مقصد افزایش موجودی باز، تأیید طراحی ثبت نشده است.
 - 2026-12-22 — Stage 3 ثبت گروهی v2.1: B-UX01..03 مصوب، هشت دسته مستقل، تومان و سه مبدأ ورود؛ موکاپ اصلاح شد، تأیید کل طرح باز است.
 - 2026-12-22 — Stage 3 ثبت گروهی v2.2: رفتار پرچم موفقیت، هشدار خروج و بازشدن مستقیم افزایش موجودی ثبت شد؛ تصمیم‌های باقی‌مانده و شکاف مقصد باز است.
+- 2026-12-22 — طراحی مستقل v2.3 ثبت گروهی مصوب؛ Stage 4 برنامه‌ریزی و تأیید محدوده آغاز شد؛ مقصد افزایش موجودی و تأیید برنامهٔ اجرا باقی است.
+2026-12-22 | CAT-01/INV-01 Stage 4: verified scoped v2.3 design approval; delivery v0.1 and existing-item stock increase decision remain open before coding.
+2026-12-22 | CAT-01/INV-01 Stage 4 v0.1: connected batch, reference, overview, hub and independent opening UI; build 0 warnings/errors, Core 76/76 and Application 17/17; visual review and sign-off pending.
+2026-12-22 | Stage 4 Inventory: fixed missing local Visibility converter resources in five views; UI build 0 warnings/errors.
+2026-12-22 | Stage 4 InitialStockCard: rebuilt two-step form, type tiles, reference cards and warehouse allocation dialog; isolated build 0 warnings/errors; Core 76/76 and Application 17/17; desktop review deferred at user request.

@@ -1,0 +1,224 @@
+<Window x:Class="Chabokyaar.UI.Views.Inventory.InitialStockCardWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
+        xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+        Title="افزودن محصول" Width="1000" Height="760" MinWidth="720" MinHeight="520"
+       
+        WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft"
+        FontFamily="{DynamicResource Font.Family}" FontSize="{DynamicResource Font.Size.Base}"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        Loaded="OnLoaded" Closing="OnClosing">
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <conv:BoolToVisibilityConverter x:Key="InverseBoolToVis" Invert="True"/>
+        <conv:EnumToBoolConverter x:Key="TypeMatch"/>
+        <Style x:Key="ProductTile" TargetType="RadioButton">
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="MinHeight" Value="52"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Tile" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Sm}" Padding="12">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Path Data="{StaticResource Icon.Bottle}" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource Accent}" StrokeThickness="1.6" Margin="0,0,8,0"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Tile" Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="StepLabel" TargetType="Border">
+            <Setter Property="BorderThickness" Value="0,0,0,3"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+            <Setter Property="Padding" Value="8"/>
+            <Setter Property="Margin" Value="4"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Padding="24,16">
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Content="× بستن" Style="{StaticResource Button.Ghost}" Command="{Binding CancelCommand}"/>
+                <TextBlock Text="افزودن محصول" FontWeight="Bold" FontSize="{DynamicResource Font.Size.Lg}" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24" >
+                <UniformGrid Columns="2" Margin="0,0,0,16">
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource StepLabel}">
+                                <Style.Triggers><DataTrigger Binding="{Binding StockStep}" Value="False"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="۱. تعریف محصول" FontWeight="SemiBold"/>
+                    </Border>
+                    <Border>
+                        <Border.Style>
+                            <Style TargetType="Border" BasedOn="{StaticResource StepLabel}">
+                                <Style.Triggers><DataTrigger Binding="{Binding StockStep}" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="۲. موجودی و قیمت" FontWeight="SemiBold"/>
+                    </Border>
+                </UniformGrid>
+                <TextBlock Text="در حال دریافت اطلاعات…" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" Margin="4"/>
+                <Border Background="{DynamicResource DangerSoft}" Padding="12" Margin="0,0,0,12" CornerRadius="{DynamicResource Radius.Sm}" Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Error.What}" FontWeight="SemiBold" Foreground="{DynamicResource Danger}"/>
+                        <TextBlock Text="{Binding Error.Why}" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Error.ActionHint}" TextWrapping="Wrap"/>
+                        <Button Content="تلاش مجدد دریافت اطلاعات" Command="{Binding LoadCommand}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Visibility="{Binding StockStep, Converter={StaticResource InverseBoolToVis}}">
+                    <UniformGrid Columns="4" Margin="0,0,0,16">
+                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="ادکلن" Command="{Binding SelectTypeCommand}" CommandParameter="ادکلن" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=ادکلن}"/>
+                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="اسانس گرمی" Command="{Binding SelectTypeCommand}" CommandParameter="اسانس" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=اسانس}"/>
+                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="شیشه" Command="{Binding SelectTypeCommand}" CommandParameter="شیشه" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=شیشه}"/>
+                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="فیکساتور" Command="{Binding SelectTypeCommand}" CommandParameter="فیکساتور" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=فیکساتور}"/>
+                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="اسپری" Command="{Binding SelectTypeCommand}" CommandParameter="اسپری" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=اسپری}"/>
+                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="دئودورانت" Command="{Binding SelectTypeCommand}" CommandParameter="دئودورانت" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=دئودورانت}"/>
+                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="بادی اسپلش" Command="{Binding SelectTypeCommand}" CommandParameter="بادی اسپلش" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=بادی اسپلش}"/>
+                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="مام / رول" Command="{Binding SelectTypeCommand}" CommandParameter="مام / رول" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=مام / رول}"/>
+                    </UniformGrid>
+                    <Border Style="{StaticResource Card.Surface}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <StackPanel Visibility="{Binding ShowReferenceSection, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="مرجع عطر" FontWeight="Bold" FontSize="{DynamicResource Font.Size.Lg}" Margin="4"/>
+                            <DockPanel Margin="4">
+                                <Button DockPanel.Dock="Left" Content="تعریف دستی" Style="{StaticResource Button.Secondary}" Command="{Binding ManualCommand}"/>
+                                <Button Style="{StaticResource Button.Secondary}" Command="{Binding SelectReferenceCommand}" Margin="0,0,8,0" HorizontalContentAlignment="Right">
+                                    <Button.Content><StackPanel Orientation="Horizontal"><Path Data="{StaticResource Icon.Search}" Stroke="{DynamicResource Text2}" StrokeThickness="1.6" Width="20" Height="20" Stretch="Uniform" Margin="0,0,8,0"/><TextBlock Text="{Binding ReferenceButtonLabel}"/></StackPanel></Button.Content>
+                                </Button>
+                            </DockPanel>
+                            <TextBlock Text="برای تعریف دستی، نام و برند را وارد کنید." Foreground="{DynamicResource Text2}" Margin="4"/>
+                            </StackPanel>
+                            <UniformGrid Columns="2" Visibility="{Binding ShowManualFields, Converter={StaticResource BoolToVis}}">
+                                <comp:FormField Label="نام" IsRequired="True" Margin="4">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                                <comp:FormField Label="برند" IsRequired="True" Margin="4">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                            </UniformGrid>
+                            <comp:FormField Label="مدل مشترک" IsRequired="False" Margin="4" Visibility="{Binding SelectedVariant.IsGeneral, Converter={StaticResource BoolToVis}}">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card.Surface}" Margin="0,0,0,16">
+                        <StackPanel>
+                            <DockPanel Margin="4">
+                                <Button DockPanel.Dock="Left" Content="حذف قلم" Style="{StaticResource BtnDangerOutline}" Command="{Binding RemoveVariantCommand}"/>
+                                <TextBlock Text="تعریف قلم‌ها" FontSize="{DynamicResource Font.Size.Lg}" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <ListBox ItemsSource="{Binding Variants}" SelectedItem="{Binding SelectedVariant}" DisplayMemberPath="Summary" Margin="4" MaxHeight="112"/>
+                            <comp:FormField Label="عنوان قلم" IsRequired="False" Margin="4">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding SelectedVariant.Title, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                            <comp:FormField Label="دسته کالا" IsRequired="True" Margin="4">
+                                <comp:FormField.Field><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding Categories}" SelectedValue="{Binding SelectedVariant.CategoryId}" SelectedValuePath="Id" DisplayMemberPath="Name"/></comp:FormField.Field>
+                            </comp:FormField>
+                            <UniformGrid Columns="2" DataContext="{Binding SelectedVariant}">
+                                <comp:FormField Label="{Binding VolumeLabel}" IsRequired="False" Margin="4" Visibility="{Binding HasVolume, Converter={StaticResource BoolToVis}}">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Volume, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                                <comp:FormField Label="اصالت" Margin="4" Visibility="{Binding IsPerfume, Converter={StaticResource BoolToVis}}">
+                                    <comp:FormField.Field><CheckBox Content="اورجینال (خاموش: شرکتی)" IsChecked="{Binding Original}" MinHeight="{DynamicResource Control.Height}"/></comp:FormField.Field>
+                                </comp:FormField>
+                                <comp:FormField Label="کیفیت اسانس" IsRequired="False" Margin="4" Visibility="{Binding IsEssence, Converter={StaticResource BoolToVis}}">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Quality, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                                <comp:FormField Label="نوع فیکساتور" IsRequired="False" Margin="4" Visibility="{Binding IsFixative, Converter={StaticResource BoolToVis}}">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding FixativeType, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                                <comp:FormField Label="رایحه" IsRequired="False" Margin="4" Visibility="{Binding IsGeneral, Converter={StaticResource BoolToVis}}">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Scent, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                                <comp:FormField Label="نوع بسته‌بندی" IsRequired="False" Margin="4" Visibility="{Binding IsGeneral, Converter={StaticResource BoolToVis}}">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding PackageType, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                                <comp:FormField Label="بارکد اختیاری" IsRequired="False" Margin="4">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                            </UniformGrid>
+                            <WrapPanel>
+                                <Button Content="＋ افزودن اسانس مکمل" Command="{Binding AddEssenceCommand}" Visibility="{Binding SelectedVariant.IsPerfume, Converter={StaticResource BoolToVis}}" Style="{StaticResource Button.Secondary}" Margin="4"/>
+                                <Button Content="＋ افزودن حجم / نوع" Style="{StaticResource Button.Secondary}" Command="{Binding AddVariantCommand}" Margin="4"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Variants}" Visibility="{Binding StockStep, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card.Surface}" Margin="0,0,0,16">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Summary}" FontWeight="Bold" FontSize="{DynamicResource Font.Size.Lg}" Margin="4"/>
+                                    <UniformGrid Columns="2">
+                                        <comp:FormField Label="{Binding PurchaseLabel}" IsRequired="True" Margin="4">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Purchase, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                                        <comp:FormField Label="{Binding ReplacementLabel}" IsRequired="True" Margin="4">
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+</comp:FormField>
+                                    </UniformGrid>
+                                    <TextBlock Text="تخصیص اولیه هنوز خالی است." Foreground="{DynamicResource Text2}" Margin="4,12,4,4" Visibility="{Binding HasAllocations, Converter={StaticResource InverseBoolToVis}}"/>
+                                    <ItemsControl ItemsSource="{Binding Allocations}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="4">
+                                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                                        <Button Content="ویرایش" Style="{StaticResource Button.Secondary.Small}" Command="{Binding DataContext.EditStockAllocationCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Margin="4,0"/>
+                                                        <Button Content="حذف" Style="{StaticResource BtnDangerOutline}" Command="{Binding DataContext.RemoveAllocationCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Margin="4,0"/>
+                                                    </StackPanel>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" Margin="0,0,12,0"/>
+                                                        <TextBlock Text="{Binding Quantity}" Style="{StaticResource Text.TabularNumber}"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="＋ افزودن انبار" Command="{Binding DataContext.AddAllocationCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Right" Margin="4"/>
+                                    <StackPanel Orientation="Horizontal" Margin="4,12,4,4">
+                                        <TextBlock Text="مجموع:" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding TotalLabel}" Style="{StaticResource Text.TabularNumber}"/>
+                                        <TextBlock Text="{Binding UnitLabel}" Foreground="{DynamicResource Text2}" Margin="8,0,0,0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Padding="24,16">
+            <DockPanel>
+                <Button DockPanel.Dock="Left" Content="{Binding NextLabel}" Command="{Binding AdvanceCommand}" Style="{StaticResource Button.Primary}" MinWidth="184"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="لغو" Command="{Binding CancelCommand}" Style="{StaticResource Button.Secondary}" Margin="0,0,8,0"/>
+                    <Button Content="بازگشت به تعریف" Command="{Binding BackCommand}" Style="{StaticResource Button.Secondary}" Visibility="{Binding StockStep, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
