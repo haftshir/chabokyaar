@@ -1,6 +1,29 @@
 # نقشهٔ پیاده‌سازی فیچر — INV-01: موجودی انبار
 
-> وضعیت فعال 2026-12-22: Stage 4 v3.0/v0.2 پیاده شد؛ بازبینی عملی UI و UI Sign-Off مستقل باقی است.
+## Stage 2B v0.8 — تکمیل و آزمون 2026-12-22
+
+مسیرهای زیر نسبت به `Chabokyaar.Application/Modules/Inventory/` هستند. ثبت Handlerها در `Chabokyaar.Application/DependencyInjection.cs`؛ پورت مشترک `Ports/InventoryPorts.cs` (`IInventoryRepository` و `IInventoryCatalogReader`)، Fake مشترک `Fakes/InMemoryInventoryRepository.cs` و CatalogInventoryReader موجود.
+
+| گردش | قرارداد و Handler | سرویس و Core | آزمون |
+|---|---|---|---|
+| INV-W19/20 | `Commands/InventoryCommands.cs`: SaveWarehouseCommand, SetWarehouseDefaultsCommand؛ Handlerهای متناظر در InventoryCommandHandlers.cs؛ WarehouseDto در DTOs/InventoryDtos.cs؛ GetWarehousesQuery و Handler در Queries | `Services/WarehouseWorkflows.cs`: SaveAsync, SetDefaultsAsync؛ Warehouse.Activate/Deactivate؛ `Services/InventoryLedger.cs`: Apply, HasPositiveBalance؛ Write مشترک | InventoryWorkflowsTests.WarehouseLifecyclePreservesHistoryAndRejectsInactiveDestinations |
+| INV-W21 | ReviewCountQuery, GetCountSummaryQuery و Handlerهای متناظر در Queries/InventoryQueryHandlers.cs؛ CountSummaryDto؛ FillUncountedPageCommand, SaveCountLineCommand, PostCountCommand و Handlerهای متناظر | `Services/InventoryReadService.cs`: ReviewAsync, CountSummaryAsync؛ `Services/CountWorkflows.cs`: FillAsync, SaveAsync, PostAsync؛ ProductStockLedger.RecordCount | InventoryWorkflowsTests.CountSearchSummaryAndFillPreserveExplicitZeroAndFractionalCounts و تست‌های پیشین شمارش |
+
+تست‌ها: `tests/Chabokyaar.Application.UnitTests/Inventory/InventoryWorkflowsTests.cs`؛ Application 24/24، Core 80/80، build صفر خطا/هشدار؛ رادار 124 قرارداد. برنامهٔ v0.3 و طرح v4.2 مصوب‌اند؛ Stage 4 به درخواست کاربر هنوز پیاده نشده و کاردکس خارج از این برش است.
+
+> وضعیت فعال 2026-12-22: Stage 4 برش انبارگردانی و مدیریت انبار ([طرح v4.2](ui_ux_design.md)، [پیش‌نمایش](warehouse_stocktake_mockup.html))؛ قراردادهای v0.8 تکمیل و برنامهٔ v0.3 مصوب است؛ پیاده‌سازی UI به درخواست کاربر آغاز نشده. کاردکس برش مستقل بعدی است. Stage 4 طرح v2.3/v3.0 و اجرای v0.1/v0.2 با تأیید صریح کاربر UI Sign-Off گرفت. [مرجع تأیید](ui_delivery.md). زیرساخت باقی است.
+
+## قابلیت‌های باقی‌مانده پس از تأیید UI
+
+| قابلیت | وضعیت / اقدام بعدی |
+|---|---|
+| انبارگردانی (INV-W04) | Core و Application پیاده و تست شده؛ طراحی Stage 3 و UI شمارش، پیش‌نویس، بازبینی اختلاف و ثبت نهایی باقی است. اولویت بعدی مطرح‌شده توسط کاربر. |
+| مدیریت مستقل انبار (INV-W01) | قراردادهای Application و راه‌اندازی اولیه موجود؛ UI مستقل تعریف/ویرایش و پیش‌فرض‌ها باقی است. |
+| کاردکس، تاریخچه و ارزش جایگزینی (INV-W06) | Queryها موجود؛ نمای مستقل گزارش و تاریخچه باقی است. |
+| برگشت و اصلاح (INV-W05)، رسید خرید و حواله فروش (INV-W03) | Core/Application پایه موجود؛ UI و هماهنگی گردش خرید/فروش در دامنه Commerce و INT-01 باقی است. |
+| نمایش هشدار در Hub | عملیات تنظیم آستانه تأیید شده؛ باکس‌ها و فهرست هشدار مستقل خارج از برش تحویلی‌اند. |
+| تولید محصول ترکیبی و توسعه‌های آتی | گردش مصرف اجزا و ورود محصول نهایی نیازمند طراحی؛ انتقال دو مرحله‌ای و بارکدخوان انبارگردانی در backlog INV-F01 هستند. |
+| Infrastructure | ذخیره‌سازی واقعی و راستی‌آزمایی Stage 5 پس از تصویب برنامه؛ تأیید فعلی فقط UI/InMemory است. |
 
 - دادهٔ بازبینی: `Chabokyaar.UI/App.xaml.cs` → `InMemoryPlatformOptions.RegisteredBusiness` → `InMemoryInventoryRepository` (۵ کالا و ۵ انبار نمونه در Debug؛ `--empty` برای شروع خالی).
 - `InventoryOverviewViewModel.ReloadAsync`: برند خالی به null تبدیل می‌شود تا فهرست نمونه بدون فیلتر برند خوانده شود.
@@ -21,7 +44,7 @@
 | INV-W18 | `Modules/Catalog/Commands/CatalogItemCommands.cs`: `SetGroupCatalogItemsActiveCommand`؛ `DTOs/CatalogDtos.cs`: `CatalogItemActiveInputDto`, `CatalogItemDto` | `StockAlertWorkflows`، تراکنش مشترک و بازگردانی وضعیت، ثبت DI | `StockAlertWorkflowTests.GroupLifecycleRollsBackEarlierActivationWhenLaterCodeConflicts` موفق |
 
 - محدوده: هستهٔ انبار و گردش‌های Application در نسخهٔ مصوب `v0.4`.
-- وضعیت نقشه: `IN PROGRESS — STAGE 4`؛ بسته‌های v0.4 و v0.5 ثبت گروهی؛ UI ثبت گروهی متصل به InMemory، بازبینی بصری و زیرساخت در انتظارند.
+- وضعیت نقشه: `IN PROGRESS — SCOPED UI SIGN-OFF`؛ ثبت گروهی و عملیات مصوب متصل به InMemory و مورد تأیید کاربر؛ سایر برش‌ها و زیرساخت در انتظارند.
 
 ## اتصال Stage 4 ثبت گروهی
 

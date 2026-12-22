@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (23 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (24 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -17,11 +17,12 @@
 | `GetInitialStockDraftQuery` | `(Guid BatchId)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
 | `CheckInitialStockCardQuery` | `(InitialStockCardDto Card)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
 | `GetStoreInventoryProductsQuery` | `(string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, ImmutableArray<Guid> WarehouseIds = default, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
-| `GetWarehousesQuery` | `()` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
+| `GetWarehousesQuery` | `(bool ActiveOnly = false)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetWarehouseDefaultsQuery` | `()` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetStockDocumentsQuery` | `(Guid? DocumentId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetCountDocumentsQuery` | `(Guid? DocumentId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
-| `ReviewCountQuery` | `(Guid DocumentId, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
+| `ReviewCountQuery` | `(Guid DocumentId, int PageNumber = 1, int PageSize = 25, string? SearchTerm = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
+| `GetCountSummaryQuery` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetInventoryBalancesQuery` | `(Guid? WarehouseId = null, Guid? ProductId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetStockMovementsQuery` | `(Guid ProductId, Guid? WarehouseId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetReplacementReportQuery` | `(Guid? WarehouseId = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
@@ -35,7 +36,7 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (24 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (25 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -45,13 +46,14 @@
 | `RemoveInitialStockCardCommand` | `(Guid BatchId, Guid CardId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `CommitInitialStockBatchCommand` | `(Guid BatchId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `SetupWarehousesCommand` | `(Guid OperationId, ImmutableArray<WarehouseInputDto> Warehouses, int GeneralIndex = 0, int PurchaseIndex = 0, bool Skip = false)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
-| `SaveWarehouseCommand` | `(WarehouseInputDto Warehouse, Guid? Id = null)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
+| `SaveWarehouseCommand` | `(WarehouseInputDto Warehouse, Guid? Id = null, bool? IsActive = null)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SetWarehouseDefaultsCommand` | `(Guid GeneralId, Guid PurchaseId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveStockDraftCommand` | `(Guid DocumentId, StockOperation Operation, ImmutableArray<StockLineInputDto> Lines)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `PostStockDocumentCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `StartCountCommand` | `(Guid DocumentId, Guid WarehouseId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveCountLineCommand` | `(Guid DocumentId, CountLineInputDto Line, bool Recount = false)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `PostCountCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
+| `FillUncountedPageCommand` | `(Guid DocumentId, ImmutableArray<Guid> ProductIds)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveGroupTransferDraftCommand` | `(Guid DocumentId, Guid SourceId, Guid DestinationId, ImmutableArray<TransferQuantityDto> Lines)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
 | `SetStockThresholdCommand` | `(Guid ProductId, decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
 | `SetGroupStockThresholdCommand` | `(ImmutableArray<StockThresholdInputDto> Lines)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
@@ -66,7 +68,7 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (66 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (67 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -88,7 +90,7 @@
 | `InitialStockDuplicateDto` | `(Guid VariantId, Guid ExistingItemId, bool IsActive)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
 | `InventoryResult<T>` | `(T? Value, AppError? Error = null, int? Line = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `WarehouseInputDto` | `(string Name, string? Description = null, string? Code = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
-| `WarehouseDto` | `(Guid Id, string Code, string Name, string? Description, bool IsDefault)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `WarehouseDto` | `(Guid Id, string Code, string Name, string? Description, bool IsDefault, bool IsActive = true)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `WarehouseDefaultsDto` | `(Guid? GeneralId, Guid? PurchaseId)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `StockLineInputDto` | `(Guid ProductId, decimal Quantity, Guid? WarehouseId = null, Guid? DestinationId = null, decimal? UnitCostTomans = null, StockLossReason? LossReason = null, string? Description = null, Guid? OriginalMovementId = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `StockDocumentDto` | `(Guid Id, StockOperation Operation, ImmutableArray<StockLineInputDto> Lines, ImmutableArray<Guid> MovementIds, DateTimeOffset? PostedAt)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
@@ -96,6 +98,7 @@
 | `CountLineDto` | `(CountLineInputDto Input, long CountedThrough, Guid? MovementId = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `CountDocumentDto` | `(Guid Id, Guid WarehouseId, ImmutableArray<CountLineDto> Lines, DateTimeOffset? PostedAt)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `CountReviewRowDto` | `(Guid ProductId, string Name, StockUnit Unit, decimal Recorded, decimal? Counted, decimal? Effective, decimal? Difference, bool RequiresReason, bool RequiresCost, bool RequiresReview, long CurrentCursor)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `CountSummaryDto` | `(int Total, int Counted, int Uncounted, int Shortage, int Surplus, int Equal)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `InventoryBalanceDto` | `(Guid ProductId, string Name, StockUnit Unit, decimal Quantity, decimal? AverageUnitCostTomans, Guid? WarehouseId)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `MovementDto` | `(Guid Id, Guid ProductId, StockMovementKind Kind, Guid? WarehouseSourceId, Guid? WarehouseDestinationId, decimal Quantity, decimal? UnitCostTomans, DateTimeOffset PostedAt, Guid? ReversesMovementId, StockReversalStatus ReversalStatus, StockLossReason? LossReason, string? Description)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `ReplacementReportDto` | `(int ProductTypes, IReadOnlyDictionary<StockUnit, decimal> AmountsByUnit, decimal PricedValueTomans, IReadOnlyList<Guid> UnpricedProducts)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |

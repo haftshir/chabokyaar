@@ -9,8 +9,9 @@ namespace Chabokyaar.Application.Modules.Inventory.Services;
 
 public sealed class InventoryReadService(IInventoryRepository repository, IInventoryCatalogReader catalog)
 {
-    public Task<InventoryResult<IReadOnlyList<WarehouseDto>>> WarehousesAsync(CancellationToken token) =>
-        Read<IReadOnlyList<WarehouseDto>>(state => state.Warehouses.Values.OrderBy(item => item.Code).ToImmutableArray(), token);
+    public Task<InventoryResult<IReadOnlyList<WarehouseDto>>> WarehousesAsync(CancellationToken token, bool activeOnly = false) =>
+        Read<IReadOnlyList<WarehouseDto>>(state => state.Warehouses.Values.Where(item => !activeOnly || item.IsActive)
+            .OrderBy(item => item.Code).ToImmutableArray(), token);
 
     public Task<InventoryResult<WarehouseDefaultsDto>> DefaultsAsync(CancellationToken token) => Read(state => state.Defaults, token);
 
@@ -30,7 +31,24 @@ public sealed class InventoryReadService(IInventoryRepository repository, IInven
             var count = CountWorkflows.RequireCount(state, query.DocumentId);
             if (count.PostedAt is not null)
                 throw new InventoryDomainException("برای شمارش قطعی سند انبارگردانی را مشاهده کنید.", "INV.ALREADY_POSTED");
-            return Page(CountWorkflows.Review(state, count, products, new InventoryLedger(state)), query.PageNumber, query.PageSize);
+            return Page(CountWorkflows.Review(state, count, products, new InventoryLedger(state))
+                .Where(row => string.IsNullOrWhiteSpace(query.SearchTerm) ||
+                    row.Name.Contains(query.SearchTerm.Trim(), StringComparison.OrdinalIgnoreCase)), query.PageNumber, query.PageSize);
+        }, token);
+    }
+
+    public async Task<InventoryResult<CountSummaryDto>> CountSummaryAsync(GetCountSummaryQuery query, CancellationToken token)
+    {
+        var products = await catalog.ReadAsync(token);
+        return await Read(state =>
+        {
+            var count = CountWorkflows.RequireCount(state, query.DocumentId);
+            if (count.PostedAt is not null)
+                throw new InventoryDomainException("شمارش قطعی است.", "INV.ALREADY_POSTED");
+            var rows = CountWorkflows.Review(state, count, products, new InventoryLedger(state)).ToArray();
+            return new CountSummaryDto(rows.Length, rows.Count(row => row.Counted is not null),
+                rows.Count(row => row.Counted is null), rows.Count(row => row.Difference < 0),
+                rows.Count(row => row.Difference > 0), rows.Count(row => row.Difference == 0));
         }, token);
     }
 

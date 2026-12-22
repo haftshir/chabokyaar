@@ -59,3 +59,10 @@ public sealed class PostCountCommandHandler(CountWorkflows workflows)
     public Task<InventoryResult<CountDocumentDto>> HandleAsync(PostCountCommand command, CancellationToken cancellationToken = default) =>
         workflows.PostAsync(command, cancellationToken);
 }
+
+public sealed class FillUncountedPageCommandHandler(CountWorkflows workflows)
+    : ICommandHandler<FillUncountedPageCommand, InventoryResult<CountDocumentDto>>
+{
+    public Task<InventoryResult<CountDocumentDto>> HandleAsync(FillUncountedPageCommand command, CancellationToken cancellationToken = default) =>
+        workflows.FillAsync(command, cancellationToken);
+}

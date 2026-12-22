@@ -148,6 +148,69 @@ public sealed class InventoryWorkflowsTests
         return Assert.Single(result.Value!.Items).Quantity;
     }
 
+    [Fact]
+    public async Task WarehouseLifecyclePreservesHistoryAndRejectsInactiveDestinations()
+    {
+        using var services = Build();
+        var (display, main) = await Setup(services);
+        var created = await Task.WhenAll(Enumerable.Range(0, 8).Select(index => Task.Run(() =>
+            Command<SaveWarehouseCommand, WarehouseDto>(services, new(new($"انبار {index}"))))));
+        Assert.All(created, result => Assert.Null(result.Error));
+        Assert.Equal(8, created.Select(result => result.Value!.Code).Distinct().Count());
+        var warehouse = created[0].Value!;
+        var id = warehouse.Id;
+        Task<InventoryResult<WarehouseDto>> Toggle(Guid target, bool active) =>
+            Command<SaveWarehouseCommand, WarehouseDto>(services, new(new("انبار ویرایش", Code: "ignored"), target, active));
+        Assert.Equal("INV.WAREHOUSE_DEFAULT", (await Toggle(display, false)).Error?.Code);
+        Assert.Equal("INV.WAREHOUSE_DEFAULT", (await Toggle(main, false)).Error?.Code);
+        await Post(services, StockOperation.Opening, new StockLineInputDto(Product, 5, id, UnitCostTomans: 100));
+        Assert.Equal("INV.WAREHOUSE_HAS_STOCK", (await Toggle(id, false)).Error?.Code);
+        await Post(services, StockOperation.Transfer, new StockLineInputDto(Product, 5, id, main));
+        var oldDraft = Guid.NewGuid();
+        await Save(services, oldDraft, StockOperation.Transfer, new StockLineInputDto(Product, 1, main, id));
+        var inactive = await Toggle(id, false);
+        Assert.Null(inactive.Error);
+        Assert.False(inactive.Value!.IsActive);
+        Assert.Equal(warehouse.Code, inactive.Value.Code);
+        Assert.Equal("INV.WAREHOUSE_INACTIVE", (await Command<PostStockDocumentCommand, StockDocumentDto>(services, new(oldDraft))).Error?.Code);
+        Assert.Equal("INV.WAREHOUSE_INACTIVE", (await Command<SetWarehouseDefaultsCommand, WarehouseDefaultsDto>(services, new(id, main))).Error?.Code);
+        Assert.Equal("INV.WAREHOUSE_INACTIVE", (await Command<StartCountCommand, CountDocumentDto>(services, new(Guid.NewGuid(), id))).Error?.Code);
+        Assert.Equal(0, await Balance(services, id));
+        var history = await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, id));
+        Assert.Equal(2, history.Value!.TotalCount);
+        var active = await Query<GetWarehousesQuery, IReadOnlyList<WarehouseDto>>(services, new(true));
+        Assert.DoesNotContain(active.Value!, item => item.Id == id);
+        Assert.True((await Toggle(id, true)).Value!.IsActive);
+        var count = Guid.NewGuid();
+        Assert.Null((await Command<StartCountCommand, CountDocumentDto>(services, new(count, id))).Error);
+        Assert.Equal("INV.WAREHOUSE_OPEN_COUNT", (await Toggle(id, false)).Error?.Code);
+        Assert.Null((await Command<PostCountCommand, CountDocumentDto>(services, new(count))).Error);
+        Assert.False((await Toggle(id, false)).Value!.IsActive);
+    }
+
+    [Fact]
+    public async Task CountSearchSummaryAndFillPreserveExplicitZeroAndFractionalCounts()
+    {
+        using var services = Build();
+        var (display, _) = await Setup(services);
+        await Post(services, StockOperation.Opening, new(Product, 5, display, UnitCostTomans: 100),
+            new(Unpriced, 2.125m, display, UnitCostTomans: 100));
+        var count = Guid.NewGuid();
+        await Command<StartCountCommand, CountDocumentDto>(services, new(count, display));
+        await Command<SaveCountLineCommand, CountDocumentDto>(services, new(count, new(Product, 0, "کسری")));
+        var filtered = await Query<ReviewCountQuery, Common.PagedResult<CountReviewRowDto>>(services, new(count, 1, 1, "فیکساتور"));
+        Assert.Equal(Unpriced, Assert.Single(filtered.Value!.Items).ProductId);
+        var summary = await Query<GetCountSummaryQuery, CountSummaryDto>(services, new(count));
+        Assert.Equal(new CountSummaryDto(2, 1, 1, 1, 0, 0), summary.Value);
+        var filled = await Command<FillUncountedPageCommand, CountDocumentDto>(services, new(count, [Product, Unpriced]));
+        Assert.Equal(0, filled.Value!.Lines.Single(line => line.Input.ProductId == Product).Input.Quantity);
+        Assert.Equal(2.125m, filled.Value.Lines.Single(line => line.Input.ProductId == Unpriced).Input.Quantity);
+        var final = await Command<PostCountCommand, CountDocumentDto>(services, new(count));
+        Assert.Null(final.Error);
+        Assert.Single(final.Value!.Lines.Where(line => line.MovementId is not null));
+        Assert.Equal(final.Value, (await Command<PostCountCommand, CountDocumentDto>(services, new(count))).Value);
+    }
+
     private static async Task<StockDocumentDto> Post(ServiceProvider services, StockOperation operation, params StockLineInputDto[] lines)
     {
         var id = Guid.NewGuid();

@@ -3,14 +3,15 @@
 > این فایل نقطهٔ شروع ایجنت است. مسیر مرحله‌ها را از `AGENTS.md` ریشهٔ پروژه بخوان. پس از هر تسک این فایل را به‌روز کن و زیر ۴۰ خط نگه دار.
 
 ## ۱. موقعیت فعال
-- **مرحله:** `STAGE 4 — AWAITING USER UI REVIEW & SIGN-OFF`؛ عملیات v0.2 به UI متصل شد؛ بیلد صفر خطا/هشدار، Core 80/80 و Application 22/22. بازبینی عملی Desktop هنوز انجام نشده است.
-- **Feature فعال:** `CAT-01` و `INV-01` — عملیات تکی و گروهی مدیریت موجودی: انتقال، ضایعات، آستانه، فعال/غیرفعال‌سازی. انتخاب همه فقط صفحهٔ جاری؛ همهٔ عملیات گروهی اتمیک.
-- **دامنهٔ فعال:** تمام تأییدهای 2A v0.7، Stage 3 v3.0، Stage 4 v0.2 و OP-05/06 ثبت شده‌اند. هیچ تصمیم باز یا تأیید پیش از اجرا در این محدوده باقی نیست؛ فقط UI Sign-Off پس از بازبینی نسخهٔ اجرایی. باکس‌ها و فهرست Hub مستقل، Stage 5 قفل.
-- **مسیر نیازمندی‌ها:** [گردش Application مصوب](../blueprint/features/inventory/application_workflows.md)، [طرح مصوب v3.0](../blueprint/features/inventory/ui_ux_design.md)، [موکاپ](../blueprint/features/inventory/stock_operations_mockup.html)، [برنامهٔ اجرا v0.2](../blueprint/features/inventory/ui_delivery.md)، [مشخصات نما](../blueprint/features/inventory/views_spec.md).
+- **مرحله:** `STAGE 4 — UI + INMEMORY`؛ Application v0.8 تکمیل و آزموده شد؛ طرح v4.2 و برنامهٔ اجرایی v0.3 تأیید شدند. به درخواست کاربر پیاده‌سازی هنوز آغاز نشده است.
+- **Feature فعال:** `INV-01` — INV-W19..21؛ مدیریت انبار و انبارگردانی.
+- **دامنهٔ فعال:** تمرکز فعلی دو قابلیت؛ کاردکس مستقل و سند معکوس مجاز برای موارد غیر از خرید، فروش و ضایعات در برش بعدی بررسی می‌شود. UI Sign-Off قبلی CAT-01/INV-01 v0.1/v0.2 معتبر است. زیرساخت آغاز نشده است.
+- **مسیر نیازمندی‌ها:** [گردش Application مصوب](../blueprint/features/inventory/application_workflows.md)، [طرح مصوب v4.2](../blueprint/features/inventory/ui_ux_design.md)، [موکاپ](../blueprint/features/inventory/warehouse_stocktake_mockup.html)، [برنامهٔ اجرا v0.3](../blueprint/features/inventory/ui_delivery.md)، [مشخصات نما](../blueprint/features/inventory/views_spec.md).
 - **زمینهٔ موقتاً کنار گذاشته‌شده:** `PLT-01` در Stage 4؛ UI Sign-Off هنوز ثبت نشده است. به درخواست کاربر فعلاً Stage 4 فیچرهای دیگر آغاز نمی‌شود تا ساخت فیچرها تثبیت شود.
 - **زمینهٔ تکمیل‌شده:** Core و Application برای `PLT-01` پیاده و تست شده‌اند؛ طراحی UI تأیید و پیاده‌سازی Stage 4 آغاز شده است. Infrastructure در انتظار UI Sign-Off است.
 
 ## ۲. اقدام بعدی
+- 2026-12-22: Stage 2B v0.8 تکمیل؛ Core 80/80، Application 24/24، build صفر خطا/هشدار، رادار 124 قرارداد؛ برنامهٔ اجرایی v0.3 مصوب؛ آغاز پیاده‌سازی Stage 4 در درخواست بعدی کاربر.
 - 2026-12-22: فیلتر همهٔ انبارها، برند انتخابی با تکمیل خودکار از تمام صفحات کاتالوگ، و فیلتر خالی بدون محدودیت؛ بیلد صفر خطا/هشدار.
 - 2026-12-22: فیلتر برند خالی نمای مدیریت موجودی به null تبدیل شد تا هر پنج قلم نمونهٔ مشترک نمایش داده شوند.
 - 2026-12-22: اجرای Debug با دادهٔ نمونهٔ InMemory (۵ کالا و ۵ انبار، ورود admin/1234)؛ اجرای خالی با `--empty` برای تست onboarding.

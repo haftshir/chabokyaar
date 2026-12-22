@@ -12,6 +12,7 @@ internal sealed class InventoryLedger
     private readonly Dictionary<Guid, Guid> _warehouseIds;
     private readonly Dictionary<Guid, ProductStockLedger> _ledgers = new();
     private readonly Dictionary<Guid, StockMovement> _movements = new();
+    private bool _replaying = true;
 
     public InventoryLedger(InventoryState state)
     {
@@ -20,7 +21,14 @@ internal sealed class InventoryLedger
         _warehouseIds = _warehouses.ToDictionary(pair => pair.Value.Id, pair => pair.Key);
         foreach (var posting in state.Postings)
             Apply(posting);
+        foreach (var pair in state.Warehouses)
+            if (!pair.Value.IsActive)
+                _warehouses[pair.Key].Deactivate();
+        _replaying = false;
     }
+
+    public bool HasPositiveBalance(Guid warehouseId) =>
+        _ledgers.Values.Any(ledger => Quantity(ledger, warehouseId) > 0);
 
     public ProductStockLedger GetLedger(Guid productId, StockUnit unit)
     {
@@ -37,6 +45,22 @@ internal sealed class InventoryLedger
     public bool Apply(InventoryPosting posting)
     {
         var line = posting.Line;
+        if (!_replaying)
+        {
+            if (posting.Operation == StockOperation.Reverse)
+            {
+                var original = Original(line);
+                foreach (var id in new[] { original.Source.WarehouseId, original.Destination.WarehouseId })
+                    if (id is { } key)
+                        RequireActive(_warehouses[_warehouseIds[key]]);
+            }
+            else
+            {
+                RequireActive(WarehouseAt(line.WarehouseId));
+                if (posting.Operation == StockOperation.Transfer)
+                    RequireActive(WarehouseAt(line.DestinationId));
+            }
+        }
         var ledger = GetLedger(line.ProductId, posting.Unit);
         var at = posting.PostedAt;
         var movement = posting.IsCount
@@ -68,6 +92,12 @@ internal sealed class InventoryLedger
     }
 
     private Guid? ExternalId(Guid? id) => id is { } key ? _warehouseIds[key] : null;
+
+    private static void RequireActive(Warehouse warehouse)
+    {
+        if (!warehouse.IsActive)
+            throw new InventoryDomainException("انبار غیرفعال است.", "INV.WAREHOUSE_INACTIVE");
+    }
 
     private Warehouse WarehouseAt(Guid? id) =>
         id is { } key && _warehouses.TryGetValue(key, out var warehouse) ? warehouse

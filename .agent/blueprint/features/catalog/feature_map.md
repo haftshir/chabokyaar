@@ -1,6 +1,6 @@
 # نقشهٔ پیاده‌سازی فیچر — CAT-01 / کاتالوگ اقلام فروشگاه
 
-> وضعیت فعال: تغییر وضعیت گروهی اتمیک [v0.7](../inventory/application_workflows.md) در `Modules/Catalog/Commands/CatalogItemCommands.cs` (`SetGroupCatalogItemsActiveCommand`)، `StockAlertWorkflows` و DI پیاده و تست شد؛ [نقشهٔ مشترک INV-W18](../inventory/feature_map.md). UI مشترک [v3.0/v0.2](../inventory/ui_delivery.md) پیاده و در انتظار بازبینی UI است.
+> وضعیت فعال: تغییر وضعیت گروهی اتمیک [v0.7](../inventory/application_workflows.md) در `Modules/Catalog/Commands/CatalogItemCommands.cs` (`SetGroupCatalogItemsActiveCommand`)، `StockAlertWorkflows` و DI پیاده و تست شد؛ [نقشهٔ مشترک INV-W18](../inventory/feature_map.md). UI مشترک [v0.1/v0.2](../inventory/ui_delivery.md) در 2026-12-22 برای تعریف کالا و عملیات موجودی به تأیید صریح کاربر رسید؛ سایر گردش‌ها و زیرساخت مشمول تأیید نیستند.
 
 - محدوده و نتیجهٔ قابل مشاهده: Stage 1؛ تعریف پروفایل عطر، هویت قلم، دسته، واحد، قیمت و فرمول در Core. نمای اجرایی هنوز ساخته نشده است.
 - وضعیت نقشه: `IN PROGRESS`؛ بخش Core با کد و آزمون تطبیق داده شد.

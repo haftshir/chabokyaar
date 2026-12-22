@@ -71,11 +71,13 @@ public static class DependencyInjection
         services.AddTransient<ICommandHandler<StartCountCommand, InventoryResult<CountDocumentDto>>, StartCountCommandHandler>();
         services.AddTransient<ICommandHandler<SaveCountLineCommand, InventoryResult<CountDocumentDto>>, SaveCountLineCommandHandler>();
         services.AddTransient<ICommandHandler<PostCountCommand, InventoryResult<CountDocumentDto>>, PostCountCommandHandler>();
+        services.AddTransient<ICommandHandler<FillUncountedPageCommand, InventoryResult<CountDocumentDto>>, FillUncountedPageCommandHandler>();
         services.AddTransient<IQueryHandler<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>, GetWarehousesQueryHandler>();
         services.AddTransient<IQueryHandler<GetWarehouseDefaultsQuery, InventoryResult<WarehouseDefaultsDto>>, GetWarehouseDefaultsQueryHandler>();
         services.AddTransient<IQueryHandler<GetStockDocumentsQuery, InventoryResult<PagedResult<StockDocumentDto>>>, GetStockDocumentsQueryHandler>();
         services.AddTransient<IQueryHandler<GetCountDocumentsQuery, InventoryResult<PagedResult<CountDocumentDto>>>, GetCountDocumentsQueryHandler>();
         services.AddTransient<IQueryHandler<ReviewCountQuery, InventoryResult<PagedResult<CountReviewRowDto>>>, ReviewCountQueryHandler>();
+        services.AddTransient<IQueryHandler<GetCountSummaryQuery, InventoryResult<CountSummaryDto>>, GetCountSummaryQueryHandler>();
         services.AddTransient<IQueryHandler<GetInventoryBalancesQuery, InventoryResult<PagedResult<InventoryBalanceDto>>>, GetInventoryBalancesQueryHandler>();
         services.AddTransient<IQueryHandler<GetStockMovementsQuery, InventoryResult<PagedResult<MovementDto>>>, GetStockMovementsQueryHandler>();
         services.AddTransient<IQueryHandler<GetReplacementReportQuery, InventoryResult<ReplacementReportDto>>, GetReplacementReportQueryHandler>();

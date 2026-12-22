@@ -18,7 +18,7 @@ public sealed class CountWorkflows(IInventoryRepository repository, IInventoryCa
             if (state.Counts.TryGetValue(command.DocumentId, out var existing))
                 return existing.WarehouseId == command.WarehouseId ? (state, existing)
                     : throw new InventoryDomainException("این شناسه برای انبار دیگری ثبت شده است.", "INV.COUNT_WAREHOUSE_CONFLICT");
-            WarehouseWorkflows.RequireWarehouse(state, command.WarehouseId);
+            WarehouseWorkflows.RequireActiveWarehouse(state, command.WarehouseId);
             var document = new CountDocumentDto(command.DocumentId, command.WarehouseId, [], null);
             return (state with { Counts = state.Counts.Add(document.Id, document) }, document);
         }), token);
@@ -31,6 +31,7 @@ public sealed class CountWorkflows(IInventoryRepository repository, IInventoryCa
             var document = RequireCount(state, command.DocumentId);
             if (document.PostedAt is not null)
                 throw new InventoryDomainException("شمارش قطعی قابل تغییر نیست.", "INV.ALREADY_POSTED");
+            WarehouseWorkflows.RequireActiveWarehouse(state, document.WarehouseId);
             StockWorkflows.RequireCatalog(items);
             var item = InventoryReadService.KnownItems(state, items).FirstOrDefault(item => item.Id == command.Line.ProductId)
                 ?? throw new InventoryDomainException("کالا پیدا نشد.", "INV.PRODUCT_NOT_FOUND");
@@ -54,6 +55,27 @@ public sealed class CountWorkflows(IInventoryRepository repository, IInventoryCa
         }), token);
     }
 
+    public async Task<InventoryResult<CountDocumentDto>> FillAsync(FillUncountedPageCommand command, CancellationToken token)
+    {
+        var items = await catalog.ReadAsync(token);
+        return await repository.WriteAsync(state => WarehouseWorkflows.Write(state, () =>
+        {
+            var document = RequireCount(state, command.DocumentId);
+            if (document.PostedAt is not null)
+                throw new InventoryDomainException("شمارش قطعی قابل تغییر نیست.", "INV.ALREADY_POSTED");
+            WarehouseWorkflows.RequireActiveWarehouse(state, document.WarehouseId);
+            var rows = Review(state, document, items, new InventoryLedger(state)).ToDictionary(row => row.ProductId);
+            foreach (var id in command.ProductIds.Distinct())
+            {
+                if (!rows.TryGetValue(id, out var row))
+                    throw new InventoryDomainException("ردیف شمارش پیدا نشد.", "INV.PRODUCT_NOT_FOUND");
+                if (row.Counted is null)
+                    document = document with { Lines = document.Lines.Add(new(new(id, row.Recorded), state.Postings.Count)) };
+            }
+            return (state with { Counts = state.Counts.SetItem(document.Id, document) }, document);
+        }), token);
+    }
+
     public async Task<InventoryResult<CountDocumentDto>> PostAsync(PostCountCommand command, CancellationToken token)
     {
         var snapshot = await repository.ReadAsync(token);
@@ -68,6 +90,7 @@ public sealed class CountWorkflows(IInventoryRepository repository, IInventoryCa
                 var document = RequireCount(state, command.DocumentId);
                 if (document.PostedAt is not null)
                     return (state, document);
+                WarehouseWorkflows.RequireActiveWarehouse(state, document.WarehouseId);
                 var ledger = new InventoryLedger(state);
                 var rows = Review(state, document, items, ledger).ToArray();
                 var postings = ImmutableArray.CreateBuilder<InventoryPosting>();

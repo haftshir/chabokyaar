@@ -128,3 +128,13 @@
 - 2026-12-22: Enabled existing InMemory demo inventory for Debug startup; --empty preserves onboarding testing.
 - 2026-12-22: Fixed inventory overview blank brand filter so seeded demo products are visible.
 - 2026-12-22: Added all-warehouses inventory filter and catalog-backed autocomplete brand filter; UI build 0 warnings/errors.
+- 2026-12-22: User UI Sign-Off recorded for CAT-01/INV-01 v0.1/v0.2; Inventory remaining-scope audit documented, stocktake next candidate; Stage 5 not started.
+- 2026-12-22: INV-01 Stage 3 v4.0 opened for stocktake, warehouse administration and item ledger; contract limits recorded; Inventory Core 18/18 and Application 13/13 passed; prior scoped UI Sign-Off retained.
+- 2026-12-22: Stage 3 v4.1 narrowed to warehouse administration and stocktake; reviewed six legacy UI files against current rules, recorded Toggle/no-delete and contract gaps, deferred independent item ledger.
+- 2026-12-22: User approved automatic warehouse code, no deactivation of stocked/default warehouses, book quantity and fill; v4.2 visual draft prepared; state persistence contract gap and two design decisions remain.
+- 2026-12-22: User approved scoped UI design v4.2; recorded decisions INV-UX4-07/08, drafted Application workflow v0.8 and Stage 4 delivery v0.3; awaiting explicit workflow and execution approval.
+- 2026-12-22: Stage 2A INV-01؛ بازبینی محدوده v0.8 و عرضه سه گردش برای تأیید صریح کاربر.
+- 2026-12-22: Stage 2A INV-01؛ ثبت پاسخ مثبت به سه تصمیم INV-W19..21؛ تأیید کل نسخه v0.8 در انتظار.
+- 2026-12-22: INV-01 Application v0.8 صریحاً تأیید شد؛ دروازه 2A بسته و Stage 2B فعال شد.
+2026-12-22 — INV-01 Stage 2B v0.8 تکمیل؛ 104 تست موفق، build صفر خطا/هشدار، رادار 124 قرارداد؛ Stage 3 و انتظار تأیید اجرای v0.3.
+2026-12-22 — INV-01 برنامهٔ v0.3 با تأیید صریح کاربر مصوب؛ انتقال به Stage 4 بدون آغاز پیاده‌سازی؛ UI Sign-Off جدید باز است.

@@ -45,7 +45,22 @@ public sealed class WarehouseWorkflows(IInventoryRepository repository)
                 ? UpdateWarehouse(state, id, command.Warehouse)
                 : NewWarehouse(state, command.Warehouse, new(state.Warehouses.Values
                     .Where(item => !string.IsNullOrWhiteSpace(item.Code))
-                    .Select(item => item.Code!), StringComparer.OrdinalIgnoreCase));
+                    .Select(item => item.Code!), StringComparer.OrdinalIgnoreCase), generateCode: true);
+            if (command.IsActive is { } active && warehouse.IsActive != active)
+            {
+                if (!active)
+                {
+                    if (state.Defaults.GeneralId == warehouse.Id || state.Defaults.PurchaseId == warehouse.Id)
+                        throw new InventoryDomainException("انبار پیش‌فرض قابل غیرفعال‌سازی نیست.", "INV.WAREHOUSE_DEFAULT");
+                    if (state.Counts.Values.Any(count => count.WarehouseId == warehouse.Id && count.PostedAt is null))
+                        throw new InventoryDomainException("انبار دارای شمارش باز است.", "INV.WAREHOUSE_OPEN_COUNT");
+                    if (state.Warehouses.ContainsKey(warehouse.Id) && new InventoryLedger(state).HasPositiveBalance(warehouse.Id))
+                        throw new InventoryDomainException("انبار دارای موجودی است.", "INV.WAREHOUSE_HAS_STOCK");
+                }
+                var core = Warehouse.Create(warehouse.Name, warehouse.Code, warehouse.Description);
+                if (active) core.Activate(); else core.Deactivate();
+                warehouse = warehouse with { IsActive = core.IsActive };
+            }
             return (state with { Warehouses = state.Warehouses.SetItem(warehouse.Id, warehouse) }, warehouse);
         }), token);
 
@@ -56,10 +71,10 @@ public sealed class WarehouseWorkflows(IInventoryRepository repository)
             return (Configure(state, defaults), defaults);
         }), token);
 
-    private static WarehouseDto NewWarehouse(InventoryState state, WarehouseInputDto input, HashSet<string> existingCodes)
+    private static WarehouseDto NewWarehouse(InventoryState state, WarehouseInputDto input, HashSet<string> existingCodes, bool generateCode = false)
     {
         var code = string.IsNullOrWhiteSpace(input.Code)
-            ? throw new InventoryDomainException("کد انبار الزامی است.", "INV.WAREHOUSE_CODE_REQUIRED")
+            ? generateCode ? NextGeneratedCode(existingCodes) : throw new InventoryDomainException("کد انبار الزامی است.", "INV.WAREHOUSE_CODE_REQUIRED")
             : input.Code.Trim();
         if (!existingCodes.Add(code))
             throw new InventoryDomainException("کد انبار باید یکتا باشد.", "INV.WAREHOUSE_CODE_DUPLICATE");
@@ -79,7 +94,7 @@ public sealed class WarehouseWorkflows(IInventoryRepository repository)
     private static WarehouseDto UpdateWarehouse(InventoryState state, Guid id, WarehouseInputDto input)
     {
         var current = RequireWarehouse(state, id);
-        var code = string.IsNullOrWhiteSpace(input.Code) ? current.Code : input.Code.Trim();
+        var code = current.Code;
         if (string.IsNullOrWhiteSpace(code))
             throw new InventoryDomainException("کد انبار الزامی است.", "INV.WAREHOUSE_CODE_REQUIRED");
         if (state.Warehouses.Values.Any(item => item.Id != id &&
@@ -92,10 +107,16 @@ public sealed class WarehouseWorkflows(IInventoryRepository repository)
     internal static WarehouseDto RequireWarehouse(InventoryState state, Guid id) => state.Warehouses.TryGetValue(id, out var item)
         ? item : throw new InventoryDomainException("انبار پیدا نشد.", "INV.WAREHOUSE_NOT_FOUND");
 
+    internal static WarehouseDto RequireActiveWarehouse(InventoryState state, Guid id)
+    {
+        var warehouse = RequireWarehouse(state, id);
+        return warehouse.IsActive ? warehouse : throw new InventoryDomainException("انبار غیرفعال است.", "INV.WAREHOUSE_INACTIVE");
+    }
+
     private static InventoryState Configure(InventoryState state, WarehouseDefaultsDto defaults)
     {
-        RequireWarehouse(state, defaults.GeneralId!.Value);
-        RequireWarehouse(state, defaults.PurchaseId!.Value);
+        RequireActiveWarehouse(state, defaults.GeneralId!.Value);
+        RequireActiveWarehouse(state, defaults.PurchaseId!.Value);
         return state with
         {
             Defaults = defaults,

@@ -9,7 +9,14 @@ public sealed class GetWarehousesQueryHandler(InventoryReadService reads)
     : IQueryHandler<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>
 {
     public Task<InventoryResult<IReadOnlyList<WarehouseDto>>> HandleAsync(GetWarehousesQuery query, CancellationToken cancellationToken = default) =>
-        reads.WarehousesAsync(cancellationToken);
+        reads.WarehousesAsync(cancellationToken, query.ActiveOnly);
+}
+
+public sealed class GetCountSummaryQueryHandler(InventoryReadService reads)
+    : IQueryHandler<GetCountSummaryQuery, InventoryResult<CountSummaryDto>>
+{
+    public Task<InventoryResult<CountSummaryDto>> HandleAsync(GetCountSummaryQuery query, CancellationToken cancellationToken = default) =>
+        reads.CountSummaryAsync(query, cancellationToken);
 }
 
 public sealed class GetWarehouseDefaultsQueryHandler(InventoryReadService reads)

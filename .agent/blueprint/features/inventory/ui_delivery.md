@@ -1,5 +1,21 @@
 # برنامهٔ Stage 4 — ثبت گروهی CAT-01 و INV-01
 
+## برنامهٔ اجرای مدیریت انبار و انبارگردانی v0.3 (APPROVED — IMPLEMENTATION NOT STARTED)
+
+- ورودی: طراحی v4.2 تأییدشده و `warehouse_stocktake_mockup.html`؛ Application v0.8 پیاده و آزموده شد (104 تست موفق).
+- اتصال اجرایی: مدیریت با `GetWarehousesQuery()`، `SaveWarehouseCommand` و `SetWarehouseDefaultsCommand`؛ انتخابگرهای عملیات با `GetWarehousesQuery(ActiveOnly: true)`؛ شمارش با `ReviewCountQuery(SearchTerm: ...)`، `GetCountSummaryQuery`، `FillUncountedPageCommand` با شناسه‌های صفحهٔ جاری، `SaveCountLineCommand` و `PostCountCommand`؛ انتخاب قلم بدون مانده با `GetStoreCatalogItemsQuery`.
+- محدوده: ثبت دو زیرصفحه در `InventoryModule`، فهرست مدیریت انبار با دیالوگ تعریف/ویرایش، دو پیش‌فرض و Toggle؛ فهرست اسناد شمارش و شروع/ادامه، جدول صفحه‌بندی/جستجو، مقدار دفتری و دکمه پرکردن، ذخیره پیش‌نویس، انتخاب قلم بدون مانده، بازبینی اختلاف، تأیید ثبت و نمایش سند قطعی. استفاده از سبک‌ها و کنترل‌های صفحه موجودی فعلی؛ فیلتر انبار برای عملیات فعلی با وضعیت فعال سازگار شود.
+- مسیر و معیار پذیرش: قراردادهای v0.8 و v0.4، InMemory مشترک، خطای واقعی و حفظ پیش‌نویس، چهار حالت صفحه، عدد فارسی، RTL، وضعیت Toggle پس از نتیجه Application، حداکثر یک اقدام اصلی هر نما. build/test، نقشه و بازبینی نسخهٔ اجرایی برای UI Sign-Off مستقل. گزارش ارزش، کاردکس، Hub، Infrastructure خارج از محدوده‌اند.
+- تأیید صریح کاربر در 2026-12-22: «تایید شد . برنامه v0.3 رو تایید بکن و وضعیت رو به Stage 4 منتقل بکن . اما پیاده سازی نکن .»
+- مسیرهای مصوب در `InventoryModule.RegisterPages`: `inventory/warehouses` → `WarehouseManagementView` / `WarehouseManagementViewModel`؛ `inventory/stocktaking` → `StocktakingView` / `StocktakingViewModel`. دو زیرصفحهٔ فعلی موجودی کالا و ثبت موجودی حفظ می‌شوند.
+- `[DECIDED]` محدوده، اتصال به پوسته و Application و معیارهای پذیرش v0.3 مصوب‌اند؛ اجرای Stage 4 تا درخواست بعدی کاربر آغاز نمی‌شود. UI Sign-Off اجرایی جدید همچنان باز است.
+
+## UI Sign-Off — 2026-12-22
+
+- `[DECIDED]` تأیید صریح کاربر: «الان وضعیت Stage 4 رو تایید بکن UI کامل است.»
+- محدودهٔ تأیید: نسخه‌های اجرا v0.1/v0.2 و طرح‌های v2.3/v3.0؛ تعریف کالا، افتتاحیه و ثبت گروهی، مدیریت موجودی، انتقال، ضایعات، آستانه و تغییر وضعیت تکی/گروهی. وضعیت تحویل این محدوده `UI SIGN-OFF — APPROVED` است. یادداشت‌های بازبینی قبلی در ادامه سابقهٔ تاریخی‌اند؛ تأیید از کاربر است و اجرای مستقل Desktop توسط ایجنت گزارش نشده است.
+- انبارگردانی، سایر گردش‌های مستقل، باکس‌ها و فهرست هشدار Hub و Infrastructure مشمول این تأیید نیستند. Stage 5 برش تأییدشده نیازمند برنامه و تأیید جداگانه است.
+
 ## برش عملیات تکمیلی — برنامهٔ اجرا v0.2 (APPROVED — AWAITING USER UI REVIEW)
 
 - برای بازبینی: اجرای Debug با داده‌های نمونهٔ موجود InMemory (۵ کالا و ۵ انبار) و حساب نمونه admin/1234. برای تست شروع خالی، آرگومان `--empty` در Debug؛ در Release فعال‌سازی نمونه با `--demo`.
