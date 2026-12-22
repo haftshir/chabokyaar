@@ -116,3 +116,5 @@
 2026-12-22 | Stage 4 feedback: revised four inventory views, paging, icon geometry, responsive product cards, and reference image layout; build 0 warnings/errors, 93 tests passed; real reference images not provided by InMemory.
 2026-12-22 | Stage 4: added live Persian price grouping and inventory column header style; UI build 0 warnings/errors.
 - [2026-12-22] Stage 4 CAT-01/INV-01: inventory grid proportional stretch widths, nullable price formatting, replacement-price contract gap recorded; UI build 0 errors/warnings, 93 tests passed.
+- [2026-12-22] CAT-01/INV-01 operations slice: collective threshold scope and drag multi-selection captured; CAT-D15 and INV-D14..16 await user decisions before Core coding.
+- [2026-12-22] CAT-01/INV-01 operations Core: CAT-D15 and INV-D13..16 approved, threshold policy implemented, 80 Core and 17 Application tests passed; Core build 0 errors/warnings; next Stage 2A.

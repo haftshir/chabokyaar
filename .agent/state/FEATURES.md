@@ -30,8 +30,8 @@
 | `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..17`) | `[x]` Stage 1 تکمیل شد |
 | `Core.AiFragrance` | `.agent/blueprint/cores/Core.AiFragrance.md` | `[~]` `THOUGHT_INTAKE_IN_PROGRESS` | `🔒` منوط به تکمیل Thought Intake و تصمیم‌های کاربر |
 | `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[x]` تصمیم‌های `SHK-D01..02` و `ADR-02` تعیین تکلیف شدند | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
-| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[x]` `READY_FOR_CORE_CODING`؛ CAT-D01..14 مصوب | `[x]` Gate 1 توسعهٔ ثبت گروهی تکمیل شد |
-| `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` `READY_FOR_CORE_CODING`؛ INV-D10..12 مصوب | `[x]` Gate 1 توسعهٔ ثبت گروهی پیاده و تست شد |
+| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[x]` CAT-D01..15 مصوب | `[x]` Core برش عملیات؛ ثبت گروهی تکمیل شد |
+| `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` INV-D01..16 مصوب | `[x]` Core آستانه پیاده و تست شد؛ ثبت گروهی تکمیل شد |
 | `Core.Commerce` | `.agent/blueprint/cores/Core.Commerce.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`COM-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
 | `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[x]` `READY_FOR_CORE_CODING`؛ `TRS-D01..08` بسته شد | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
 | `Core.Accounting` | `.agent/blueprint/cores/Core.Accounting.md` | `[x]` `READY_FOR_CORE_CODING`؛ `ACC-D01..09` بسته شد | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
@@ -40,7 +40,7 @@
 
 ## ۲. جدول پیگیری مراحل فیچرها (نقشهٔ دو موجی — رجوع به `SYSTEM_DOMAINS_MAP.md`)
 
-> **جلسهٔ فعال:** `INV-01` و `CAT-01` — Stage 4 برنامه‌ریزی برش ثبت گروهی v2.3؛ تأیید برنامهٔ اجرا و رفع شکاف افزایش موجودی لازم است. `PLT-01` در Stage 4 بدون UI Sign-Off باقی مانده است؛ `AIF-01` در Thought Intake است.
+> **جلسهٔ فعال:** `INV-01` و `CAT-01` — Core برش عملیات مدیریت موجودی تکمیل؛ Stage 2A گردش عملیات در انتظار طراحی و تأیید. Stage 4 ثبت گروهی v2.3 و PLT-01 بدون UI Sign-Off باقی مانده‌اند؛ `AIF-01` در Thought Intake است.
 
 > **توجه معماری:** تصمیم‌های `ADR-01` تا `ADR-04` در `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` تعیین تکلیف شده‌اند؛ محدودهٔ دقیق هر تصمیم در همان سند مرجع است.
 
