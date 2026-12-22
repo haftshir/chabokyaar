@@ -3,6 +3,8 @@ using Core.Catalog.ValueObjects;
 
 namespace Chabokyaar.Application.Modules.Catalog.DTOs;
 
+public sealed record CatalogItemActiveInputDto(Guid ProductId, bool IsActive);
+
 public sealed record ReferenceFragranceDto(long Id, string Name, string Brand, string? ImageKey);
 public sealed record ReferenceFragranceDetailsDto(ReferenceFragranceDto Summary, FragranceSource Source,
     FragranceDetails Details, ImmutableArray<FragranceNote> Notes, ImmutableArray<FragranceAccord> Accords,

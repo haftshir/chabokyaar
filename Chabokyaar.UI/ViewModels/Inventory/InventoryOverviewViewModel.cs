@@ -8,6 +8,8 @@ using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Chabokyaar.UI.Views.Inventory;
+using System.ComponentModel;
 namespace Chabokyaar.UI.ViewModels.Inventory;
 
 public partial class InventoryOverviewViewModel : PageViewModelBase
@@ -17,9 +19,14 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
     [ObservableProperty] private string search = "";
     [ObservableProperty] private string brand = "";
     [ObservableProperty] private CatalogCategoryDto? category;
-    [ObservableProperty] private WarehouseDto? warehouse;
+    private static readonly WarehouseDto AllWarehouses = new(Guid.Empty, "", "همهٔ انبارها", null, false);
+    [ObservableProperty] private WarehouseDto? warehouseFilter = AllWarehouses;
     [ObservableProperty] private IReadOnlyList<CatalogCategoryDto> categories = [];
     [ObservableProperty] private IReadOnlyList<WarehouseDto> warehouses = [];
+    [ObservableProperty] private IReadOnlyList<string> brands = [];
+    public IReadOnlyList<WarehouseDto> WarehouseFilters => [AllWarehouses, .. Warehouses];
+    public WarehouseDto? Warehouse => WarehouseFilter is { Id: var id } && id != Guid.Empty ? WarehouseFilter : null;
+    private bool _brandsLoaded;
     [ObservableProperty] private IReadOnlyList<InventoryRow> rows = [];
     [ObservableProperty] private string pageLabel = "";
     [ObservableProperty] private string pageInput = "۱";
@@ -30,8 +37,25 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
     partial void OnSearchChanged(string value) => Filter();
     partial void OnBrandChanged(string value) => Filter();
     partial void OnCategoryChanged(CatalogCategoryDto? value) => Filter();
-    partial void OnWarehouseChanged(WarehouseDto? value) => Filter();
-    private void Filter() { _page = 1; _debouncer.Invoke(() => _ = ReloadAsync()); }
+    partial void OnWarehouseFilterChanged(WarehouseDto? value) { OnPropertyChanged(nameof(Warehouse)); Filter(); }
+    partial void OnWarehousesChanged(IReadOnlyList<WarehouseDto> value) => OnPropertyChanged(nameof(WarehouseFilters));
+    private void Filter() { ClearSelection(); _page = 1; _debouncer.Invoke(() => _ = ReloadAsync()); }
+    public string SelectionLabel => $"{PersianDigits.FormatNumber(Rows.Count(row => row.IsSelected))} قلم انتخاب شده";
+    public bool HasSelection => Rows.Any(row => row.IsSelected);
+    public bool CanTransfer => HasSelection && Warehouse is not null;
+    public bool AllSelected
+    {
+        get => Rows.Count > 0 && Rows.All(row => row.IsSelected);
+        set { foreach (var row in Rows) row.IsSelected = value; SelectionChanged(); }
+    }
+    private void ClearSelection() => AllSelected = false;
+    private void SelectionChanged()
+    {
+        OnPropertyChanged(nameof(SelectionLabel)); OnPropertyChanged(nameof(HasSelection));
+        OnPropertyChanged(nameof(CanTransfer)); OnPropertyChanged(nameof(AllSelected));
+    }
+    private void RowChanged(object? sender, PropertyChangedEventArgs args)
+    { if (args.PropertyName == nameof(InventoryRow.IsSelected)) SelectionChanged(); }
     [RelayCommand]
     public Task ReloadAsync() => RunSafeAsync(async token =>
     {
@@ -42,10 +66,29 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
             var result = await _session.Query<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>(new(), token);
             if (result.Error is not null) throw new InvalidOperationException(result.Error.Message);
             Warehouses = result.Value ?? [];
+            WarehouseFilter ??= AllWarehouses;
+        }
+        if (!_brandsLoaded)
+        {
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (var page = 1; ; page++)
+            {
+                var catalog = await _session.Query<GetStoreCatalogItemsQuery, PagedResult<CatalogItemDto>>(new(PageNumber: page, PageSize: 200), token);
+                foreach (var item in catalog.Items)
+                    if (!string.IsNullOrWhiteSpace(item.Brand)) names.Add(item.Brand.Trim());
+                if (page * 200 >= catalog.TotalCount || catalog.Items.Count == 0) break;
+            }
+            token.ThrowIfCancellationRequested();
+            Brands = ["", .. names.OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)];
+            _brandsLoaded = true;
         }
         var data = await _session.Query<GetStoreInventoryProductsQuery, PagedResult<StoreInventoryProductDto>>(
-            new(Search, Category?.Id, Brand, Warehouse is null ? [] : [Warehouse.Id], _page, 20), token);
+            new(Search, Category?.Id, string.IsNullOrWhiteSpace(Brand) ? null : Brand.Trim(), Warehouse is null ? [] : [Warehouse.Id], _page, 20), token);
+        token.ThrowIfCancellationRequested();
+        foreach (var row in Rows) row.PropertyChanged -= RowChanged;
         Rows = data.Items.Select(item => new InventoryRow(item)).ToArray();
+        foreach (var row in Rows) row.PropertyChanged += RowChanged;
+        SelectionChanged();
         _total = data.TotalCount; IsEmpty = Rows.Count == 0;
         PageInput = PersianDigits.FormatNumber(_page);
         PageLabel = $"از {PersianDigits.FormatNumber(Math.Max(1, (_total + 19) / 20))} — {PersianDigits.FormatNumber(_total)} قلم";
@@ -59,11 +102,24 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
         PageInput = PersianDigits.FormatNumber(_page);
         return ReloadAsync();
     }
-    [RelayCommand] private async Task AddAsync() { if (_session?.Open(true) == true) await ReloadAsync(); }
-    [RelayCommand] private void ClearFilters() { Search = ""; Brand = ""; Category = null; Warehouse = null; Filter(); }
+    [RelayCommand] private async Task AddAsync() { if (_session?.Open(true) == true) { _brandsLoaded = false; await ReloadAsync(); } }
+    [RelayCommand] private void ClearFilters() { Search = ""; Brand = ""; Category = null; WarehouseFilter = AllWarehouses; Filter(); }
+    public async Task OpenOperationAsync(StockEditorMode mode, InventoryRow? row = null)
+    {
+        if (_session is null || IsBusy || !Loaded) return;
+        var selected = row is null ? Rows.Where(item => item.IsSelected).ToArray() : [row];
+        if (selected.Length == 0 || (mode == StockEditorMode.Transfer && row is null && Warehouse is null)) return;
+        using var editor = new StockOperationViewModel(_session, mode, selected, Warehouses, Warehouse);
+        var window = new StockOperationWindow { DataContext = editor, Owner = System.Windows.Application.Current.MainWindow };
+        if (window.ShowDialog() == true) await ReloadAsync();
+    }
 }
-public sealed record InventoryRow(StoreInventoryProductDto Source)
+public sealed partial class InventoryRow(StoreInventoryProductDto source) : ObservableObject
 {
+    public StoreInventoryProductDto Source { get; } = source;
+    [ObservableProperty] private bool isSelected;
+    public string StatusIcon => Source.Item.IsActive ? "×" : "✓";
+    public string StatusHint => Source.Item.IsActive ? "غیرفعال کردن قلم فعال" : "فعال کردن قلم غیرفعال";
     public string Name => Source.Item.Name;
     public string? Brand => Source.Item.Brand;
     public string Category => Source.Item.Category;

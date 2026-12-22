@@ -14,14 +14,17 @@ using Core.Inventory.Entities;
 using Core.Inventory.Enums;
 using Core.Inventory.Exceptions;
 using Core.SharedKernel;
+using System.Collections.Immutable;
 
 namespace Chabokyaar.Application.Modules.Inventory.Services;
 
 public sealed class StockAlertWorkflows(IInventoryRepository repository, IInventoryCatalogReader catalog, StockWorkflows stocks) :
     ICommandHandler<SaveGroupTransferDraftCommand, InventoryResult<StockDocumentDto>>,
     ICommandHandler<SetStockThresholdCommand, InventoryResult<StockThresholdDto>>,
+    ICommandHandler<SetGroupStockThresholdCommand, InventoryResult<IReadOnlyList<StockThresholdDto>>>,
     ICommandHandler<SetCategoryStockThresholdDefaultCommand, InventoryResult<CategoryStockThresholdDefaultDto>>,
     ICommandHandler<SetCatalogItemActiveCommand, InventoryResult<CatalogItemDto>>,
+    ICommandHandler<SetGroupCatalogItemsActiveCommand, InventoryResult<IReadOnlyList<CatalogItemDto>>>,
     IQueryHandler<GetStockThresholdQuery, InventoryResult<StockThresholdDto>>,
     IQueryHandler<GetInventoryAlertSummaryQuery, InventoryResult<InventoryAlertSummaryDto>>,
     IQueryHandler<GetInventoryAlertProductsQuery, InventoryResult<PagedResult<InventoryAlertProductDto>>>
@@ -39,17 +42,28 @@ public sealed class StockAlertWorkflows(IInventoryRepository repository, IInvent
         Read(state => DescribeThreshold(state, RequireItem(state, query.ProductId), new InventoryLedger(state), Defaults(state)), cancellationToken);
 
     public Task<InventoryResult<StockThresholdDto>> HandleAsync(SetStockThresholdCommand command, CancellationToken cancellationToken = default) =>
-        Write(state =>
+        Write(state => ApplyThreshold(state, new(command.ProductId, command.CustomQuantity, command.IsEnabled)), cancellationToken);
+
+    public Task<InventoryResult<IReadOnlyList<StockThresholdDto>>> HandleAsync(SetGroupStockThresholdCommand command, CancellationToken cancellationToken = default) =>
+        WriteGroup<StockThresholdDto>(state =>
         {
-            var item = RequireItem(state, command.ProductId);
-            var threshold = new StockThreshold(item.Id, Unit(item));
-            if (command.CustomQuantity is < 0)
-                throw new InventoryDomainException("آستانه نمی‌تواند منفی باشد.", "INVENTORY_INVALID_THRESHOLD");
-            if (command.CustomQuantity is { } quantity)
-                threshold.SetCustomQuantity(threshold.Unit == StockUnit.Weighed ? decimal.Round(quantity, 3, MidpointRounding.AwayFromZero) : quantity);
-            var next = state with { Thresholds = state.Thresholds.SetItem(item.Id, new(threshold.CustomQuantity, command.IsEnabled)) };
-            return (next, DescribeThreshold(next, item, new InventoryLedger(next), Defaults(next)));
-        }, cancellationToken);
+            var next = state;
+            var values = ImmutableArray.CreateBuilder<StockThresholdDto>();
+            var seen = new HashSet<Guid>();
+            for (var index = 0; index < command.Lines.Length; index++)
+            {
+                try
+                {
+                    var line = command.Lines[index];
+                    RequireUnique(seen, line.ProductId);
+                    var (updated, value) = ApplyThreshold(next, line);
+                    next = updated;
+                    values.Add(value);
+                }
+                catch (DomainException error) { return (state, Failure<StockThresholdDto>(error, index)); }
+            }
+            return (next, new(values.ToImmutable()));
+        }, command.Lines.IsDefaultOrEmpty, cancellationToken);
 
     public Task<InventoryResult<CategoryStockThresholdDefaultDto>> HandleAsync(SetCategoryStockThresholdDefaultCommand command, CancellationToken cancellationToken = default) =>
         Write(state =>
@@ -69,6 +83,82 @@ public sealed class StockAlertWorkflows(IInventoryRepository repository, IInvent
             else item.Archive();
             return (state, description with { IsActive = item.IsActive });
         }, cancellationToken, completeAtomically: true);
+
+    public Task<InventoryResult<IReadOnlyList<CatalogItemDto>>> HandleAsync(SetGroupCatalogItemsActiveCommand command, CancellationToken cancellationToken = default) =>
+        WriteGroup<CatalogItemDto>(state =>
+        {
+            var seen = new HashSet<Guid>();
+            var items = new List<(CatalogItem Item, bool Original, bool Desired, CatalogItemDto Description)>();
+            var index = 0;
+            try
+            {
+                for (; index < command.Lines.Length; index++)
+                {
+                    var line = command.Lines[index];
+                    RequireUnique(seen, line.ProductId);
+                    var item = RequireItem(state, line.ProductId);
+                    items.Add((item, item.IsActive, line.IsActive, CatalogWorkflows.Describe(state.Catalog, item)));
+                }
+                // Apply deactivations first so validation uses the requested final active set.
+                foreach (var entry in items.Where(entry => !entry.Desired)) entry.Item.Archive();
+                for (index = 0; index < items.Count; index++)
+                    if (items[index].Desired) CatalogItemPolicy.Activate(items[index].Item, state.Catalog.Items);
+                return (state, new(items.Select(entry => entry.Description with { IsActive = entry.Item.IsActive }).ToImmutableArray()));
+            }
+            catch (DomainException error)
+            {
+                RestoreStatuses(state, items);
+                return (state, Failure<CatalogItemDto>(error, index));
+            }
+            catch
+            {
+                RestoreStatuses(state, items);
+                throw;
+            }
+        }, command.Lines.IsDefaultOrEmpty, cancellationToken, completeAtomically: true);
+
+    private static void RestoreStatuses(InventoryState state, List<(CatalogItem Item, bool Original, bool Desired, CatalogItemDto Description)> items)
+    {
+        foreach (var entry in items.Where(entry => !entry.Original)) entry.Item.Archive();
+        foreach (var entry in items.Where(entry => entry.Original)) CatalogItemPolicy.Activate(entry.Item, state.Catalog.Items);
+    }
+
+    private static void RequireUnique(HashSet<Guid> seen, Guid id)
+    {
+        if (!seen.Add(id)) throw new InventoryDomainException("کالا در چند ردیف تکرار شده است.", "INV.DUPLICATE_PRODUCT");
+    }
+
+    private static InventoryResult<IReadOnlyList<T>> Failure<T>(DomainException error, int index) =>
+        new(null, new(error.Code, error.Message), index + 1);
+
+    private async Task<InventoryResult<IReadOnlyList<T>>> WriteGroup<T>(
+        Func<InventoryState, (InventoryState State, InventoryResult<IReadOnlyList<T>> Result)> operation,
+        bool empty, CancellationToken token, bool completeAtomically = false)
+    {
+        if (empty) return new(null, new("INV.EMPTY_GROUP", "حداقل یک کالا انتخاب کنید."));
+        try
+        {
+            StockWorkflows.RequireCatalog(await catalog.ReadAsync(token));
+            return await repository.WriteAsync(state =>
+            {
+                token.ThrowIfCancellationRequested();
+                return operation(state);
+            }, completeAtomically ? CancellationToken.None : token);
+        }
+        catch (DomainException error) { return new(null, new(error.Code, error.Message)); }
+    }
+
+    private static (InventoryState State, StockThresholdDto Value) ApplyThreshold(InventoryState state, StockThresholdInputDto line)
+    {
+        var item = RequireItem(state, line.ProductId);
+        var threshold = new StockThreshold(item.Id, Unit(item));
+        if (line.CustomQuantity is < 0)
+            throw new InventoryDomainException("آستانه نمی‌تواند منفی باشد.", "INVENTORY_INVALID_THRESHOLD");
+        if (line.CustomQuantity is { } quantity)
+            threshold.SetCustomQuantity(threshold.Unit == StockUnit.Weighed ? decimal.Round(quantity, 3, MidpointRounding.AwayFromZero) : quantity);
+        var next = state with { Thresholds = state.Thresholds.SetItem(item.Id, new(threshold.CustomQuantity, line.IsEnabled)) };
+        return (next, DescribeThreshold(next, item, new InventoryLedger(next), Defaults(next)));
+    }
 
     public Task<InventoryResult<InventoryAlertSummaryDto>> HandleAsync(GetInventoryAlertSummaryQuery query, CancellationToken cancellationToken = default) =>
         Read(state =>

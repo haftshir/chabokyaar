@@ -8,6 +8,7 @@ using Chabokyaar.Application;
 using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Modules.Platform.Commands;
 using Chabokyaar.Application.Modules.Platform.DTOs;
+using Chabokyaar.Application.Modules.Platform.Fakes;
 using Chabokyaar.Application.Modules.Platform.Queries;
 using Microsoft.Extensions.DependencyInjection;
 using WpfApp = System.Windows.Application;
@@ -84,7 +85,11 @@ public partial class App : WpfApp
         var services = new ServiceCollection();
         services.AddCoreUIServices();
         services.AddChabokyaarApplication();
-        services.AddChabokyaarInMemoryFakes();
+        var useDemoData = arguments.Contains("--demo", StringComparer.OrdinalIgnoreCase);
+#if DEBUG
+        useDemoData = !arguments.Contains("--empty", StringComparer.OrdinalIgnoreCase);
+#endif
+        services.AddChabokyaarInMemoryFakes(new InMemoryPlatformOptions { RegisteredBusiness = useDemoData });
         services.AddAppShellViewModels();
 
         _provider = services.BuildServiceProvider();

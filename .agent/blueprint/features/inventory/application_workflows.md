@@ -4,6 +4,8 @@
 
 ## پیوست v0.7 — عملیات گروهی اتمیک آستانه و وضعیت
 
+- تحویل Stage 2B: `SetGroupStockThresholdCommand` → `InventoryResult<IReadOnlyList<StockThresholdDto>>` و `SetGroupCatalogItemsActiveCommand` → `InventoryResult<IReadOnlyList<CatalogItemDto>>` در `StockAlertWorkflows` از تراکنش مشترک `IInventoryRepository` استفاده می‌کنند؛ آزمون خطای ردیف دوم، بازگشت در تداخل کد و retry موفق. DI ثبت، رادار 121 قرارداد، Application 22/22، بیلد 0 خطا/هشدار. وضعیت اجرا: `IMPLEMENTED — VERIFIED`.
+
 - وضعیت: `APPROVED — READY FOR STAGE 2B`؛ 2026-12-22. مرجع تأیید صریح کاربر: «انتخاب همه در صفحه جاری باشه . اتمیک باشه . تایید کن تا بتونی وارد Stage 4 باشه تایید میکنم .» و تأیید نهایی «تمام این محدوده و مراحل لازم را تأیید می‌کنم. Application و Stage 4 را کامل پیاده‌سازی کن و تغییرات را اعمال کن».
 - مبنا: v0.6 مصوب، INV-W14/W16، OP-06، ADR-04؛ بدون تغییر قانون Core. v0.6 پیاده شده است؛ فقط تکمیل قرارداد گروهی زیر در Stage 2B مانده است.
 

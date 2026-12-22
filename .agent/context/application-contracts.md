@@ -35,11 +35,12 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (22 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (24 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `SetCatalogItemActiveCommand` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
+| `SetGroupCatalogItemsActiveCommand` | `(ImmutableArray<CatalogItemActiveInputDto> Lines)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
 | `SaveInitialStockCardCommand` | `(Guid BatchId, InitialStockCardDto Card)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `RemoveInitialStockCardCommand` | `(Guid BatchId, Guid CardId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `CommitInitialStockBatchCommand` | `(Guid BatchId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
@@ -53,6 +54,7 @@
 | `PostCountCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveGroupTransferDraftCommand` | `(Guid DocumentId, Guid SourceId, Guid DestinationId, ImmutableArray<TransferQuantityDto> Lines)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
 | `SetStockThresholdCommand` | `(Guid ProductId, decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
+| `SetGroupStockThresholdCommand` | `(ImmutableArray<StockThresholdInputDto> Lines)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
 | `SetCategoryStockThresholdDefaultCommand` | `(Guid CategoryId, StockUnit Unit, decimal Quantity)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
 | `InitializePlatformCommand` | `(record properties)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
 | `SelectFragranceDatabaseCommand` | `(string Path)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
@@ -64,11 +66,12 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (64 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (66 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `PagedResult<T>` | `( IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize)` | `—` | `Common/Results.cs` |
+| `CatalogItemActiveInputDto` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `ReferenceFragranceDto` | `(long Id, string Name, string Brand, string? ImageKey)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `ReferenceFragranceDetailsDto` | `(ReferenceFragranceDto Summary, FragranceSource Source, FragranceDetails Details, ImmutableArray<FragranceNote> Notes, ImmutableArray<FragranceAccord> Accords, ImmutableArray<SimilarFragrance> Similar)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `CatalogItemDto` | `(Guid Id, string Code, string Name, string? Brand, Guid CategoryId, string Category, CatalogUnit Unit, decimal ReplacementPriceRials, bool IsActive, Guid? ProfileId, string? ImageKey)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
@@ -101,6 +104,7 @@
 | `InventoryAlertSummaryDto` | `(int LowStockCount, int OutOfStockCount)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `InventoryAlertProductDto` | `(CatalogItemDto Item, string Group, string CategoryPath, CatalogItemKind Kind, decimal? VolumeMl, PerfumeEdition? Edition, string? Quality, string? Scent, string? PackageType, string? FixativeType, string? Model, decimal TotalQuantity, decimal? EffectiveThreshold, InventoryAlertKind AlertKind)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `TransferQuantityDto` | `(Guid ProductId, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `StockThresholdInputDto` | `(Guid ProductId, decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `CategoryStockThresholdDefaultDto` | `(Guid CategoryId, StockUnit Unit, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `InventoryItemDto` | `(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans, bool IsActive = true)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
 | `InventoryItemsResult` | `(bool Available, ImmutableArray<InventoryItemDto> Items)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |

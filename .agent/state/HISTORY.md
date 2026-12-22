@@ -123,3 +123,8 @@
 - 2026-12-22: Stage 3 عملیات تکمیلی موجودی v3.0: تصمیم‌های OP-01..03 ثبت، موکاپ و پرامپت یکپارچه آماده؛ OP-05/06 و تأیید طرح باز.
 - 2026-12-22: Stage 4 stock operations requested; delivery v0.2 drafted, awaiting OP-05/06 and scoped approval before implementation.
 - 2026-12-22: Recorded explicit user approval of Application v0.7 atomic group thresholds/lifecycle, UI design v3.0 and delivery v0.2; Stage 2B implementation pending, then direct Stage 4 without repeat approval; UI Sign-Off pending.
+- 2026-12-22: Stage 2B v0.7 implemented and verified: atomic group threshold/lifecycle handlers, rollback tests, 22/22 Application tests, 0 warnings/errors, 121 contracts; Stage 4 ready.
+- 2026-12-22: Stage 4 CAT-01/INV-01 v0.2 UI implemented with existing InMemory handlers; rebuild 0 warnings/errors, Core 80/80 and Application 22/22; Desktop review and UI Sign-Off pending.
+- 2026-12-22: Enabled existing InMemory demo inventory for Debug startup; --empty preserves onboarding testing.
+- 2026-12-22: Fixed inventory overview blank brand filter so seeded demo products are visible.
+- 2026-12-22: Added all-warehouses inventory filter and catalog-backed autocomplete brand filter; UI build 0 warnings/errors.

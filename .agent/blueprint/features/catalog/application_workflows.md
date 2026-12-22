@@ -1,6 +1,6 @@
 # فرایندهای Application — CAT-01: برش ثبت گروهی
 
-> پیوست عملیات گروهی تغییر وضعیت: `APPROVED` در 2026-12-22، طبق [گردش مشترک v0.7، INV-W18/INV-A19](../inventory/application_workflows.md). کاربر ثبت اتمیک و تکمیل Application و Stage 4 را صریحاً تأیید کرده است. محدودهٔ Core و گردش‌های v0.1 محفوظ؛ پیاده‌سازی گروهی هنوز مانده است.
+> پیوست عملیات گروهی تغییر وضعیت: `APPROVED — IMPLEMENTED — VERIFIED` در 2026-12-22، طبق [گردش مشترک v0.7، INV-W18/INV-A19](../inventory/application_workflows.md). `SetGroupCatalogItemsActiveCommand` با Handler اتمیک و آزمون rollback پیاده شد؛ محدودهٔ Core و گردش‌های v0.1 محفوظ.
 
 - نسخه: `v0.1`
 - وضعیت: `APPROVED` — محدودهٔ ثبت گروهی و قابلیت‌های خواندن مشترک.

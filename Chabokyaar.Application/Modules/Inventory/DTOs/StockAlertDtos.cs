@@ -14,4 +14,5 @@ public sealed record InventoryAlertProductDto(CatalogItemDto Item, string Group,
     decimal? VolumeMl, PerfumeEdition? Edition, string? Quality, string? Scent, string? PackageType, string? FixativeType,
     string? Model, decimal TotalQuantity, decimal? EffectiveThreshold, InventoryAlertKind AlertKind);
 public sealed record TransferQuantityDto(Guid ProductId, decimal Quantity);
+public sealed record StockThresholdInputDto(Guid ProductId, decimal? CustomQuantity, bool IsEnabled);
 public sealed record CategoryStockThresholdDefaultDto(Guid CategoryId, StockUnit Unit, decimal Quantity);

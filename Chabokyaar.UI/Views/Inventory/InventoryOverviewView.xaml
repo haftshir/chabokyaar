@@ -9,7 +9,7 @@
         <Setter Property="FontSize" Value="{DynamicResource Font.Size.Base}"/>
         <Setter Property="Padding" Value="12,8"/>
         <Setter Property="MinHeight" Value="48"/>
-        <Setter Property="HorizontalContentAlignment" Value="Right"/>
+        <Setter Property="HorizontalContentAlignment" Value="Left"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Surface2}"/></Trigger>
@@ -23,24 +23,50 @@
 <Grid Margin="0,0,0,16">
 <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
 <StackPanel Margin="4"><TextBlock Text="نام کالا"/><TextBox Style="{StaticResource Input.Text}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/></StackPanel>
-<StackPanel Grid.Column="1" Margin="4"><TextBlock Text="برند"/><TextBox Style="{StaticResource Input.Text}" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/></StackPanel>
+<StackPanel Grid.Column="1" Margin="4"><TextBlock Text="برند"/><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding Brands}" IsEditable="True" IsTextSearchEnabled="True" Text="{Binding Brand, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,0"/></StackPanel>
 <StackPanel Grid.Column="2" Margin="4"><TextBlock Text="دسته"/><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Name" Margin="0,4,0,0"/></StackPanel>
-<StackPanel Grid.Column="3" Margin="4"><TextBlock Text="انبار"/><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding Warehouses}" SelectedItem="{Binding Warehouse}" DisplayMemberPath="Name" Margin="0,4,0,0"/></StackPanel>
+<StackPanel Grid.Column="3" Margin="4"><TextBlock Text="انبار"/><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding WarehouseFilters}" SelectedItem="{Binding WarehouseFilter, Mode=TwoWay}" DisplayMemberPath="Name" Margin="0,4,0,0"/></StackPanel>
 <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Bottom"><Button Style="{StaticResource Button.Icon}" ToolTip="پاک کردن فیلتر" AutomationProperties.Name="پاک کردن فیلتر" Command="{Binding ClearFiltersCommand}" Margin="4" MinWidth="40" MinHeight="40"><Path Data="{StaticResource Icon.ClearFilter}" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource Text2}" StrokeThickness="1.8"/></Button><Button Style="{StaticResource Button.Icon}" ToolTip="تازه‌خوانی" AutomationProperties.Name="تازه‌خوانی" Command="{Binding ReloadCommand}" Margin="4" MinWidth="40" MinHeight="40"><Path Data="{StaticResource Icon.Refresh}" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource Text2}" StrokeThickness="1.8"/></Button><Button Content="تعریف محصول" Command="{Binding AddCommand}" Style="{StaticResource Button.Primary}" Margin="4"/></StackPanel>
 </Grid>
-<StackPanel Grid.Row="1"><TextBlock Text="در حال دریافت اطلاعات…" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" Margin="4"/><StackPanel Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" Background="{DynamicResource DangerSoft}" Margin="4"><TextBlock Text="{Binding Error.What}" TextWrapping="Wrap"/><TextBlock Text="{Binding Error.Why}" TextWrapping="Wrap"/><TextBlock Text="{Binding Error.ActionHint}" TextWrapping="Wrap"/></StackPanel><TextBlock Text="کالایی یافت نشد." Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"/></StackPanel>
+<StackPanel Grid.Row="1"><TextBlock Text="در حال دریافت اطلاعات…" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" Margin="4"/><StackPanel Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" Background="{DynamicResource DangerSoft}" Margin="4"><TextBlock Text="{Binding Error.What}" TextWrapping="Wrap"/><TextBlock Text="{Binding Error.Why}" TextWrapping="Wrap"/><TextBlock Text="{Binding Error.ActionHint}" TextWrapping="Wrap"/><Button Content="تلاش مجدد" Command="{Binding ReloadCommand}" Style="{StaticResource Button.Secondary}" HorizontalAlignment="Right"/></StackPanel><TextBlock Text="کالایی یافت نشد." Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"/>
+<StackPanel Orientation="Horizontal" Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}" Margin="0,4,0,8" IsEnabled="{Binding Loaded}">
+<TextBlock Text="{Binding SelectionLabel}" Style="{StaticResource Text.TabularNumber}" VerticalAlignment="Center" Margin="8"/>
+<Button Content="انتقال گروهی" Tag="Transfer" Click="OnOperation" IsEnabled="{Binding CanTransfer}" Style="{StaticResource Button.Secondary}" Margin="4"/>
+<Button Content="ضایعات" Tag="Loss" Click="OnOperation" Style="{StaticResource Button.Secondary}" Margin="4"/>
+<Button Content="آستانه" Tag="Threshold" Click="OnOperation" Style="{StaticResource Button.Secondary}" Margin="4"/>
+<Button Content="تغییر وضعیت" Tag="Status" Click="OnOperation" Style="{StaticResource Button.Secondary}" Margin="4"/>
+</StackPanel></StackPanel>
 <Border Grid.Row="2" Style="{StaticResource GridHost}" HorizontalAlignment="Stretch">
     <DataGrid Style="{StaticResource GridBase}" ColumnHeaderStyle="{StaticResource InventoryColumnHeader}"
-              ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True"
-              HorizontalAlignment="Stretch" ColumnWidth="*" HorizontalScrollBarVisibility="Auto">
+              ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" IsEnabled="{Binding Loaded}"
+              HorizontalAlignment="Stretch"  ColumnWidth="*" HorizontalScrollBarVisibility="Auto">
         <DataGrid.Columns>
-            <DataGridTextColumn Header="نام" Binding="{Binding Name}" Width="2*" MinWidth="144"/>
+            <DataGridTemplateColumn Width="48" CanUserSort="False">
+                <DataGridTemplateColumn.HeaderTemplate><DataTemplate><CheckBox ToolTip="انتخاب همه در صفحه جاری" IsChecked="{Binding DataContext.AllSelected, RelativeSource={RelativeSource AncestorType=DataGrid}, Mode=TwoWay}"/></DataTemplate></DataGridTemplateColumn.HeaderTemplate>
+                <DataGridTemplateColumn.CellTemplate><DataTemplate><CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn Header="نام" Binding="{Binding Name}" Width="2*" MinWidth="144" />
             <DataGridTextColumn Header="برند" Binding="{Binding Brand}" Width="1.2*" MinWidth="104"/>
             <DataGridTextColumn Header="دسته" Binding="{Binding Category}" Width="1.2*" MinWidth="104"/>
             <DataGridTextColumn Header="مقدار" Binding="{Binding Quantity}" Width="0.8*" MinWidth="80" ElementStyle="{StaticResource Text.TabularNumber}"/>
             <DataGridTextColumn Header="واحد" Binding="{Binding Unit}" Width="0.8*" MinWidth="80"/>
-            <DataGridTextColumn Header="میانگین قیمت خرید" Binding="{Binding Average}" Width="1.5*" MinWidth="160" ElementStyle="{StaticResource Text.TabularNumber}"/>
-            <DataGridTextColumn Header="قیمت جایگزینی" Binding="{Binding Replacement}" Width="1.5*" MinWidth="144" ElementStyle="{StaticResource Text.TabularNumber}"/>
+            <DataGridTextColumn Header="میانگین قیمت خرید" Binding="{Binding Average}" Width="1.3*" MinWidth="120" ElementStyle="{StaticResource Text.TabularNumber}"/>
+            <DataGridTextColumn Header="قیمت جایگزینی" Binding="{Binding Replacement}" Width="1.3*" MinWidth="120" ElementStyle="{StaticResource Text.TabularNumber}"/>
+            <DataGridTemplateColumn Header="عملیات" Width="136" CanUserSort="False">
+                <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{Binding StatusIcon}" ToolTip="{Binding StatusHint}" Tag="Status" Click="OnRowOperation" Style="{StaticResource Button.Icon.Small}" MinWidth="32" MinHeight="32" Margin="4"/>
+                        <Button Content="⇄" ToolTip="انتقال" Tag="Transfer" Click="OnRowOperation" Style="{StaticResource Button.Icon.Small}" MinWidth="32" MinHeight="32" Margin="4"/>
+                        <Button ToolTip="عملیات بیشتر" Click="OnMore" Style="{StaticResource Button.Icon.Small}" MinWidth="32" MinHeight="32" Margin="4">
+                            <Path Data="{StaticResource Icon.More}" Stroke="{DynamicResource Text2}" StrokeThickness="2" Width="16" Height="16" Stretch="Uniform"/>
+                            <Button.ContextMenu><ContextMenu>
+                                <MenuItem Header="ضایعات" Tag="Loss" Click="OnMenuOperation"/>
+                                <MenuItem Header="آستانه" Tag="Threshold" Click="OnMenuOperation"/>
+                            </ContextMenu></Button.ContextMenu>
+                        </Button>
+                    </StackPanel>
+                </DataTemplate></DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
         </DataGrid.Columns>
     </DataGrid>
 </Border>

@@ -1,6 +1,24 @@
 # نقشهٔ پیاده‌سازی فیچر — INV-01: موجودی انبار
 
-> وضعیت فعال 2026-12-22: v0.7 (Stage 2B) و v3.0/v0.2 (Stage 4) تأیید شده‌اند؛ هیچ قرارداد یا UI جدید این برش هنوز تحویل نشده است. پس از تکمیل و آزمون دو فرمان گروهی اتمیک INV-W17/W18، ثبت DI و رادار، نما/VM موجودی و دیالوگ‌ها را مطابق [برنامهٔ اجرا](ui_delivery.md) تکمیل و مسیرهای واقعی، قراردادها و آزمون‌ها را در همین نقشه ثبت کن. UI Sign-Off مستقل باقی است.
+> وضعیت فعال 2026-12-22: Stage 4 v3.0/v0.2 پیاده شد؛ بازبینی عملی UI و UI Sign-Off مستقل باقی است.
+
+- دادهٔ بازبینی: `Chabokyaar.UI/App.xaml.cs` → `InMemoryPlatformOptions.RegisteredBusiness` → `InMemoryInventoryRepository` (۵ کالا و ۵ انبار نمونه در Debug؛ `--empty` برای شروع خالی).
+- `InventoryOverviewViewModel.ReloadAsync`: برند خالی به null تبدیل می‌شود تا فهرست نمونه بدون فیلتر برند خوانده شود.
+- `WarehouseFilters` و `WarehouseFilter`: گزینهٔ همهٔ انبارها فقط در فیلتر؛ `GetStoreCatalogItemsQuery` برای همهٔ برندهای کاتالوگ در ComboBox با تکمیل خودکار.
+
+| مسیر عملیات Stage 4 | View → ViewModel | قرارداد |
+|---|---|---|
+| انتخاب تکی و گروهی در inventory/overview | `InventoryOverviewView.xaml` → `InventoryOverviewViewModel.OpenOperationAsync` → `StockOperationWindow.xaml` | `GetStoreInventoryProductsQuery` |
+| انتقال | `StockOperationViewModel.LoadAsync/SaveAsync` | `GetInventoryBalancesQuery`، `SaveGroupTransferDraftCommand`، `PostStockDocumentCommand` |
+| ضایعات | همان فرم و SaveAsync | `SaveStockDraftCommand` (Loss)، `PostStockDocumentCommand` |
+| آستانه و وضعیت | همان فرم و SaveAsync | `GetStockThresholdQuery`، `SetGroupStockThresholdCommand`، `SetGroupCatalogItemsActiveCommand` |
+
+اتصال به Handlerهای موجود از طریق `InitialStockSession`؛ گروه تک‌عضوی نیز از همان قرارداد اتمیک استفاده می‌کند. بیلد UI صفر خطا/هشدار؛ Core 80/80، Application 22/22؛ بازبینی Desktop انجام نشده است.
+
+| گردش | قرارداد و DTO | Handler/پورت/Fake | آزمون و نتیجه |
+|---|---|---|---|
+| INV-W17 | `Modules/Inventory/Commands/StockAlertCommands.cs`: `SetGroupStockThresholdCommand`؛ `DTOs/StockAlertDtos.cs`: `StockThresholdInputDto`, `StockThresholdDto` | `Modules/Inventory/Services/StockAlertWorkflows.cs`، `IInventoryRepository.WriteAsync`، `InMemoryInventoryRepository`، ثبت DI | `StockAlertWorkflowTests.GroupThresholdFailurePreservesAllSettingsAndRetryCommits` موفق |
+| INV-W18 | `Modules/Catalog/Commands/CatalogItemCommands.cs`: `SetGroupCatalogItemsActiveCommand`؛ `DTOs/CatalogDtos.cs`: `CatalogItemActiveInputDto`, `CatalogItemDto` | `StockAlertWorkflows`، تراکنش مشترک و بازگردانی وضعیت، ثبت DI | `StockAlertWorkflowTests.GroupLifecycleRollsBackEarlierActivationWhenLaterCodeConflicts` موفق |
 
 - محدوده: هستهٔ انبار و گردش‌های Application در نسخهٔ مصوب `v0.4`.
 - وضعیت نقشه: `IN PROGRESS — STAGE 4`؛ بسته‌های v0.4 و v0.5 ثبت گروهی؛ UI ثبت گروهی متصل به InMemory، بازبینی بصری و زیرساخت در انتظارند.

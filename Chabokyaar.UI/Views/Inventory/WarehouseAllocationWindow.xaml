@@ -8,7 +8,7 @@
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" Loaded="OnLoaded">
     <StackPanel>
         <Border Padding="24,16" Background="{DynamicResource Surface}">
-            <DockPanel><TextBlock DockPanel.Dock="Left" Text="{Binding ProductTitle}" Foreground="{DynamicResource Text2}"/><TextBlock Text="افزودن موجودی" FontWeight="Bold" FontSize="{DynamicResource Font.Size.Lg}"/></DockPanel>
+            <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding ProductTitle}" Foreground="{DynamicResource Text2}"/><TextBlock Text="افزودن موجودی" FontWeight="Bold" FontSize="{DynamicResource Font.Size.Lg}"/></DockPanel>
         </Border>
         <StackPanel Margin="24">
             <comp:FormField Label="انبار" IsRequired="True" Margin="0,0,0,16">

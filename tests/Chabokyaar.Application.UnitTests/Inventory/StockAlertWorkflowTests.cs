@@ -6,6 +6,11 @@ using Chabokyaar.Application.Modules.Inventory.Commands;
 using Chabokyaar.Application.Modules.Inventory.DTOs;
 using Chabokyaar.Application.Modules.Inventory.Fakes;
 using Chabokyaar.Application.Modules.Inventory.Queries;
+using Chabokyaar.Application.Modules.Inventory.Ports;
+using Core.Catalog.Entities;
+using Core.Catalog.Services;
+using Core.Catalog.ValueObjects;
+using Core.SharedKernel;
 using Core.Inventory.Enums;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +18,64 @@ namespace Chabokyaar.Application.UnitTests.Inventory;
 
 public sealed class StockAlertWorkflowTests
 {
+    [Fact]
+    public async Task GroupThresholdFailurePreservesAllSettingsAndRetryCommits()
+    {
+        using var services = Build();
+        var rows = await Products(services);
+        var first = rows[0].Item.Id;
+        var second = rows[1].Item.Id;
+        var before = (await Query<GetStockThresholdQuery, StockThresholdDto>(services, new(first))).Value;
+        var rejected = await Command<SetGroupStockThresholdCommand, IReadOnlyList<StockThresholdDto>>(services,
+            new([new(first, 0, false), new(second, -1, true)]));
+        Assert.Equal(2, rejected.Line);
+        Assert.Null(rejected.Value);
+        Assert.Equal(before, (await Query<GetStockThresholdQuery, StockThresholdDto>(services, new(first))).Value);
+        var command = new SetGroupStockThresholdCommand([new(first, 0, false), new(second, 3, true)]);
+        var applied = await Command<SetGroupStockThresholdCommand, IReadOnlyList<StockThresholdDto>>(services, command);
+        Assert.Null(applied.Error);
+        Assert.Equal(2, applied.Value!.Count);
+        Assert.Equal(0m, applied.Value[0].CustomQuantity);
+        Assert.False(applied.Value[0].IsEnabled);
+        var retry = await Command<SetGroupStockThresholdCommand, IReadOnlyList<StockThresholdDto>>(services, command);
+        Assert.Equal(applied.Value.ToArray(), retry.Value!.ToArray());
+    }
+
+    [Fact]
+    public async Task GroupLifecycleRollsBackEarlierActivationWhenLaterCodeConflicts()
+    {
+        using var services = Build();
+        var repository = services.GetRequiredService<IInventoryRepository>();
+        var rows = await Products(services);
+        var first = rows[0].Item.Id;
+        var second = rows[1].Item.Id;
+        await Command<SetCatalogItemActiveCommand, CatalogItemDto>(services, new(second, false));
+        var conflict = await repository.WriteAsync(state =>
+        {
+            var archived = state.Catalog.Items.Single(item => item.Id == second);
+            var categories = CatalogCategoryTree.CreateDefault();
+            var category = categories.Categories.Single(item => item.Title == "شیشه");
+            var item = CatalogItemPolicy.Create("شیشه آزمایشی", category.Id, categories,
+                CatalogItemSpecification.Bottle(75), Money.FromRials(1000), state.Catalog.Items);
+            Assert.Equal(archived.Code, item.Code);
+            return (state with { Catalog = state.Catalog with { Items = state.Catalog.Items.Add(item) } }, item.Id);
+        }, CancellationToken.None);
+        await Command<SetCatalogItemActiveCommand, CatalogItemDto>(services, new(first, false));
+        var before = (await Query<GetStockThresholdQuery, StockThresholdDto>(services, new(first))).Value;
+        var command = new SetGroupCatalogItemsActiveCommand([new(first, true), new(second, true)]);
+        var rejected = await Command<SetGroupCatalogItemsActiveCommand, IReadOnlyList<CatalogItemDto>>(services, command);
+        Assert.Equal(2, rejected.Line);
+        Assert.Equal("CATALOG_CODE_IN_USE", rejected.Error?.Code);
+        Assert.Null(rejected.Value);
+        Assert.Equal(before, (await Query<GetStockThresholdQuery, StockThresholdDto>(services, new(first))).Value);
+        Assert.False((await Query<GetStockThresholdQuery, StockThresholdDto>(services, new(second))).Value!.IsProductActive);
+        var corrected = new SetGroupCatalogItemsActiveCommand([new(first, true), new(second, true), new(conflict, false)]);
+        var applied = await Command<SetGroupCatalogItemsActiveCommand, IReadOnlyList<CatalogItemDto>>(services, corrected);
+        Assert.Null(applied.Error);
+        Assert.Equal(new[] { true, true, false }, applied.Value!.Select(item => item.IsActive).ToArray());
+        var retry = await Command<SetGroupCatalogItemsActiveCommand, IReadOnlyList<CatalogItemDto>>(services, corrected);
+        Assert.Equal(applied.Value!.ToArray(), retry.Value!.ToArray());
+    }
     [Fact]
     public async Task HubCountsAndDetailsAreDisjointAndFollowChangesToStockAndLifecycle()
     {
