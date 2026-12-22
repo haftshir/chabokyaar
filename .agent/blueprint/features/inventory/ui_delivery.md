@@ -1,6 +1,8 @@
 # برنامهٔ Stage 4 — ثبت گروهی CAT-01 و INV-01
 
-## برنامهٔ اجرای مدیریت انبار و انبارگردانی v0.3 (APPROVED — IMPLEMENTATION NOT STARTED)
+## برنامهٔ اجرای مدیریت انبار و انبارگردانی v0.3 (APPROVED — AWAITING USER UI REVIEW)
+
+- نتیجهٔ اجرا 2026-12-22: دو نمای مدیریت انبار و انبارگردانی و ViewModelهای متناظر ثبت و به Application v0.8 و InMemory موجود متصل شدند؛ فهرست و فرم انبار، پیش‌فرض‌ها، تغییر وضعیت، اسناد شمارش، شمارش و بازبینی، پرکردن صفحه، قلم بدون مانده و ثبت قطعی. Core 80/80 و Application 24/24 موفق؛ بیلد UI بدون خطا/هشدار و کاتالوگ منابع همگام. بازبینی بصری Desktop و UI Sign-Off این برش همچنان باز است.
 
 - ورودی: طراحی v4.2 تأییدشده و `warehouse_stocktake_mockup.html`؛ Application v0.8 پیاده و آزموده شد (104 تست موفق).
 - اتصال اجرایی: مدیریت با `GetWarehousesQuery()`، `SaveWarehouseCommand` و `SetWarehouseDefaultsCommand`؛ انتخابگرهای عملیات با `GetWarehousesQuery(ActiveOnly: true)`؛ شمارش با `ReviewCountQuery(SearchTerm: ...)`، `GetCountSummaryQuery`، `FillUncountedPageCommand` با شناسه‌های صفحهٔ جاری، `SaveCountLineCommand` و `PostCountCommand`؛ انتخاب قلم بدون مانده با `GetStoreCatalogItemsQuery`.

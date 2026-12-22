@@ -61,12 +61,11 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
     {
         if (_session is null) return;
         if (Categories.Count == 0) Categories = await _session.Query<GetCatalogCategoriesQuery, IReadOnlyList<CatalogCategoryDto>>(new(), token);
-        if (Warehouses.Count == 0)
         {
-            var result = await _session.Query<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>(new(), token);
+            var result = await _session.Query<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>(new(ActiveOnly: true), token);
             if (result.Error is not null) throw new InvalidOperationException(result.Error.Message);
             Warehouses = result.Value ?? [];
-            WarehouseFilter ??= AllWarehouses;
+            if (WarehouseFilter is null || (WarehouseFilter.Id != Guid.Empty && !Warehouses.Any(item => item.Id == WarehouseFilter.Id))) WarehouseFilter = AllWarehouses;
         }
         if (!_brandsLoaded)
         {

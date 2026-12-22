@@ -71,7 +71,7 @@ public partial class InitialStockCardViewModel : PageViewModelBase, IDirtyState
         var all = await _session.Query<GetCatalogCategoriesQuery, IReadOnlyList<CatalogCategoryDto>>(new(), token);
         Categories = all.Where(category => !all.Any(child => child.ParentId == category.Id)).ToArray();
         OnPropertyChanged(nameof(DeodorantCategories));
-        var result = await _session.Query<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>(new(), token);
+        var result = await _session.Query<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>(new(ActiveOnly: true), token);
         if (result.Error is not null) { Error = new("خواندن انبارها", result.Error.Message, "تلاش مجدد"); return; }
         Warehouses = result.Value ?? [];
         foreach (var variant in Variants) { variant.AttachWarehouses(Warehouses); variant.RestoreType(Categories); }
