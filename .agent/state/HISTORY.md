@@ -118,3 +118,5 @@
 - [2026-12-22] Stage 4 CAT-01/INV-01: inventory grid proportional stretch widths, nullable price formatting, replacement-price contract gap recorded; UI build 0 errors/warnings, 93 tests passed.
 - [2026-12-22] CAT-01/INV-01 operations slice: collective threshold scope and drag multi-selection captured; CAT-D15 and INV-D14..16 await user decisions before Core coding.
 - [2026-12-22] CAT-01/INV-01 operations Core: CAT-D15 and INV-D13..16 approved, threshold policy implemented, 80 Core and 17 Application tests passed; Core build 0 errors/warnings; next Stage 2A.
+- [2026-12-22] Stage 2A INV-01/CAT-01 draft v0.6: group transfer, loss, thresholds, lifecycle, Hub low/zero counts and detail queries; INV-A13..15 and scope approval pending.
+- [2026-12-22] Stage 2B v0.6 operations and stock alerts implemented; 20 Application tests passed, build 0 errors/warnings, 117 contracts synchronized; ready for Stage 3.

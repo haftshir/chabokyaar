@@ -55,6 +55,11 @@ public sealed class StockWorkflows(IInventoryRepository repository, IInventoryCa
                             posting.Line.ProductId == line.ProductId)?.Unit
                           ?? throw new InventoryDomainException("حرکت اصلی این کالا پیدا نشد.", "INV.MOVEMENT_NOT_FOUND")
                         : RequireItem(products, line.ProductId).Unit;
+                    if (draft.Operation == StockOperation.Sale && !(state.Catalog.Items.FirstOrDefault(item => item.Id == line.ProductId)?.IsActive
+                        ?? RequireItem(products, line.ProductId).IsActive))
+                        throw new InventoryDomainException("قلم غیرفعال قابل فروش نیست.", "CATALOG_ITEM_ARCHIVED");
+                    if (draft.Operation is StockOperation.Transfer or StockOperation.Loss && unit == Core.Inventory.Enums.StockUnit.Weighed)
+                        resolved = resolved with { Quantity = decimal.Round(resolved.Quantity, 3, MidpointRounding.AwayFromZero) };
                     var posting = new InventoryPosting(Guid.NewGuid(), unit, draft.Operation, resolved, at);
                     ledger.Apply(posting);
                     postings.Add(posting);

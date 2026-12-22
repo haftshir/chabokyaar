@@ -30,7 +30,7 @@ public sealed class CatalogInventoryReader(ICatalogRepository repository, InMemo
         if (!options.CatalogAvailable) return new(false, []);
         var state = await repository.ReadAsync(cancellationToken);
         return new(true, state.Items.Select(item => new InventoryItemDto(item.Id, item.Title,
-            item.Unit == CatalogUnit.Counted ? StockUnit.Counted : StockUnit.Weighed, item.ReplacementPrice.Rials / 10m)).ToImmutableArray());
+            item.Unit == CatalogUnit.Counted ? StockUnit.Counted : StockUnit.Weighed, item.ReplacementPrice.Rials / 10m, item.IsActive)).ToImmutableArray());
     }
     public async Task<int?> CountAsync(CancellationToken token) => options.CatalogAvailable ? (await repository.ReadAsync(token)).Items.Length : null;
 }

@@ -3,9 +3,9 @@
 > این فایل نقطهٔ شروع ایجنت است. مسیر مرحله‌ها را از `AGENTS.md` ریشهٔ پروژه بخوان. پس از هر تسک این فایل را به‌روز کن و زیر ۴۰ خط نگه دار.
 
 ## ۱. موقعیت فعال
-- **مرحله:** `Stage 2A — Application Workflow Design`؛ Core برش عملیات مدیریت موجودی و آستانه تکمیل شد؛ برش ثبت گروهی Stage 4 v2.3/v0.1 محفوظ و UI Sign-Off آن باز است.
+- **مرحله:** `Stage 3 — UI UX Creation`؛ Application v0.6 تکمیل و تست شد؛ برش ثبت گروهی Stage 4 v2.3/v0.1 محفوظ و UI Sign-Off آن باز است.
 - **Feature فعال:** `CAT-01` و `INV-01` برای عملیات مدیریت موجودی؛ انتخاب چند قلم و انتقال گروهی در Stage 3 طراحی خواهد شد.
-- **دامنهٔ فعال:** Catalog و Inventory؛ CAT-D15 و INV-D13..16 مصوب و Core آستانه پیاده؛ ۸۰ تست Core و ۱۷ Application موفق، بیلد صفر خطا/هشدار. گام بعد طراحی و تأیید گردش عملیات در Stage 2A.
+- **دامنهٔ فعال:** Catalog و Inventory؛ `inventory/application_workflows.md v0.6` مصوب و پیاده؛ Application 20/20، بیلد صفر خطا/هشدار، رادار 117 قرارداد؛ گام بعد طراحی ستون عملیات، انتخاب گروهی، فرم‌ها و دو باکس و فهرست Hub.
 - **مسیر نیازمندی‌ها:** [تصمیم‌نامهٔ Catalog](../blueprint/cores/Core.Catalog.md)، [تصمیم‌نامهٔ Inventory](../blueprint/cores/Core.Inventory.md)، [پیش‌نویس ثبت گروهی](../blueprint/features/inventory/initial_stock_batch.md) و [مسیر اجرا و پرامپت‌ها](../blueprint/features/inventory/initial_stock_delivery.md).
 - **زمینهٔ موقتاً کنار گذاشته‌شده:** `PLT-01` در Stage 4؛ UI Sign-Off هنوز ثبت نشده است. به درخواست کاربر فعلاً Stage 4 فیچرهای دیگر آغاز نمی‌شود تا ساخت فیچرها تثبیت شود.
 - **زمینهٔ تکمیل‌شده:** Core و Application برای `PLT-01` پیاده و تست شده‌اند؛ طراحی UI تأیید و پیاده‌سازی Stage 4 آغاز شده است. Infrastructure در انتظار UI Sign-Off است.

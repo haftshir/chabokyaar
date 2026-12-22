@@ -5,7 +5,7 @@ using Chabokyaar.Application.Modules.Catalog.Ports;
 
 namespace Chabokyaar.Application.Modules.Inventory.Ports;
 
-public sealed record InventoryItemDto(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans);
+public sealed record InventoryItemDto(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans, bool IsActive = true);
 public sealed record InventoryItemsResult(bool Available, ImmutableArray<InventoryItemDto> Items);
 
 public interface IInventoryCatalogReader
@@ -25,6 +25,8 @@ public sealed record InventoryState(
     ImmutableDictionary<Guid, WarehouseDefaultsDto> SetupOperations)
 {
     public CatalogState Catalog { get; init; } = CatalogState.Empty;
+    public ImmutableDictionary<Guid, StockThresholdSettingsDto> Thresholds { get; init; } = ImmutableDictionary<Guid, StockThresholdSettingsDto>.Empty;
+    public ImmutableDictionary<(Guid CategoryId, StockUnit Unit), decimal> ThresholdCategoryDefaults { get; init; } = ImmutableDictionary<(Guid, StockUnit), decimal>.Empty;
     public ImmutableDictionary<Guid, InitialStockBatchResult> InitialStockBatches { get; init; } = ImmutableDictionary<Guid, InitialStockBatchResult>.Empty;
     public static InventoryState Empty { get; } = new(
         ImmutableDictionary<Guid, WarehouseDto>.Empty, new(null, null),

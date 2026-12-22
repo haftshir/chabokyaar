@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (20 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (23 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -25,6 +25,9 @@
 | `GetInventoryBalancesQuery` | `(Guid? WarehouseId = null, Guid? ProductId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetStockMovementsQuery` | `(Guid ProductId, Guid? WarehouseId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetReplacementReportQuery` | `(Guid? WarehouseId = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
+| `GetStockThresholdQuery` | `(Guid ProductId)` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
+| `GetInventoryAlertSummaryQuery` | `()` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
+| `GetInventoryAlertProductsQuery` | `(InventoryAlertKind Kind, int PageNumber = 1, int PageSize = 20, string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null)` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
 | `GetStartupStatusQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
 | `GetCurrentSessionQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
 | `GetPlatformDashboardQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
@@ -32,10 +35,11 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (18 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (22 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
+| `SetCatalogItemActiveCommand` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
 | `SaveInitialStockCardCommand` | `(Guid BatchId, InitialStockCardDto Card)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `RemoveInitialStockCardCommand` | `(Guid BatchId, Guid CardId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `CommitInitialStockBatchCommand` | `(Guid BatchId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
@@ -47,6 +51,9 @@
 | `StartCountCommand` | `(Guid DocumentId, Guid WarehouseId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveCountLineCommand` | `(Guid DocumentId, CountLineInputDto Line, bool Recount = false)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `PostCountCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
+| `SaveGroupTransferDraftCommand` | `(Guid DocumentId, Guid SourceId, Guid DestinationId, ImmutableArray<TransferQuantityDto> Lines)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
+| `SetStockThresholdCommand` | `(Guid ProductId, decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
+| `SetCategoryStockThresholdDefaultCommand` | `(Guid CategoryId, StockUnit Unit, decimal Quantity)` | `—` | `Modules/Inventory/Commands/StockAlertCommands.cs` |
 | `InitializePlatformCommand` | `(record properties)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
 | `SelectFragranceDatabaseCommand` | `(string Path)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
 | `CompleteOnboardingCommand` | `(BusinessProfileInputDto Business, WarehouseSetupInputDto Warehouse, TreasurySetupInputDto Treasury, AdminSetupInputDto Administrator, LogoInputDto? Logo = null)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
@@ -57,7 +64,7 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (58 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (64 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -89,7 +96,13 @@
 | `InventoryBalanceDto` | `(Guid ProductId, string Name, StockUnit Unit, decimal Quantity, decimal? AverageUnitCostTomans, Guid? WarehouseId)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `MovementDto` | `(Guid Id, Guid ProductId, StockMovementKind Kind, Guid? WarehouseSourceId, Guid? WarehouseDestinationId, decimal Quantity, decimal? UnitCostTomans, DateTimeOffset PostedAt, Guid? ReversesMovementId, StockReversalStatus ReversalStatus, StockLossReason? LossReason, string? Description)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `ReplacementReportDto` | `(int ProductTypes, IReadOnlyDictionary<StockUnit, decimal> AmountsByUnit, decimal PricedValueTomans, IReadOnlyList<Guid> UnpricedProducts)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
-| `InventoryItemDto` | `(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
+| `StockThresholdSettingsDto` | `(decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `StockThresholdDto` | `(Guid ProductId, StockUnit Unit, decimal? CustomQuantity, decimal? DefaultQuantity, decimal? EffectiveQuantity, ThresholdSource Source, bool IsEnabled, bool IsProductActive, decimal TotalQuantity, bool IsLowStock)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `InventoryAlertSummaryDto` | `(int LowStockCount, int OutOfStockCount)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `InventoryAlertProductDto` | `(CatalogItemDto Item, string Group, string CategoryPath, CatalogItemKind Kind, decimal? VolumeMl, PerfumeEdition? Edition, string? Quality, string? Scent, string? PackageType, string? FixativeType, string? Model, decimal TotalQuantity, decimal? EffectiveThreshold, InventoryAlertKind AlertKind)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `TransferQuantityDto` | `(Guid ProductId, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `CategoryStockThresholdDefaultDto` | `(Guid CategoryId, StockUnit Unit, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `InventoryItemDto` | `(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans, bool IsActive = true)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
 | `InventoryItemsResult` | `(bool Available, ImmutableArray<InventoryItemDto> Items)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
 | `StartupStatusDto` | `(bool IsRegistered, string FragranceDatabasePath, DependencyHealth FragranceDatabaseHealth, StartupDestination Destination, OnboardingStep? NextOnboardingStep, string? DefaultUsername = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `InitializationResult` | `(StartupStatusDto Startup, DependencyHealth PocketBaseHealth, AppError? Error)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
@@ -122,11 +135,13 @@
 
 ---
 
-## ۴. شمارش‌ها (`Enums`) (6 مورد)
+## ۴. شمارش‌ها (`Enums`) (8 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `StockOperation` | `Opening \| Purchase \| Sale \| Transfer \| Loss \| Reverse` | `enum` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `InventoryAlertKind` | `LowStock \| OutOfStock` | `enum` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
+| `ThresholdSource` | `None \| Unit \| Category \| Custom` | `enum` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `StartupDestination` | `SelectFragranceDatabase \| Onboarding \| SignIn` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `OnboardingStep` | `BusinessProfile \| Warehouse \| Treasury \| Administrator \| Finalize \| Complete` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `AccountingSetupStatus` | `NotPrepared \| SampleOnly` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
