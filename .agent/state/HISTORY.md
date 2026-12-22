@@ -105,3 +105,6 @@
 - 2026-12-22: B07..09 approved; CAT-D10 revised for Flat notes, Core reconciliation pending; reusable Application capabilities proposed; no product code.
 2026-12-22 — Stage 2B entry audit: CAT-01 and INV-01 initial-stock workflows await scoped Stage 2A approval; product code untouched.
 2026-12-22 — CAT-01 v0.1 and INV-01 v0.5 workflows approved; CAT-D10 reconciled; shared catalog and atomic initial-stock Application implemented and verified (76 Core, 17 Application tests, zero build warnings/errors); Stage 3 next.
+- 2026-12-22 — Stage 3 CAT-01/INV-01: پیش‌نویس طراحی v2 و موکاپ ثبت گروهی تهیه شد؛ تصمیم‌های طراحی و مقصد افزایش موجودی باز، تأیید طراحی ثبت نشده است.
+- 2026-12-22 — Stage 3 ثبت گروهی v2.1: B-UX01..03 مصوب، هشت دسته مستقل، تومان و سه مبدأ ورود؛ موکاپ اصلاح شد، تأیید کل طرح باز است.
+- 2026-12-22 — Stage 3 ثبت گروهی v2.2: رفتار پرچم موفقیت، هشدار خروج و بازشدن مستقیم افزایش موجودی ثبت شد؛ تصمیم‌های باقی‌مانده و شکاف مقصد باز است.
