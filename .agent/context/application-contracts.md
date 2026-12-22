@@ -5,10 +5,18 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (12 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (20 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
+| `SearchReferenceFragrancesQuery` | `(string? SearchTerm = null, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
+| `GetReferenceFragranceDetailsQuery` | `(long Id)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
+| `GetCatalogImageQuery` | `(string ImageKey)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
+| `GetCatalogCategoriesQuery` | `(record properties)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
+| `GetStoreCatalogItemsQuery` | `(string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
+| `GetInitialStockDraftQuery` | `(Guid BatchId)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
+| `CheckInitialStockCardQuery` | `(InitialStockCardDto Card)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
+| `GetStoreInventoryProductsQuery` | `(string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, ImmutableArray<Guid> WarehouseIds = default, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
 | `GetWarehousesQuery` | `()` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetWarehouseDefaultsQuery` | `()` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetStockDocumentsQuery` | `(Guid? DocumentId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
@@ -24,10 +32,13 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (15 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (18 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
+| `SaveInitialStockCardCommand` | `(Guid BatchId, InitialStockCardDto Card)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
+| `RemoveInitialStockCardCommand` | `(Guid BatchId, Guid CardId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
+| `CommitInitialStockBatchCommand` | `(Guid BatchId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `SetupWarehousesCommand` | `(Guid OperationId, ImmutableArray<WarehouseInputDto> Warehouses, int GeneralIndex = 0, int PurchaseIndex = 0, bool Skip = false)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveWarehouseCommand` | `(WarehouseInputDto Warehouse, Guid? Id = null)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SetWarehouseDefaultsCommand` | `(Guid GeneralId, Guid PurchaseId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
@@ -46,11 +57,25 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (44 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (58 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `PagedResult<T>` | `( IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize)` | `—` | `Common/Results.cs` |
+| `ReferenceFragranceDto` | `(long Id, string Name, string Brand, string? ImageKey)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `ReferenceFragranceDetailsDto` | `(ReferenceFragranceDto Summary, FragranceSource Source, FragranceDetails Details, ImmutableArray<FragranceNote> Notes, ImmutableArray<FragranceAccord> Accords, ImmutableArray<SimilarFragrance> Similar)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `CatalogItemDto` | `(Guid Id, string Code, string Name, string? Brand, Guid CategoryId, string Category, CatalogUnit Unit, decimal ReplacementPriceRials, bool IsActive, Guid? ProfileId, string? ImageKey)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `CatalogCategoryDto` | `(Guid Id, string Name, Guid? ParentId)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `CatalogProfileInputDto` | `(long? ReferenceId, string Name, string Brand, string? Model = null)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `CatalogVariantInputDto` | `(Guid Id, string Title, Guid CategoryId, CatalogItemKind Kind, decimal? VolumeMl = null, PerfumeEdition? Edition = null, string? Quality = null, string? Scent = null, string? PackageType = null, string? FixativeType = null, string? Barcode = null)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `OpeningAllocationDto` | `(Guid WarehouseId, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
+| `InitialStockVariantDto` | `(CatalogVariantInputDto Item, decimal? PurchasePriceRials, decimal? ReplacementPriceRials, ImmutableArray<OpeningAllocationDto> Allocations)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
+| `InitialStockCardDto` | `(Guid Id, CatalogProfileInputDto Profile, ImmutableArray<InitialStockVariantDto> Variants)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
+| `InitialStockDraftDto` | `(Guid BatchId, ImmutableArray<InitialStockCardDto> Cards, int SchemaVersion = 1)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
+| `InitialStockItemResult` | `(Guid CardId, Guid VariantId, Guid ItemId, bool AlreadyExists, ImmutableArray<Guid> MovementIds)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
+| `InitialStockBatchResult` | `(Guid BatchId, ImmutableArray<InitialStockItemResult> Items, AppError? Error = null, Guid? CardId = null, Guid? VariantId = null, Guid? WarehouseId = null)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
+| `StoreInventoryProductDto` | `(CatalogItemDto Item, decimal Quantity, decimal? AverageUnitCostRials)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
+| `InitialStockDuplicateDto` | `(Guid VariantId, Guid ExistingItemId, bool IsActive)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
 | `InventoryResult<T>` | `(T? Value, AppError? Error = null, int? Line = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `WarehouseInputDto` | `(string Name, string? Description = null, string? Code = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `WarehouseDto` | `(Guid Id, string Code, string Name, string? Description, bool IsDefault)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |

@@ -21,9 +21,10 @@ public sealed class FragranceProfile : AggregateRoot<Guid>
     public IReadOnlyList<FragranceAccord> Accords { get; private set; } = [];
     public IReadOnlyList<SimilarFragrance> Similar { get; private set; } = [];
     public bool AiUsability => Accords.Count > 0
-        && Notes.Any(note => note.Tier == NoteTier.Top)
+        && (Notes.Any(note => note.Tier == NoteTier.Unspecified)
+        || (Notes.Any(note => note.Tier == NoteTier.Top)
         && Notes.Any(note => note.Tier == NoteTier.Middle)
-        && Notes.Any(note => note.Tier == NoteTier.Base);
+        && Notes.Any(note => note.Tier == NoteTier.Base)));
 
     public static FragranceProfile CreateManual(string name, string brand) => new(name, brand, null);
 

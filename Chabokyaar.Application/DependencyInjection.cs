@@ -2,6 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Common;
+using Chabokyaar.Application.Modules.Catalog.DTOs;
+using Chabokyaar.Application.Modules.Catalog.Fakes;
+using Chabokyaar.Application.Modules.Catalog.Ports;
+using Chabokyaar.Application.Modules.Catalog.Queries;
 using Chabokyaar.Application.Modules.Inventory.Commands;
 using Chabokyaar.Application.Modules.Inventory.DTOs;
 using Chabokyaar.Application.Modules.Inventory.Fakes;
@@ -33,6 +37,17 @@ public static class DependencyInjection
     public static IServiceCollection AddChabokyaarApplication(this IServiceCollection services)
     {
         services.TryAddSingleton(TimeProvider.System);
+        services.AddTransient<IQueryHandler<SearchReferenceFragrancesQuery, PagedResult<ReferenceFragranceDto>>, CatalogQueryHandlers>();
+        services.AddTransient<IQueryHandler<GetReferenceFragranceDetailsQuery, ReferenceFragranceDetailsDto?>, CatalogQueryHandlers>();
+        services.AddTransient<IQueryHandler<GetCatalogImageQuery, byte[]?>, CatalogQueryHandlers>();
+        services.AddTransient<IQueryHandler<GetCatalogCategoriesQuery, IReadOnlyList<CatalogCategoryDto>>, CatalogQueryHandlers>();
+        services.AddTransient<IQueryHandler<GetStoreCatalogItemsQuery, PagedResult<CatalogItemDto>>, CatalogQueryHandlers>();
+        services.AddTransient<ICommandHandler<SaveInitialStockCardCommand, InventoryResult<InitialStockDraftDto>>, InitialStockWorkflows>();
+        services.AddTransient<ICommandHandler<RemoveInitialStockCardCommand, InitialStockDraftDto>, InitialStockWorkflows>();
+        services.AddTransient<ICommandHandler<CommitInitialStockBatchCommand, InitialStockBatchResult>, InitialStockWorkflows>();
+        services.AddTransient<IQueryHandler<GetInitialStockDraftQuery, InitialStockDraftDto?>, InitialStockWorkflows>();
+        services.AddTransient<IQueryHandler<CheckInitialStockCardQuery, InventoryResult<IReadOnlyList<InitialStockDuplicateDto>>>, InitialStockWorkflows>();
+        services.AddTransient<IQueryHandler<GetStoreInventoryProductsQuery, PagedResult<StoreInventoryProductDto>>, InitialStockWorkflows>();
         services.AddTransient<WarehouseWorkflows>();
         services.AddTransient<StockWorkflows>();
         services.AddTransient<CountWorkflows>();
@@ -83,7 +98,14 @@ public static class DependencyInjection
     {
         services.TryAddSingleton(options);
         services.TryAddSingleton<IInventoryRepository, InMemoryInventoryRepository>();
-        services.TryAddSingleton<IInventoryCatalogReader, InMemoryInventoryCatalogReader>();
+        services.TryAddSingleton<InMemoryCatalogRepository>();
+        services.TryAddSingleton<ICatalogRepository>(provider => provider.GetRequiredService<InMemoryCatalogRepository>());
+        services.TryAddSingleton<ICatalogInventoryTransaction>(provider => provider.GetRequiredService<InMemoryCatalogRepository>());
+        services.TryAddSingleton<IReferenceFragranceReader, InMemoryReferenceFragranceReader>();
+        services.TryAddSingleton<ICatalogImageReader, InMemoryReferenceFragranceReader>();
+        services.TryAddSingleton<IInitialStockDraftStore, InMemoryInitialStockDraftStore>();
+        services.TryAddSingleton<CatalogInventoryReader>();
+        services.TryAddSingleton<IInventoryCatalogReader>(provider => provider.GetRequiredService<CatalogInventoryReader>());
         services.TryAddSingleton<IFinancialOnboardingRepository, InMemoryFinancialOnboardingRepository>();
         services.TryAddSingleton<IAccountingProvisioningPort, InMemoryAccountingProvisioningPort>();
         services.TryAddSingleton(new InMemoryPlatformOptions { RegisteredBusiness = options.RegisteredBusiness, CatalogAvailable = options.CatalogAvailable });
@@ -99,7 +121,7 @@ public static class DependencyInjection
         services.TryAddSingleton<ITreasuryOnboardingPort, InMemoryTreasuryOnboarding>();
         services.TryAddSingleton<IInventoryOnboardingPort, InMemoryInventoryOnboarding>();
         services.TryAddSingleton<IAccountingOnboardingPort, InMemoryAccountingOnboarding>();
-        services.TryAddSingleton<ICatalogProductCountReader, InMemoryCatalogProductCountReader>();
+        services.TryAddSingleton<ICatalogProductCountReader>(provider => provider.GetRequiredService<CatalogInventoryReader>());
         return services;
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Chabokyaar.Application.Modules.Inventory.DTOs;
 using Core.Inventory.Enums;
+using Chabokyaar.Application.Modules.Catalog.Ports;
 
 namespace Chabokyaar.Application.Modules.Inventory.Ports;
 
@@ -23,6 +24,8 @@ public sealed record InventoryState(
     ImmutableList<InventoryPosting> Postings,
     ImmutableDictionary<Guid, WarehouseDefaultsDto> SetupOperations)
 {
+    public CatalogState Catalog { get; init; } = CatalogState.Empty;
+    public ImmutableDictionary<Guid, InitialStockBatchResult> InitialStockBatches { get; init; } = ImmutableDictionary<Guid, InitialStockBatchResult>.Empty;
     public static InventoryState Empty { get; } = new(
         ImmutableDictionary<Guid, WarehouseDto>.Empty, new(null, null),
         ImmutableDictionary<Guid, StockDocumentDto>.Empty, ImmutableDictionary<Guid, CountDocumentDto>.Empty,

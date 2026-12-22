@@ -29,7 +29,19 @@
 | Core / فرمول | `Core.Catalog/Entities/BlendFormula.cs` | `BlendFormula`، `BlendIngredient` | فرمول قابل استفادهٔ مجدد و ارجاع به اقلام مصرفی |
 | آزمون | `tests/Core.UnitTests/Catalog/CatalogDomainTests.cs` | `CatalogDomainTests` | ۱۲ آزمون مستقل دامنه؛ قیمت و تاریخچه با `Money` ریالی |
 
+## Stage 2B — ثبت گروهی v0.1
+
+| سناریو | Command/Query و Handler | Port / adapter | آزمون |
+|---|---|---|---|
+| مرجع و جزئیات | `SearchReferenceFragrancesQuery`، `GetReferenceFragranceDetailsQuery`، `GetCatalogImageQuery` → `CatalogQueryHandlers` | `IReferenceFragranceReader` و `ICatalogImageReader` → `InMemoryReferenceFragranceReader`؛ fallback تصویر | `SharedCatalogDraftAndOpeningAreAtomicAndRetryDoesNotDuplicate` |
+| هویت و ثبت | `CheckInitialStockCardQuery`، `CommitInitialStockBatchCommand` → `InitialStockWorkflows` / `InitialStockBatchResult` | `ICatalogInventoryTransaction` → `InMemoryCatalogRepository`؛ Core `CatalogItemPolicy` | هر دو آزمون `InitialStockWorkflowTests` |
+| فهرست و شمارش | `GetStoreCatalogItemsQuery`، `GetCatalogCategoriesQuery` → `CatalogQueryHandlers` / `CatalogItemDto` | `ICatalogRepository` و `CatalogInventoryReader`؛ DI مشترک | `SharedCatalogDraftAndOpeningAreAtomicAndRetryDoesNotDuplicate` |
+
+مسیرها: `Chabokyaar.Application/Modules/Catalog`، `Modules/Inventory/Services/InitialStockWorkflows.cs`، `DependencyInjection.cs` و `tests/Chabokyaar.Application.UnitTests/Inventory/InitialStockWorkflowTests.cs`.
+
 ## راستی‌آزمایی
+
+- 2026-12-22: CAT-D10 تطبیق یافت؛ 76 تست Core و 17 تست Application موفق؛ build کل Solution صفر خطا و هشدار؛ رادار 102 قرارداد.
 
 - `dotnet build Chabokyaar.slnx --no-restore --nologo`: بدون خطا و هشدار.
 - `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-restore --nologo`: ۷۴ موفق، شامل ۱۲ تست Catalog؛ این پروژه جداگانه اجرا می‌شود.

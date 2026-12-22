@@ -27,6 +27,8 @@ public sealed class CatalogDomainTests
         FragranceAccord accord = new("Woody");
 
         profile.SetScent([top, middle, unspecified], [accord]);
+        Assert.True(profile.AiUsability);
+        profile.SetScent([unspecified], []);
         Assert.False(profile.AiUsability);
         profile.SetScent([top, middle, baseNote], []);
         Assert.False(profile.AiUsability);

@@ -103,3 +103,5 @@
 - 2026-12-22: INV-01 prompt 2 Gate 1 passed: D11/12 approved, rial Money and legacy toman compatibility implemented, 76 Core and 15 Application tests pass, clean build; next CAT/INV Stage 2A.
 - 2026-12-22: Stage 2A CAT-01/INV-01: reviewed approved Core decisions, reconciled B04 and recorded open workflow questions B07..09; awaiting user answers.
 - 2026-12-22: B07..09 approved; CAT-D10 revised for Flat notes, Core reconciliation pending; reusable Application capabilities proposed; no product code.
+2026-12-22 — Stage 2B entry audit: CAT-01 and INV-01 initial-stock workflows await scoped Stage 2A approval; product code untouched.
+2026-12-22 — CAT-01 v0.1 and INV-01 v0.5 workflows approved; CAT-D10 reconciled; shared catalog and atomic initial-stock Application implemented and verified (76 Core, 17 Application tests, zero build warnings/errors); Stage 3 next.

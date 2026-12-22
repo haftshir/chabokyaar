@@ -118,6 +118,7 @@ public sealed class InventoryWorkflowsTests
     }
 
     private static ServiceProvider Build(InMemoryInventoryOptions? options = null) => new ServiceCollection()
+        .AddSingleton<IInventoryCatalogReader, InMemoryInventoryCatalogReader>()
         .AddChabokyaarApplication().AddChabokyaarInMemoryFakes(options ?? new()).BuildServiceProvider();
 
     private static async Task<(Guid Display, Guid Main)> Setup(ServiceProvider services)
