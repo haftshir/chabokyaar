@@ -19,6 +19,7 @@ public partial class StocktakingViewModel : PageViewModelBase, IDirtyState
     private readonly InitialStockSession? _session;
     private readonly IConfirmationService? _confirmation;
     private readonly Dictionary<Guid, string> _names = [];
+    private readonly SemaphoreSlim _operationGate = new(1, 1);
     private int _page = 1, _total;
     private const int PageSize = 25;
     [ObservableProperty] private IReadOnlyList<WarehouseDto> warehouses = [];
@@ -30,6 +31,7 @@ public partial class StocktakingViewModel : PageViewModelBase, IDirtyState
     [ObservableProperty] private bool reviewing;
     [ObservableProperty] private string search = "";
     [ObservableProperty] private string pageLabel = "";
+    [ObservableProperty] private string pageInput = "۱";
     [ObservableProperty] private string summary = "";
     [ObservableProperty] private IReadOnlyList<CatalogItemDto> catalog = [];
     [ObservableProperty] private CatalogItemDto? selectedItem;
@@ -53,10 +55,18 @@ public partial class StocktakingViewModel : PageViewModelBase, IDirtyState
     partial void OnDocumentChanged(CountDocumentDto? value) { OnPropertyChanged(nameof(Listing)); OnPropertyChanged(nameof(Editing)); OnPropertyChanged(nameof(Posted)); OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(WarehouseName)); OnPropertyChanged(nameof(Counting)); OnPropertyChanged(nameof(ReviewingCount)); OnPropertyChanged(nameof(ShowPaging)); }
     partial void OnReviewingChanged(bool value) { OnPropertyChanged(nameof(Title)); OnPropertyChanged(nameof(Counting)); OnPropertyChanged(nameof(ReviewingCount)); }
     private static T Require<T>(InventoryResult<T> result) => result.Error is {} error ? throw new InvalidOperationException(error.Message) : result.Value!;
-    private Task Execute(Func<CancellationToken, Task> action) => RunSafeAsync(async token =>
+    private async Task Execute(Func<CancellationToken, Task> action)
     {
-        try { await action(token); } catch (InvalidOperationException ex) { Error = new("عملیات شمارش انجام نشد", ex.Message, "اطلاعات را اصلاح و دوباره تلاش کنید."); }
-    }, "عملیات شمارش ناموفق بود", "دوباره تلاش کنید.");
+        await _operationGate.WaitAsync();
+        try
+        {
+            await RunSafeAsync(async token =>
+            {
+                try { await action(token); } catch (InvalidOperationException ex) { Error = new("عملیات شمارش انجام نشد", ex.Message, "اطلاعات را اصلاح و دوباره تلاش کنید."); }
+            }, "عملیات شمارش ناموفق بود", "دوباره تلاش کنید.");
+        }
+        finally { _operationGate.Release(); }
+    }
     private async Task ReadAsync(CancellationToken token)
     {
         if (_session is null) return;
@@ -84,10 +94,26 @@ public partial class StocktakingViewModel : PageViewModelBase, IDirtyState
             var data = Require(await _session.Query<ReviewCountQuery, InventoryResult<PagedResult<CountReviewRowDto>>>(new(Document.Id, _page, PageSize, Search), token));
             var stats = Require(await _session.Query<GetCountSummaryQuery, InventoryResult<CountSummaryDto>>(new(Document.Id), token));
             Rows = data.Items.Select(item => new CountEditorRow(item, Document.Lines.FirstOrDefault(line => line.Input.ProductId == item.ProductId))).ToArray();
-            Summary = Reviewing ? $"کسری: {Number(stats.Shortage)}    اضافه: {Number(stats.Surplus)}    برابر: {Number(stats.Equal)}" : $"اقلام: {Number(stats.Total)}    شمارش‌شده: {Number(stats.Counted)}    شمارش‌نشده: {Number(stats.Uncounted)}";
+            SetSummary(stats);
             _total = data.TotalCount; IsEmpty = Rows.Count == 0;
         }
-        PageLabel = $"صفحه {Number(_page)} از {Number(Math.Max(1, (_total + PageSize - 1) / PageSize))}";
+        PageInput = Number(_page);
+        PageLabel = $"از {Number(Math.Max(1, (_total + PageSize - 1) / PageSize))}";
+    }
+    private void SetSummary(CountSummaryDto stats) => Summary = $"اقلام: {Number(stats.Total)}   شمارش‌شده: {Number(stats.Counted)}   شمارش‌نشده: {Number(stats.Uncounted)}   کسری: {Number(stats.Shortage)}   اضافه: {Number(stats.Surplus)}   برابر: {Number(stats.Equal)}";
+    public async Task ReviewQuantityAsync(CountEditorRow row)
+    {
+        if (_session is null || !Editing || !Rows.Contains(row) || !row.QuantityChanged) return;
+        await Execute(async token =>
+        {
+            if (!Editing || !Rows.Contains(row) || !row.QuantityChanged) return;
+            Document = Require(await _session.Command<SaveCountLineCommand, InventoryResult<CountDocumentDto>>(new(Document!.Id, row.Input(), true), token));
+            row.MarkSaved();
+            var data = Require(await _session.Query<ReviewCountQuery, InventoryResult<PagedResult<CountReviewRowDto>>>(new(Document.Id, _page, PageSize, Search), token));
+            foreach (var current in Rows)
+                if (data.Items.FirstOrDefault(item => item.ProductId == current.Source.ProductId) is {} updated) current.ApplyReview(updated);
+            SetSummary(Require(await _session.Query<GetCountSummaryQuery, InventoryResult<CountSummaryDto>>(new(Document.Id), token)));
+        });
     }
     internal static string Number(decimal? value) => value is null ? "—" : PersianDigits.ToFa(value.Value.ToString("#,##0.###", CultureInfo.InvariantCulture));
     internal static decimal Parse(string value) => decimal.TryParse(PersianDigits.ToEn(value.Replace("٬", "").Replace(",", "").Trim()), NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var number) ? number : throw new InvalidOperationException("مقدار عددی معتبر وارد کنید.");
@@ -97,7 +123,7 @@ public partial class StocktakingViewModel : PageViewModelBase, IDirtyState
         foreach (var row in Rows.Where(item => item.Dirty))
         {
             var input = row.Input();
-            Document = Require(await _session.Command<SaveCountLineCommand, InventoryResult<CountDocumentDto>>(new(Document!.Id, input, row.Recount), token));
+            Document = Require(await _session.Command<SaveCountLineCommand, InventoryResult<CountDocumentDto>>(new(Document!.Id, input, row.QuantityChanged), token));
             row.MarkSaved();
         }
     }
@@ -111,8 +137,14 @@ public partial class StocktakingViewModel : PageViewModelBase, IDirtyState
     [RelayCommand] private Task BackAsync() => Execute(async token => { await SaveRowsAsync(token); Document = null; Rows = []; AddingItem = false; _page = 1; Search = ""; Reviewing = false; await ReadAsync(token); });
     [RelayCommand] private Task NextAsync() => Execute(async token => { await SaveRowsAsync(token); if (_page * PageSize < _total) _page++; await ReadAsync(token); });
     [RelayCommand] private Task PreviousAsync() => Execute(async token => { await SaveRowsAsync(token); if (_page > 1) _page--; await ReadAsync(token); });
+    [RelayCommand] private Task GoToPageAsync() => Execute(async token =>
+    {
+        await SaveRowsAsync(token);
+        if (!int.TryParse(PersianDigits.ToEn(PageInput.Trim()), out var target)) throw new InvalidOperationException("شماره صفحه معتبر نیست.");
+        _page = Math.Clamp(target, 1, Math.Max(1, (_total + PageSize - 1) / PageSize)); await ReadAsync(token);
+    });
     [RelayCommand] private Task SearchAsync() => Execute(async token => { await SaveRowsAsync(token); _page = 1; await ReadAsync(token); });
-    [RelayCommand] private Task ReviewAsync() => Execute(async token => { await SaveRowsAsync(token); Reviewing = !Reviewing; Search = ""; _page = 1; await ReadAsync(token); });
+    [RelayCommand] private Task ReviewAsync() => Execute(async token => { await SaveRowsAsync(token); await ReadAsync(token); });
     [RelayCommand] private async Task FillAsync()
     {
         if (_session is null || !Editing || _confirmation is null || !await _confirmation.ConfirmMediumRiskAsync("پر کردن دفتری", "ردیف‌های شمارش‌نشده همین صفحه با مانده دفتری پر شوند؟")) return;
@@ -157,25 +189,39 @@ public sealed record CountDocumentRow(CountDocumentDto Source, string WarehouseN
 }
 public sealed partial class CountEditorRow : ObservableObject
 {
-    public CountReviewRowDto Source { get; }
+    public CountReviewRowDto Source { get; private set; }
     private string _originalQuantity, _originalReason, _originalCost;
     [ObservableProperty] private string quantity;
     [ObservableProperty] private string reason;
     [ObservableProperty] private string cost;
-    [ObservableProperty] private bool recount;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowOther))] private string selectedReason = "علت تعیین نشده";
+    public IReadOnlyList<string> Reasons { get; } = ["علت تعیین نشده", "شکستگی", "مفقودی", "ضایعات", "انقضای تاریخ مصرف", "سایر"];
     public CountEditorRow(CountReviewRowDto source, CountLineDto? line)
     {
         Source = source; quantity = _originalQuantity = source.Counted is null ? "" : StocktakingViewModel.Number(source.Counted);
-        reason = _originalReason = line?.Input.ShortageReason ?? ""; cost = _originalCost = line?.Input.SurplusUnitCostTomans is {} amount ? StocktakingViewModel.Number(amount) : "";
+        var savedReason = line?.Input.ShortageReason ?? "";
+        selectedReason = string.IsNullOrWhiteSpace(savedReason) ? Reasons[0] : Reasons.Contains(savedReason) ? savedReason : "سایر";
+        reason = savedReason.StartsWith("سایر: ", StringComparison.Ordinal) ? savedReason[6..] : selectedReason == "سایر" && savedReason != "سایر" ? savedReason : "";
+        _originalReason = CombinedReason ?? ""; cost = _originalCost = line?.Input.SurplusUnitCostTomans is {} amount ? StocktakingViewModel.Number(amount) : "";
     }
-    public bool Dirty => Recount || Quantity != _originalQuantity || Reason != _originalReason || Cost != _originalCost;
+    public bool QuantityChanged => Quantity != _originalQuantity;
+    public bool Dirty => QuantityChanged || (CombinedReason ?? "") != _originalReason || Cost != _originalCost;
+    private string? CombinedReason => SelectedReason == Reasons[0] ? null : SelectedReason == "سایر" ? string.IsNullOrWhiteSpace(Reason) ? null : $"سایر: {Reason.Trim()}" : SelectedReason;
+    public bool ShowReason => Source.Difference < 0;
+    public bool ShowOther => ShowReason && SelectedReason == "سایر";
+    public bool ShowCost => Source.Difference > 0;
+    public void ApplyReview(CountReviewRowDto value)
+    {
+        Source = value;
+        foreach (var property in new[] { nameof(Source), nameof(Recorded), nameof(Effective), nameof(Difference), nameof(Hint), nameof(ShowReason), nameof(ShowOther), nameof(ShowCost) }) OnPropertyChanged(property);
+    }
     public string Unit => Source.Unit.ToString() == "Counted" ? "عدد" : "میلی‌لیتر";
     public string Recorded => StocktakingViewModel.Number(Source.Recorded);
     public string Effective => StocktakingViewModel.Number(Source.Effective);
     public string Difference => StocktakingViewModel.Number(Source.Difference);
     public string Hint => Source.RequiresReview ? "بازشماری لازم" : Source.RequiresReason ? "علت کسری لازم" : Source.RequiresCost ? "بهای اضافه لازم" : "";
-    public CountLineInputDto Input() => new(Source.ProductId, StocktakingViewModel.Parse(Quantity), string.IsNullOrWhiteSpace(Reason) ? null : Reason.Trim(), string.IsNullOrWhiteSpace(Cost) ? null : StocktakingViewModel.Parse(Cost), Recount || Quantity != _originalQuantity ? Source.CurrentCursor : null);
-    public void MarkSaved() { _originalQuantity = Quantity; _originalReason = Reason; _originalCost = Cost; Recount = false; }
+    public CountLineInputDto Input() => new(Source.ProductId, StocktakingViewModel.Parse(Quantity), CombinedReason, string.IsNullOrWhiteSpace(Cost) ? null : StocktakingViewModel.Parse(Cost), QuantityChanged ? Source.CurrentCursor : null);
+    public void MarkSaved() { _originalQuantity = Quantity; _originalReason = CombinedReason ?? ""; _originalCost = Cost; }
 }
 public sealed record PostedCountRow(string Name, CountLineDto Line)
 {

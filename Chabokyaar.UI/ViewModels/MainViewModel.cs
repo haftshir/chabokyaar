@@ -232,6 +232,8 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
         PageSubtitle = subtitle ?? "";
         Breadcrumb = BuildBreadcrumb(moduleKey, title);
         UpdateSidebarActiveState(moduleKey, pageKey);
+        if (_registry.Find($"{moduleKey}/{pageKey}")?.CollapseSidebarOnEntry == true)
+            IsSidebarExpanded = false;
     }
 
     private async Task<bool> CanNavigateAwayAsync()

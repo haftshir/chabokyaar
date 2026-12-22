@@ -19,7 +19,7 @@
 | `inventory/stocktaking` | `StocktakingView.xaml` → `StocktakingViewModel.StartAsync/OpenAsync/ReloadAsync/ReviewAsync/FillAsync/PostAsync/SaveItemAsync` | GetCountDocumentsQuery، StartCountCommand، ReviewCountQuery، GetCountSummaryQuery، SaveCountLineCommand، FillUncountedPageCommand، PostCountCommand، GetStoreCatalogItemsQuery |
 | عملیات موجودی و ثبت گروهی | `InventoryOverviewViewModel.ReloadAsync` و `InitialStockCardViewModel` | GetWarehousesQuery(ActiveOnly: true) |
 
-اتصال به Handlerهای جدول بالا از `InitialStockSession` با DI مشترک انجام می‌شود. وضعیت نقشه `IN PROGRESS` تا بازبینی اجرایی و UI Sign-Off.
+اتصال به Handlerهای جدول بالا از `InitialStockSession` با DI مشترک انجام می‌شود. بازخورد 2026-12-23: `StocktakingViewModel.ReviewQuantityAsync` بعد از پایان ویرایش مقدار `SaveCountLineCommand`، `ReviewCountQuery` و `GetCountSummaryQuery` را فراخوانی می‌کند؛ `GoToPageAsync` صفحه را با Enter باز می‌کند؛ `PageDescriptor.CollapseSidebarOnEntry` برای مسیر انبارگردانی ثبت شده است. وضعیت نقشه `IN PROGRESS` تا بازبینی اجرایی و UI Sign-Off.
 
 ## قابلیت‌های باقی‌مانده پس از تأیید UI
 

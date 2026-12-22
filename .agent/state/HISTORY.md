@@ -138,3 +138,4 @@
 - 2026-12-22: INV-01 Application v0.8 صریحاً تأیید شد؛ دروازه 2A بسته و Stage 2B فعال شد.
 2026-12-22 — INV-01 Stage 2B v0.8 تکمیل؛ 104 تست موفق، build صفر خطا/هشدار، رادار 124 قرارداد؛ Stage 3 و انتظار تأیید اجرای v0.3.
 2026-12-22 — INV-01 برنامهٔ v0.3 با تأیید صریح کاربر مصوب؛ انتقال به Stage 4 بدون آغاز پیاده‌سازی؛ UI Sign-Off جدید باز است.
+2026-12-23 — INV-01 Stage 4: stocktaking compact layout, automatic review, fixed shortage reasons, conditional price, paging and sidebar collapse; warehouse defaults moved to footer; UI sign-off pending.

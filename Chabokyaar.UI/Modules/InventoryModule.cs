@@ -14,6 +14,6 @@ internal sealed class InventoryModule : IUIModule
         registry.RegisterPage(new("inventory/overview", "inventory", "موجودی کالا", "فهرست کالاهای فروشگاه", "Icon.Warehouse", typeof(InventoryOverviewViewModel), typeof(InventoryOverviewView)));
         registry.RegisterPage(new("inventory/entry", "inventory", "ثبت موجودی", "ثبت گروهی محصول و موجودی", "Icon.Inventory", typeof(StockEntryViewModel), typeof(StockEntryView)));
         registry.RegisterPage(new("inventory/warehouses", "inventory", "مدیریت انبار", "تعریف و تنظیم انبارها", "Icon.Warehouse", typeof(WarehouseManagementViewModel), typeof(WarehouseManagementView)));
-        registry.RegisterPage(new("inventory/stocktaking", "inventory", "انبارگردانی", "شمارش و بازبینی موجودی", "Icon.CheckCircle", typeof(StocktakingViewModel), typeof(StocktakingView)));
+        registry.RegisterPage(new("inventory/stocktaking", "inventory", "انبارگردانی", "شمارش و بازبینی موجودی", "Icon.CheckCircle", typeof(StocktakingViewModel), typeof(StocktakingView), CollapseSidebarOnEntry: true));
     }
 }
