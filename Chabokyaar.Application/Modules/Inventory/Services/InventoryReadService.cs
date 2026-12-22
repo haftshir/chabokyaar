@@ -63,10 +63,30 @@ public sealed class InventoryReadService(IInventoryRepository repository, IInven
         Read(state =>
         {
             ValidateWarehouse(state, query.WarehouseId);
+            if (query.ProductId == Guid.Empty || query.From > query.To ||
+                query.Kind is { } kind && !Enum.IsDefined(kind))
+                throw new InventoryDomainException("فیلتر کاردکس معتبر نیست.", "INV.INVALID_FILTER");
             var ledger = new InventoryLedger(state);
-            return Page(state.Postings.Reverse().Where(posting => posting.Line.ProductId == query.ProductId)
-                .Select(ledger.Describe).Where(move => query.WarehouseId is null ||
-                    move.WarehouseSourceId == query.WarehouseId || move.WarehouseDestinationId == query.WarehouseId),
+            var reversed = state.Postings.Where(posting => posting.Operation == StockOperation.Reverse && posting.Line.OriginalMovementId.HasValue)
+                .GroupBy(posting => posting.Line.OriginalMovementId!.Value)
+                .ToDictionary(group => group.Key, group => group.Sum(posting => posting.Line.Quantity));
+            decimal balance = 0;
+            var rows = new List<MovementDto>();
+            foreach (var posting in state.Postings.Where(posting => posting.Line.ProductId == query.ProductId))
+            {
+                token.ThrowIfCancellationRequested();
+                var move = ledger.Describe(posting);
+                bool source = move.WarehouseSourceId.HasValue && (query.WarehouseId is null || move.WarehouseSourceId == query.WarehouseId);
+                bool destination = move.WarehouseDestinationId.HasValue && (query.WarehouseId is null || move.WarehouseDestinationId == query.WarehouseId);
+                balance += (destination ? move.Quantity : 0) - (source ? move.Quantity : 0);
+                if ((!source && !destination) || move.PostedAt < query.From || move.PostedAt > query.To ||
+                    (query.Kind.HasValue && move.Kind != query.Kind))
+                    continue;
+                rows.Add(move with { BalanceAfter = balance, RemainingTransferReversalQuantity =
+                    move.Kind == Core.Inventory.Enums.StockMovementKind.Transfer && move.ReversesMovementId is null
+                        ? move.Quantity - reversed.GetValueOrDefault(move.Id) : 0 });
+            }
+            return Page(rows.AsEnumerable().Reverse().OrderByDescending(move => move.PostedAt),
                 query.PageNumber, query.PageSize);
         }, token);
 

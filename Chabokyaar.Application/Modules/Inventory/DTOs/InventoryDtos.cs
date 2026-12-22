@@ -14,7 +14,7 @@ public sealed record StockLineInputDto(Guid ProductId, decimal Quantity, Guid? W
     Guid? DestinationId = null, decimal? UnitCostTomans = null, StockLossReason? LossReason = null,
     string? Description = null, Guid? OriginalMovementId = null);
 public sealed record StockDocumentDto(Guid Id, StockOperation Operation, ImmutableArray<StockLineInputDto> Lines,
-    ImmutableArray<Guid> MovementIds, DateTimeOffset? PostedAt);
+    ImmutableArray<Guid> MovementIds, DateTimeOffset? PostedAt, bool IsTransferReversal = false);
 public sealed record CountLineInputDto(Guid ProductId, decimal Quantity, string? ShortageReason = null,
     decimal? SurplusUnitCostTomans = null, long? CountedThrough = null);
 public sealed record CountLineDto(CountLineInputDto Input, long CountedThrough, Guid? MovementId = null);
@@ -27,6 +27,7 @@ public sealed record InventoryBalanceDto(Guid ProductId, string Name, StockUnit 
     decimal? AverageUnitCostTomans, Guid? WarehouseId);
 public sealed record MovementDto(Guid Id, Guid ProductId, StockMovementKind Kind, Guid? WarehouseSourceId,
     Guid? WarehouseDestinationId, decimal Quantity, decimal? UnitCostTomans, DateTimeOffset PostedAt,
-    Guid? ReversesMovementId, StockReversalStatus ReversalStatus, StockLossReason? LossReason, string? Description);
+    Guid? ReversesMovementId, StockReversalStatus ReversalStatus, StockLossReason? LossReason, string? Description,
+    decimal BalanceAfter = 0, decimal RemainingTransferReversalQuantity = 0);
 public sealed record ReplacementReportDto(int ProductTypes, IReadOnlyDictionary<StockUnit, decimal> AmountsByUnit,
     decimal PricedValueTomans, IReadOnlyList<Guid> UnpricedProducts);

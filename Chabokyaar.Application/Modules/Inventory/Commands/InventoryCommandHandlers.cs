@@ -39,6 +39,20 @@ public sealed class PostStockDocumentCommandHandler(StockWorkflows workflows)
         workflows.PostAsync(command, cancellationToken);
 }
 
+public sealed class SaveTransferReversalDraftCommandHandler(StockWorkflows workflows)
+    : ICommandHandler<SaveTransferReversalDraftCommand, InventoryResult<StockDocumentDto>>
+{
+    public Task<InventoryResult<StockDocumentDto>> HandleAsync(SaveTransferReversalDraftCommand command, CancellationToken cancellationToken = default) =>
+        workflows.SaveTransferReversalAsync(command, cancellationToken);
+}
+
+public sealed class PostTransferReversalCommandHandler(StockWorkflows workflows)
+    : ICommandHandler<PostTransferReversalCommand, InventoryResult<StockDocumentDto>>
+{
+    public Task<InventoryResult<StockDocumentDto>> HandleAsync(PostTransferReversalCommand command, CancellationToken cancellationToken = default) =>
+        workflows.PostTransferReversalAsync(command, cancellationToken);
+}
+
 public sealed class StartCountCommandHandler(CountWorkflows workflows)
     : ICommandHandler<StartCountCommand, InventoryResult<CountDocumentDto>>
 {

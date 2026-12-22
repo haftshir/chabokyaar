@@ -211,6 +211,95 @@ public sealed class InventoryWorkflowsTests
         Assert.Equal(final.Value, (await Command<PostCountCommand, CountDocumentDto>(services, new(count))).Value);
     }
 
+    [Fact]
+    public async Task KardexFiltersAndPagesPreserveHistoricalBalanceAndStableOrder()
+    {
+        using var services = Build();
+        var (display, main) = await Setup(services);
+        await Post(services, StockOperation.Opening, new StockLineInputDto(Product, 10, display, UnitCostTomans: 100));
+        var sale = await Post(services, StockOperation.Sale, new StockLineInputDto(Product, 3, display));
+        await Post(services, StockOperation.Purchase, new StockLineInputDto(Product, 5, display, UnitCostTomans: 100));
+        await Post(services, StockOperation.Loss, new StockLineInputDto(Product, 1, display, LossReason: StockLossReason.Breakage));
+        var all = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, display))).Value!;
+        Assert.Equal(new decimal[] { 11, 12, 7, 10 }, all.Items.Select(row => row.BalanceAfter));
+        var filtered = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services,
+            new(Product, display, 1, 1, From: sale.PostedAt, To: sale.PostedAt, Kind: StockMovementKind.Sale))).Value!;
+        Assert.Equal(1, filtered.TotalCount);
+        Assert.Equal(7, Assert.Single(filtered.Items).BalanceAfter);
+        var page = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, display, 2, 2))).Value!;
+        Assert.Equal(4, page.TotalCount);
+        Assert.Equal(new decimal[] { 7, 10 }, page.Items.Select(row => row.BalanceAfter));
+        Assert.Empty((await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, main))).Value!.Items);
+        Assert.NotNull((await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, PageSize: 0))).Error);
+    }
+
+    [Fact]
+    public async Task TransferReversalRevalidatesStockAndRemainingQuantityAndPostsOnce()
+    {
+        using var services = Build();
+        var (display, main) = await Setup(services);
+        var opening = await Post(services, StockOperation.Opening, new(Product, 10, display, UnitCostTomans: 100), new(Product, 2, main, UnitCostTomans: 100));
+        var transfer = await Post(services, StockOperation.Transfer, new StockLineInputDto(Product, 4, display, main));
+        var original = transfer.MovementIds[0];
+        var displayRows = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, display))).Value!.Items;
+        var mainRows = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, main))).Value!.Items;
+        Assert.Equal(6, Assert.Single(displayRows, item => item.Id == original).BalanceAfter);
+        Assert.Equal(6, Assert.Single(mainRows, item => item.Id == original).BalanceAfter);
+        var id = Guid.NewGuid();
+        Assert.NotNull((await Command<SaveTransferReversalDraftCommand, StockDocumentDto>(services, new(id, opening.MovementIds[0], 1))).Error);
+        Assert.Null((await Command<SaveTransferReversalDraftCommand, StockDocumentDto>(services, new(id, original, 2))).Error);
+        Assert.Equal(6, await Balance(services, main));
+        await Post(services, StockOperation.Sale, new StockLineInputDto(Product, 5, main));
+        Assert.NotNull((await Command<PostTransferReversalCommand, StockDocumentDto>(services, new(id))).Error);
+        Assert.Equal(1, await Balance(services, main));
+        await Post(services, StockOperation.Purchase, new StockLineInputDto(Product, 5, main, UnitCostTomans: 100));
+        var posted = (await Command<PostTransferReversalCommand, StockDocumentDto>(services, new(id))).Value!;
+        Assert.Equal(posted, (await Command<PostTransferReversalCommand, StockDocumentDto>(services, new(id))).Value);
+        Assert.Equal(8, await Balance(services, display));
+        Assert.Equal(4, await Balance(services, main));
+        var rows = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product))).Value!.Items;
+        var row = Assert.Single(rows, item => item.Id == original);
+        Assert.Equal(12, row.BalanceAfter);
+        Assert.Equal(2, row.RemainingTransferReversalQuantity);
+        Assert.Equal(StockReversalStatus.Partial, row.ReversalStatus);
+        Assert.NotNull((await Command<SaveTransferReversalDraftCommand, StockDocumentDto>(services, new(Guid.NewGuid(), posted.MovementIds[0], 1))).Error);
+        Assert.NotNull((await Command<SaveTransferReversalDraftCommand, StockDocumentDto>(services, new(Guid.NewGuid(), original, 3))).Error);
+        var second = Guid.NewGuid();
+        Assert.Null((await Command<SaveTransferReversalDraftCommand, StockDocumentDto>(services, new(second, original, 2))).Error);
+        Assert.Null((await Command<PostTransferReversalCommand, StockDocumentDto>(services, new(second))).Error);
+        rows = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product))).Value!.Items;
+        Assert.Equal(StockReversalStatus.Full, Assert.Single(rows, item => item.Id == original).ReversalStatus);
+    }
+
+    [Fact]
+    public async Task KardexRejectsNonTransferMovementsAndReadsInactiveWarehouseHistory()
+    {
+        using var services = Build();
+        var (display, main) = await Setup(services);
+        await Post(services, StockOperation.Opening, new StockLineInputDto(Product, 10, main, UnitCostTomans: 100));
+        await Post(services, StockOperation.Purchase, new StockLineInputDto(Product, 2, main, UnitCostTomans: 100));
+        await Post(services, StockOperation.Sale, new StockLineInputDto(Product, 2, main));
+        await Post(services, StockOperation.Loss, new StockLineInputDto(Product, 1, main, LossReason: StockLossReason.Breakage));
+        var count = Guid.NewGuid();
+        Assert.Null((await Command<StartCountCommand, CountDocumentDto>(services, new(count, main))).Error);
+        Assert.Null((await Command<SaveCountLineCommand, CountDocumentDto>(services, new(count, new(Product, 10, SurplusUnitCostTomans: 100)))).Error);
+        Assert.Null((await Command<PostCountCommand, CountDocumentDto>(services, new(count))).Error);
+        var rows = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, main))).Value!.Items;
+        Assert.Equal(5, rows.Count);
+        foreach (var row in rows)
+            Assert.Equal("INV.TRANSFER_REVERSAL_REQUIRED", (await Command<SaveTransferReversalDraftCommand, StockDocumentDto>(services,
+                new(Guid.NewGuid(), row.Id, 1))).Error?.Code);
+        var unrelated = Guid.NewGuid();
+        await Save(services, unrelated, StockOperation.Reverse, new StockLineInputDto(Product, 1, OriginalMovementId: rows[0].Id));
+        Assert.Equal("INV.TRANSFER_REVERSAL_REQUIRED", (await Command<PostTransferReversalCommand, StockDocumentDto>(services, new(unrelated))).Error?.Code);
+        await Post(services, StockOperation.Transfer, new StockLineInputDto(Product, 10, main, display));
+        var repository = services.GetRequiredService<IInventoryRepository>();
+        await repository.WriteAsync(state => (state with { Warehouses = state.Warehouses.SetItem(main, state.Warehouses[main] with { IsActive = false }) }, true), default);
+        var history = (await Query<GetStockMovementsQuery, Common.PagedResult<MovementDto>>(services, new(Product, main))).Value!;
+        Assert.Equal(6, history.TotalCount);
+        Assert.Equal(0, history.Items[0].BalanceAfter);
+    }
+
     private static async Task<StockDocumentDto> Post(ServiceProvider services, StockOperation operation, params StockLineInputDto[] lines)
     {
         var id = Guid.NewGuid();

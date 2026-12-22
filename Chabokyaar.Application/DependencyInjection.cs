@@ -60,6 +60,8 @@ public static class DependencyInjection
         services.AddTransient<IQueryHandler<GetInventoryAlertProductsQuery, InventoryResult<PagedResult<InventoryAlertProductDto>>>, StockAlertWorkflows>();
         services.AddTransient<WarehouseWorkflows>();
         services.AddTransient<StockWorkflows>();
+        services.AddTransient<ICommandHandler<SaveTransferReversalDraftCommand, InventoryResult<StockDocumentDto>>, SaveTransferReversalDraftCommandHandler>();
+        services.AddTransient<ICommandHandler<PostTransferReversalCommand, InventoryResult<StockDocumentDto>>, PostTransferReversalCommandHandler>();
         services.AddTransient<CountWorkflows>();
         services.AddTransient<InventoryReadService>();
         services.AddTransient<FinancialOnboardingWorkflows>();

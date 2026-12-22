@@ -1,5 +1,16 @@
 # نقشهٔ پیاده‌سازی فیچر — INV-01: موجودی انبار
 
+## Stage 2B v0.9 — کاردکس مستقل، 2026-12-23
+
+محدودهٔ مصوب INV-W05/W06 و INV-A20..22؛ مسیرها نسبت به `Chabokyaar.Application/Modules/Inventory/` هستند. پورت موجود `Ports/InventoryPorts.cs`: `IInventoryRepository` → `Fakes/InMemoryInventoryRepository.cs`: `InMemoryInventoryRepository` (Singleton، دادهٔ نمونهٔ فارسی). DI در `Chabokyaar.Application/DependencyInjection.cs`: `AddChabokyaarApplication` و `AddChabokyaarInMemoryFakes`.
+
+| سناریو | Command/Query → Handler و DTO | سرویس و Core | تست در InventoryWorkflowsTests |
+|---|---|---|---|
+| INV-W06، فیلتر و ماندهٔ تاریخی | `Queries/InventoryQueries.cs`: GetStockMovementsQuery → `Queries/InventoryQueryHandlers.cs`: GetStockMovementsQueryHandler؛ `DTOs/InventoryDtos.cs`: MovementDto و PagedResult | `Services/InventoryReadService.cs`: MovementsAsync؛ `Services/InventoryLedger.cs`: Describe؛ تاریخچهٔ قطعی ProductStockLedger | KardexFiltersAndPagesPreserveHistoricalBalanceAndStableOrder؛ KardexRejectsNonTransferMovementsAndReadsInactiveWarehouseHistory |
+| INV-W05، پیش‌نویس و ثبت معکوس | `Commands/InventoryCommands.cs`: SaveTransferReversalDraftCommand و PostTransferReversalCommand → Handlerهای متناظر در `Commands/InventoryCommandHandlers.cs`؛ StockDocumentDto و InventoryResult | `Services/StockWorkflows.cs`: SaveTransferReversalAsync، PostTransferReversalAsync، RequireTransfer و PostAsync؛ `InventoryLedger.Apply` → ProductStockLedger.Reverse؛ Write اتمیک و retry | TransferReversalRevalidatesStockAndRemainingQuantityAndPostsOnce؛ KardexRejectsNonTransferMovementsAndReadsInactiveWarehouseHistory |
+
+راستی‌آزمایی: `tests/Chabokyaar.Application.UnitTests/Inventory/InventoryWorkflowsTests.cs`؛ Application 27/27، Core 80/80؛ `dotnet build Chabokyaar.slnx --no-restore` صفر خطا و هشدار؛ رادار 126 قرارداد. UI کاردکس، گزارش ارزش و هشدار Hub در Stage 3 طراحی می‌شوند؛ نقشهٔ فیچر تا تحویل نهایی IN PROGRESS است.
+
 ## Stage 2B v0.8 — تکمیل و آزمون 2026-12-22
 
 مسیرهای زیر نسبت به `Chabokyaar.Application/Modules/Inventory/` هستند. ثبت Handlerها در `Chabokyaar.Application/DependencyInjection.cs`؛ پورت مشترک `Ports/InventoryPorts.cs` (`IInventoryRepository` و `IInventoryCatalogReader`)، Fake مشترک `Fakes/InMemoryInventoryRepository.cs` و CatalogInventoryReader موجود.
@@ -25,11 +36,11 @@
 
 | قابلیت | وضعیت / اقدام بعدی |
 |---|---|
-| انبارگردانی (INV-W04) | Core و Application پیاده و تست شده؛ طراحی Stage 3 و UI شمارش، پیش‌نویس، بازبینی اختلاف و ثبت نهایی باقی است. اولویت بعدی مطرح‌شده توسط کاربر. |
-| مدیریت مستقل انبار (INV-W01) | قراردادهای Application و راه‌اندازی اولیه موجود؛ UI مستقل تعریف/ویرایش و پیش‌فرض‌ها باقی است. |
+| انبارگردانی (INV-W04/21) | Core، Application و UI پیاده و در v0.3 تأیید شده‌اند؛ پایداری واقعی باقی است. |
+| مدیریت مستقل انبار (INV-W01/19/20) | تعریف/ویرایش، دو پیش‌فرض و وضعیت انبار در UI v0.3 تأیید شده‌اند؛ پایداری واقعی باقی است. |
 | کاردکس، تاریخچه و ارزش جایگزینی (INV-W06) | Queryها موجود؛ نمای مستقل گزارش و تاریخچه باقی است. |
 | برگشت و اصلاح (INV-W05)، رسید خرید و حواله فروش (INV-W03) | Core/Application پایه موجود؛ UI و هماهنگی گردش خرید/فروش در دامنه Commerce و INT-01 باقی است. |
-| نمایش هشدار در Hub | عملیات تنظیم آستانه تأیید شده؛ باکس‌ها و فهرست هشدار مستقل خارج از برش تحویلی‌اند. |
+| نمایش هشدار در Hub (INV-W15) | Query خلاصه و فهرست هشدار و تست Application موجودند؛ اتصال واقعی باکس‌ها و فهرست هشدار در UI باقی است. |
 | تولید محصول ترکیبی و توسعه‌های آتی | گردش مصرف اجزا و ورود محصول نهایی نیازمند طراحی؛ انتقال دو مرحله‌ای و بارکدخوان انبارگردانی در backlog INV-F01 هستند. |
 | Infrastructure | ذخیره‌سازی واقعی و راستی‌آزمایی Stage 5 پس از تصویب برنامه؛ تأیید فعلی فقط UI/InMemory است. |
 

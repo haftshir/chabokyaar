@@ -24,7 +24,7 @@
 | `ReviewCountQuery` | `(Guid DocumentId, int PageNumber = 1, int PageSize = 25, string? SearchTerm = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetCountSummaryQuery` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetInventoryBalancesQuery` | `(Guid? WarehouseId = null, Guid? ProductId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
-| `GetStockMovementsQuery` | `(Guid ProductId, Guid? WarehouseId = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
+| `GetStockMovementsQuery` | `(Guid ProductId, Guid? WarehouseId = null, int PageNumber = 1, int PageSize = 25, DateTimeOffset? From = null, DateTimeOffset? To = null, StockMovementKind? Kind = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetReplacementReportQuery` | `(Guid? WarehouseId = null)` | `—` | `Modules/Inventory/Queries/InventoryQueries.cs` |
 | `GetStockThresholdQuery` | `(Guid ProductId)` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
 | `GetInventoryAlertSummaryQuery` | `()` | `—` | `Modules/Inventory/Queries/StockAlertQueries.cs` |
@@ -36,7 +36,7 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (25 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (27 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -50,6 +50,8 @@
 | `SetWarehouseDefaultsCommand` | `(Guid GeneralId, Guid PurchaseId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveStockDraftCommand` | `(Guid DocumentId, StockOperation Operation, ImmutableArray<StockLineInputDto> Lines)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `PostStockDocumentCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
+| `SaveTransferReversalDraftCommand` | `(Guid DocumentId, Guid OriginalMovementId, decimal Quantity)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
+| `PostTransferReversalCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `StartCountCommand` | `(Guid DocumentId, Guid WarehouseId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `SaveCountLineCommand` | `(Guid DocumentId, CountLineInputDto Line, bool Recount = false)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
 | `PostCountCommand` | `(Guid DocumentId)` | `—` | `Modules/Inventory/Commands/InventoryCommands.cs` |
@@ -93,14 +95,14 @@
 | `WarehouseDto` | `(Guid Id, string Code, string Name, string? Description, bool IsDefault, bool IsActive = true)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `WarehouseDefaultsDto` | `(Guid? GeneralId, Guid? PurchaseId)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `StockLineInputDto` | `(Guid ProductId, decimal Quantity, Guid? WarehouseId = null, Guid? DestinationId = null, decimal? UnitCostTomans = null, StockLossReason? LossReason = null, string? Description = null, Guid? OriginalMovementId = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
-| `StockDocumentDto` | `(Guid Id, StockOperation Operation, ImmutableArray<StockLineInputDto> Lines, ImmutableArray<Guid> MovementIds, DateTimeOffset? PostedAt)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `StockDocumentDto` | `(Guid Id, StockOperation Operation, ImmutableArray<StockLineInputDto> Lines, ImmutableArray<Guid> MovementIds, DateTimeOffset? PostedAt, bool IsTransferReversal = false)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `CountLineInputDto` | `(Guid ProductId, decimal Quantity, string? ShortageReason = null, decimal? SurplusUnitCostTomans = null, long? CountedThrough = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `CountLineDto` | `(CountLineInputDto Input, long CountedThrough, Guid? MovementId = null)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `CountDocumentDto` | `(Guid Id, Guid WarehouseId, ImmutableArray<CountLineDto> Lines, DateTimeOffset? PostedAt)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `CountReviewRowDto` | `(Guid ProductId, string Name, StockUnit Unit, decimal Recorded, decimal? Counted, decimal? Effective, decimal? Difference, bool RequiresReason, bool RequiresCost, bool RequiresReview, long CurrentCursor)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `CountSummaryDto` | `(int Total, int Counted, int Uncounted, int Shortage, int Surplus, int Equal)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `InventoryBalanceDto` | `(Guid ProductId, string Name, StockUnit Unit, decimal Quantity, decimal? AverageUnitCostTomans, Guid? WarehouseId)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
-| `MovementDto` | `(Guid Id, Guid ProductId, StockMovementKind Kind, Guid? WarehouseSourceId, Guid? WarehouseDestinationId, decimal Quantity, decimal? UnitCostTomans, DateTimeOffset PostedAt, Guid? ReversesMovementId, StockReversalStatus ReversalStatus, StockLossReason? LossReason, string? Description)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `MovementDto` | `(Guid Id, Guid ProductId, StockMovementKind Kind, Guid? WarehouseSourceId, Guid? WarehouseDestinationId, decimal Quantity, decimal? UnitCostTomans, DateTimeOffset PostedAt, Guid? ReversesMovementId, StockReversalStatus ReversalStatus, StockLossReason? LossReason, string? Description, decimal BalanceAfter = 0, decimal RemainingTransferReversalQuantity = 0)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `ReplacementReportDto` | `(int ProductTypes, IReadOnlyDictionary<StockUnit, decimal> AmountsByUnit, decimal PricedValueTomans, IReadOnlyList<Guid> UnpricedProducts)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `StockThresholdSettingsDto` | `(decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `StockThresholdDto` | `(Guid ProductId, StockUnit Unit, decimal? CustomQuantity, decimal? DefaultQuantity, decimal? EffectiveQuantity, ThresholdSource Source, bool IsEnabled, bool IsProductActive, decimal TotalQuantity, bool IsLowStock)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |

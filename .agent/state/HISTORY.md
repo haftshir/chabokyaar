@@ -140,3 +140,10 @@
 2026-12-22 — INV-01 برنامهٔ v0.3 با تأیید صریح کاربر مصوب؛ انتقال به Stage 4 بدون آغاز پیاده‌سازی؛ UI Sign-Off جدید باز است.
 2026-12-23 — INV-01 Stage 4: stocktaking compact layout, automatic review, fixed shortage reasons, conditional price, paging and sidebar collapse; warehouse defaults moved to footer; UI sign-off pending.
 2026-12-23 — INV-01 UI Sign-Off v0.3 approved by user for warehouse management and stocktaking; Stage 5 planning pending.
+2026-12-23 — Inventory implementation audit: approved UI slices confirmed; remaining ledger/reversal, replacement report, Hub warnings, Commerce integration and infrastructure documented.
+2026-12-23 — INV-01 focus shifted to independent stock ledger, replacement-value report and Hub stock alerts; Stage 2A workflow review for ledger/reversal, existing approved report and alerts ready for Stage 3.
+- 2026-12-23: Stage 2A کاردکس INV-01؛ تصمیم‌های باز INV-A20..22 در پیش‌نویس v0.9 ثبت و برای پاسخ کاربر مطرح شد؛ تأیید نسخه در انتظار.
+- 2026-12-23: Stage 2A v0.9؛ فقط انتقال با موجودی کافی برای معکوس و فیلتر با صفحه‌بندی مصوب؛ INV-A22 و تأیید کل نسخه در انتظار.
+- 2026-12-23: Stage 2A v0.9 کاردکس؛ INV-A22 تأیید و همهٔ تصمیم‌ها بسته شدند؛ گردش‌ها و معیارهای پذیرش برای تأیید صریح نسخه آماده‌اند.
+- 2026-12-23: INV-01 v0.9 گردش کاردکس و معکوس انتقال صریحاً تأیید شد؛ Application Workflow Approval ثبت و CURRENT به Stage 2B منتقل شد.
+2026-12-23 — INV-01 Stage 2B v0.9 تکمیل: کاردکس، مانده تاریخی و معکوس انتقال اتمیک؛ Application 27/27، Core 80/80، بیلد صفر خطا/هشدار؛ Stage 3 آماده.
