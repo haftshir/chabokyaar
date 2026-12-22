@@ -2,21 +2,48 @@ using System.Globalization;
 using Core.Catalog.Entities;
 using Core.Catalog.Exceptions;
 using Core.Catalog.ValueObjects;
+using Core.SharedKernel;
 
 namespace Core.Catalog.Services;
 
 public static class CatalogItemPolicy
 {
     public static CatalogItem Create(string title, Guid categoryId, CatalogCategoryTree categories,
-        CatalogItemSpecification specification, decimal replacementPrice, IEnumerable<CatalogItem> existingItems,
+        CatalogItemSpecification specification, Money replacementPrice, IEnumerable<CatalogItem> existingItems,
         string? barcode = null)
     {
         var category = categories.RequireLeaf(categoryId);
-        var activeItems = OtherActiveItems(existingItems);
+        var items = existingItems.ToArray();
+        if (FindEquivalent(specification, items) is not null)
+            throw new CatalogDomainException("این محصول موجود است.", "CATALOG_DUPLICATE_ITEM");
+        var activeItems = OtherActiveItems(items);
         var normalizedBarcode = NormalizeBarcode(barcode);
         EnsureBarcodeAvailable(normalizedBarcode, activeItems);
         return new(title, category, specification, NextCode(activeItems), normalizedBarcode, replacementPrice);
     }
+
+    public static CatalogItem? FindEquivalent(CatalogItemSpecification specification, IEnumerable<CatalogItem> items) =>
+        items.OrderByDescending(item => item.IsActive).FirstOrDefault(item => SameIdentity(specification, item.Specification));
+
+    private static bool SameIdentity(CatalogItemSpecification left, CatalogItemSpecification right)
+    {
+        if (left.Kind != right.Kind || left.Unit != right.Unit)
+            return false;
+        return left.Kind switch
+        {
+            CatalogItemKind.Perfume => left.FragranceProfileId == right.FragranceProfileId &&
+                left.Edition == right.Edition && left.BottleVolumeMl == right.BottleVolumeMl,
+            CatalogItemKind.Essence => left.FragranceProfileId == right.FragranceProfileId && Equal(left.EssenceQuality, right.EssenceQuality),
+            CatalogItemKind.Bottle => left.BottleVolumeMl == right.BottleVolumeMl,
+            CatalogItemKind.Fixative => Equal(left.FixativeName, right.FixativeName) &&
+                Equal(left.FixativeBrand, right.FixativeBrand) && Equal(left.FixativeType, right.FixativeType),
+            CatalogItemKind.Other => left.ProductProfileId.HasValue && left.ProductProfileId == right.ProductProfileId &&
+                left.BottleVolumeMl == right.BottleVolumeMl && Equal(left.Scent, right.Scent) && Equal(left.PackageType, right.PackageType),
+            _ => false
+        };
+    }
+
+    private static bool Equal(string? left, string? right) => string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
 
     public static void Activate(CatalogItem item, IEnumerable<CatalogItem> existingItems,
         bool assignNewCodeIfTaken = false)

@@ -5,14 +5,14 @@ using Core.SharedKernel;
 
 namespace Core.Catalog.Entities;
 
-public sealed record ReplacementPriceChange(decimal PreviousPrice, decimal NewPrice, DateTimeOffset ChangedAt);
+public sealed record ReplacementPriceChange(Money PreviousPrice, Money NewPrice, DateTimeOffset ChangedAt);
 
 public sealed class CatalogItem : AggregateRoot<Guid>
 {
     private readonly List<ReplacementPriceChange> _priceHistory = [];
 
     internal CatalogItem(string title, CatalogCategory category, CatalogItemSpecification specification,
-        string code, string? barcode, decimal replacementPrice) : base(Guid.NewGuid())
+        string code, string? barcode, Money replacementPrice) : base(Guid.NewGuid())
     {
         Title = NormalizeTitle(title);
         ValidatePrice(replacementPrice);
@@ -31,7 +31,7 @@ public sealed class CatalogItem : AggregateRoot<Guid>
     public string Code { get; private set; }
     public string? Barcode { get; private set; }
     public bool IsActive { get; private set; }
-    public decimal ReplacementPrice { get; private set; }
+    public Money ReplacementPrice { get; private set; }
     public IReadOnlyList<ReplacementPriceChange> ReplacementPriceHistory => _priceHistory.AsReadOnly();
 
     public void Rename(string title) => Title = NormalizeTitle(title);
@@ -48,7 +48,7 @@ public sealed class CatalogItem : AggregateRoot<Guid>
         Specification = Specification.WithUnit(unit);
     }
 
-    public void ChangeReplacementPrice(decimal newPrice, DateTimeOffset changedAt)
+    public void ChangeReplacementPrice(Money newPrice, DateTimeOffset changedAt)
     {
         ValidatePrice(newPrice);
         if (newPrice == ReplacementPrice)
@@ -87,9 +87,9 @@ public sealed class CatalogItem : AggregateRoot<Guid>
         return normalized;
     }
 
-    private static void ValidatePrice(decimal price)
+    private static void ValidatePrice(Money price)
     {
-        if (price < 0)
+        if (price.Rials < 0)
             throw new CatalogDomainException("قیمت جایگزینی نمی‌تواند منفی باشد.", "CATALOG_NEGATIVE_REPLACEMENT_PRICE");
     }
 }

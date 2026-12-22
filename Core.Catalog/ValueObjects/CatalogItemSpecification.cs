@@ -22,8 +22,28 @@ public sealed record CatalogItemSpecification
     public decimal? BottleVolumeMl { get; private init; }
     public string? EssenceQuality { get; private init; }
     public Guid? BlendFormulaId { get; private init; }
+    public Guid? ProductProfileId { get; private init; }
+    public string? Scent { get; private init; }
+    public string? PackageType { get; private init; }
+    public string? FixativeName { get; private init; }
+    public string? FixativeBrand { get; private init; }
+    public string? FixativeType { get; private init; }
 
     public static CatalogItemSpecification Other(CatalogUnit unit) => new(CatalogItemKind.Other, unit);
+
+    public static CatalogItemSpecification ProductVariant(Guid profileId, decimal? volumeMl,
+        string? scent = null, string? packageType = null)
+    {
+        if (profileId == Guid.Empty)
+            throw new CatalogDomainException("پروفایل محصول لازم است.", "CATALOG_PRODUCT_PROFILE_REQUIRED");
+        return new(CatalogItemKind.Other, CatalogUnit.Counted)
+        {
+            ProductProfileId = profileId,
+            BottleVolumeMl = volumeMl.HasValue ? RequireVolume(volumeMl.Value) : null,
+            Scent = OptionalText(scent),
+            PackageType = OptionalText(packageType)
+        };
+    }
 
     public static CatalogItemSpecification Perfume(Guid profileId, PerfumeEdition edition, decimal bottleVolumeMl)
     {
@@ -51,7 +71,13 @@ public sealed record CatalogItemSpecification
     public static CatalogItemSpecification Bottle(decimal bottleVolumeMl) =>
         new(CatalogItemKind.Bottle, CatalogUnit.Counted) { BottleVolumeMl = RequireVolume(bottleVolumeMl) };
 
-    public static CatalogItemSpecification Fixative() => new(CatalogItemKind.Fixative, CatalogUnit.Milliliter);
+    public static CatalogItemSpecification Fixative(string name, string brand, string type) =>
+        new(CatalogItemKind.Fixative, CatalogUnit.Milliliter)
+        {
+            FixativeName = RequireFixativeText(name),
+            FixativeBrand = RequireFixativeText(brand),
+            FixativeType = RequireFixativeText(type)
+        };
 
     public static CatalogItemSpecification PremadeBlend(Guid formulaId, CatalogUnit unit)
     {
@@ -63,7 +89,7 @@ public sealed record CatalogItemSpecification
     internal CatalogItemSpecification WithUnit(CatalogUnit unit)
     {
         CatalogQuantity.ValidateUnit(unit);
-        if (unit != Unit && Kind is not (CatalogItemKind.Other or CatalogItemKind.PremadeBlend))
+        if (unit != Unit && (ProductProfileId.HasValue || Kind is not (CatalogItemKind.Other or CatalogItemKind.PremadeBlend)))
             throw new CatalogDomainException("واحد با نوع قلم سازگار نیست.", "CATALOG_UNIT_KIND_MISMATCH");
         return this with { Unit = unit };
     }
@@ -71,6 +97,11 @@ public sealed record CatalogItemSpecification
     private static Guid RequireProfile(Guid id) => id != Guid.Empty
         ? id
         : throw new CatalogDomainException("پروفایل مرجع عطر لازم است.", "CATALOG_FRAGRANCE_PROFILE_REQUIRED");
+
+    private static string? OptionalText(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    private static string RequireFixativeText(string value) => OptionalText(value)
+        ?? throw new CatalogDomainException("نام، برند و نوع فیکساتور لازم است.", "CATALOG_FIXATIVE_DETAILS_REQUIRED");
 
     private static decimal RequireVolume(decimal volume)
     {

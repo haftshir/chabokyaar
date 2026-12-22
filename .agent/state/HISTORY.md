@@ -97,3 +97,5 @@
 - 2026-12-22: Captured initial stock batch workflow draft and CAT/INV prerequisites, shared search, draft persistence and atomic commit; new scope awaits decisions and approval; no product code changed.
 - 2026-12-22: Recorded batch decisions B01-B03: 20 cards, existing-item increase-stock navigation, mandatory opening stock and independent prices; general product variant design remains open.
 - 2026-12-22: Recorded independent volume variants; prepared six gated delivery prompts through Stage 4 and activated CAT-01 Core reconciliation before INV-01 batch implementation.
+- 2026-12-22: CAT-01 prompt 1 — Core reconciliation reviewed; CAT-D13/14 and implementation scope await user approval before code.
+- 2026-12-22: CAT-01 prompt 1 Gate 1 passed: D13/14 approved, ProductProfile/variants, fixative identity and rial Money implemented; 74 Core and 15 Application tests pass, clean solution build; next INV-01 Q&A.

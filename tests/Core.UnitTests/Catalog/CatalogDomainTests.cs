@@ -2,6 +2,7 @@ using Core.Catalog.Entities;
 using Core.Catalog.Exceptions;
 using Core.Catalog.Services;
 using Core.Catalog.ValueObjects;
+using Core.SharedKernel;
 
 namespace Core.UnitTests.Catalog;
 
@@ -82,7 +83,7 @@ public sealed class CatalogDomainTests
         Assert.Equal(CatalogUnit.Counted, original.Unit);
         Assert.Equal(CatalogUnit.Milliliter, essence.Unit);
         Assert.Equal("A", essence.Specification.EssenceQuality);
-        Assert.Equal(15m, essence.ReplacementPrice);
+        Assert.Equal(15m, essence.ReplacementPrice.Rials);
         Assert.Equal("CATALOG_ESSENCE_QUALITY_REQUIRED", Assert.Throws<CatalogDomainException>(
             () => CatalogItemSpecification.Essence(profile.Id, " ")).Code);
     }
@@ -166,17 +167,17 @@ public sealed class CatalogDomainTests
     {
         var item = Add(" Spray ", price: 0m);
         var at = new DateTimeOffset(2026, 12, 19, 18, 0, 0, TimeSpan.FromHours(3.5));
-        item.ChangeReplacementPrice(120000m, at);
-        item.ChangeReplacementPrice(135000m, at.AddHours(1));
+        item.ChangeReplacementPrice(Money.FromRials(120000m), at);
+        item.ChangeReplacementPrice(Money.FromRials(135000m), at.AddHours(1));
 
         Assert.Equal("Spray", item.Title);
         Assert.Equal("CATALOG_INVALID_ITEM_TITLE", Assert.Throws<CatalogDomainException>(() => item.Rename("  A  ")).Code);
         Assert.Equal("CATALOG_NEGATIVE_REPLACEMENT_PRICE", Assert.Throws<CatalogDomainException>(() =>
-            item.ChangeReplacementPrice(-1m, at.AddHours(2))).Code);
-        Assert.Equal(135000m, item.ReplacementPrice);
-        Assert.Equal(new ReplacementPriceChange(0, 120000, at.ToUniversalTime()), item.ReplacementPriceHistory[0]);
+            item.ChangeReplacementPrice(Money.FromRials(-1m), at.AddHours(2))).Code);
+        Assert.Equal(135000m, item.ReplacementPrice.Rials);
+        Assert.Equal(new ReplacementPriceChange(Money.Zero, Money.FromRials(120000), at.ToUniversalTime()), item.ReplacementPriceHistory[0]);
         Assert.Equal(TimeSpan.Zero, item.ReplacementPriceHistory[0].ChangedAt.Offset);
-        Assert.Equal(new ReplacementPriceChange(120000, 135000, at.AddHours(1).ToUniversalTime()),
+        Assert.Equal(new ReplacementPriceChange(Money.FromRials(120000), Money.FromRials(135000), at.AddHours(1).ToUniversalTime()),
             item.ReplacementPriceHistory[1]);
         Assert.Equal(2, item.ReplacementPriceHistory.Count);
     }
@@ -200,7 +201,7 @@ public sealed class CatalogDomainTests
     {
         var profile = FragranceProfile.CreateManual("Sauvage", "Dior");
         var essence = Add("Essence A", CatalogItemSpecification.Essence(profile.Id, "A"), category: "عطر گرمی");
-        var fixative = Add("Fixative", CatalogItemSpecification.Fixative(), category: "فیکساتور");
+        var fixative = Add("Fixative", CatalogItemSpecification.Fixative("Fixative", "Brand", "Standard"), category: "فیکساتور");
         var bottle = Add("Bottle 30", CatalogItemSpecification.Bottle(30m), category: "شیشه");
         List<BlendIngredient> recipe = [BlendIngredient.FromItem(essence, 18), BlendIngredient.FromItem(fixative, 12),
             BlendIngredient.FromItem(bottle, 1)];
@@ -220,13 +221,46 @@ public sealed class CatalogDomainTests
             BlendIngredient.FromItem(essence, 0)).Code);
     }
 
+    [Fact]
+    public void ProductVariantsHaveIndependentIdentityAndPricesAndRejectDuplicates()
+    {
+        var profile = ProductProfile.Create("Spray", "Brand", "Model");
+        Assert.True(profile.Matches(" spray ", "BRAND", "model"));
+        Assert.False(profile.Matches("Spray", "Brand", "Other"));
+        var small = Add("Spray 150", CatalogItemSpecification.ProductVariant(profile.Id, 150, "Rose", "Can"), price: 100);
+        var large = Add("Spray 200", CatalogItemSpecification.ProductVariant(profile.Id, 200, "Rose", "Can"), price: 200);
+        var differentScent = Add("Spray 150 other", CatalogItemSpecification.ProductVariant(profile.Id, 150, "Lemon", "Can"));
+        var differentPack = Add("Spray 150 bottle", CatalogItemSpecification.ProductVariant(profile.Id, 150, "Rose", "Bottle"));
+        Assert.Equal(4, _items.Select(item => item.Id).Distinct().Count());
+        Assert.All(_items, item => Assert.Equal(profile.Id, item.Specification.ProductProfileId));
+        Assert.Equal(CatalogUnit.Counted, small.Unit);
+        small.ChangeReplacementPrice(Money.FromRials(120), DateTimeOffset.UtcNow);
+        Assert.Equal(200m, large.ReplacementPrice.Rials);
+        var equivalent = CatalogItemSpecification.ProductVariant(profile.Id, 150, " rose ", "CAN");
+        Assert.Equal(small.Id, CatalogItemPolicy.FindEquivalent(equivalent, _items)!.Id);
+        Assert.Equal("CATALOG_DUPLICATE_ITEM", Assert.Throws<CatalogDomainException>(() => Add("Different title", equivalent)).Code);
+        Assert.Throws<CatalogDomainException>(() => small.ChangeUnit(CatalogUnit.Milliliter, false));
+        Assert.Throws<CatalogDomainException>(() => CatalogItemSpecification.ProductVariant(profile.Id, 0));
+    }
+
+    [Fact]
+    public void FixativesAreDistinguishedByNameBrandAndType()
+    {
+        var first = Add("Fixative", CatalogItemSpecification.Fixative("Fix", "Brand", "A"), category: "فیکساتور");
+        var second = Add("Fixative", CatalogItemSpecification.Fixative("Fix", "Brand", "B"), category: "فیکساتور");
+        Assert.NotEqual(first.Id, second.Id);
+        Assert.Equal(CatalogUnit.Milliliter, first.Unit);
+        Assert.Equal(first.Id, CatalogItemPolicy.FindEquivalent(CatalogItemSpecification.Fixative("fix", "brand", "a"), _items)!.Id);
+        Assert.Throws<CatalogDomainException>(() => CatalogItemSpecification.Fixative("Fix", "", "A"));
+    }
+
     private Guid Category(string title) => _categories.Categories.Single(category => category.Title == title).Id;
 
     private CatalogItem Add(string title, CatalogItemSpecification? specification = null, string category = "اسپری",
         decimal price = 20m, string? barcode = null)
     {
         var item = CatalogItemPolicy.Create(title, Category(category), _categories,
-            specification ?? CatalogItemSpecification.Other(CatalogUnit.Counted), price, _items, barcode);
+            specification ?? CatalogItemSpecification.Other(CatalogUnit.Counted), Money.FromRials(price), _items, barcode);
         _items.Add(item);
         return item;
     }

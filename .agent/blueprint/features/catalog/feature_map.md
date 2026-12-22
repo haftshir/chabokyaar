@@ -2,8 +2,8 @@
 
 - محدوده و نتیجهٔ قابل مشاهده: Stage 1؛ تعریف پروفایل عطر، هویت قلم، دسته، واحد، قیمت و فرمول در Core. نمای اجرایی هنوز ساخته نشده است.
 - وضعیت نقشه: `IN PROGRESS`؛ بخش Core با کد و آزمون تطبیق داده شد.
-- آخرین بررسی: 2026-12-19.
-- تصمیم‌ها: [تصمیم‌نامهٔ هسته](../../cores/Core.Catalog.md)، `CAT-D01..11` و تأیید محدودهٔ Stage 1.
+- آخرین بررسی: 2026-12-22.
+- تصمیم‌ها: [تصمیم‌نامهٔ هسته](../../cores/Core.Catalog.md)، `CAT-D01..14` و تأیید محدودهٔ Stage 1.
 
 ## مسیر اجرای سناریوها
 
@@ -11,6 +11,7 @@
 |---|---|---|---|---|---|
 | تعریف دستی یا دریافت دادهٔ پروفایل | در انتظار | در انتظار | `FragranceProfile.CreateManual`، `Import`، `SetScent` و `AiUsability` | در انتظار؛ خواندن SQLite و عکس خارج از Core | `ManualProfileCanBeSavedBeforeItQualifiesForAi`، `ImportedProfilePreservesReferenceDataAndOwnsItsCollections` |
 | تعریف قلم و تغییر دسته | در انتظار | در انتظار | `CatalogItemPolicy.Create`، کارخانه‌های `CatalogItemSpecification` و `CatalogCategoryTree.RequireLeaf` | در انتظار | `SkusShareAProfileButKeepIndependentSpecificationsAndPrices`، `CreationAndRecategorizationRequireAnExistingLeaf` |
+| ثبت قلم عمومی و فیکساتور و تشخیص تکرار | در انتظار | در انتظار | `ProductProfile.Create/Matches`، `CatalogItemSpecification.ProductVariant/Fixative`، `CatalogItemPolicy.FindEquivalent` | در انتظار؛ بازیابی پروفایل و هدایت گردش افزایش موجودی متعلق به Application است | `ProductVariantsHaveIndependentIdentityAndPricesAndRejectDuplicates`، `FixativesAreDistinguishedByNameBrandAndType` |
 | پیدا کردن قلم، بایگانی و بازفعال‌سازی | در انتظار | در انتظار | `CatalogItemPolicy.FindByCode`، `FindByBarcode` و `Activate`؛ `CatalogItem.Archive` و `EnsureCanSell` | در انتظار؛ تضمین یکتایی هنگام ذخیرهٔ همزمان و استعلام سابقه در اتصال بعدی | `CodesGrowWithoutReassigningExistingItemsAndSearchIsExact`، `ArchivedCodeAndBarcodeCanBeReusedWithoutReusingIdentity` |
 | ثبت مقدار و تغییر قیمت جایگزینی | در انتظار | در انتظار | `CatalogQuantity`، `CatalogItem.ChangeUnit` و `ChangeReplacementPrice` | در انتظار؛ Application وجود گردش را از Inventory استعلام می‌کند | `QuantityRoundsLiquidsButRejectsFractionalCountsAndProtectsUsedUnits`، `PriceChangesKeepAnIndependentHistoryAndRejectNegativeAmounts` |
 | ثبت فرمول و تعریف قلم پیش‌ساخته | در انتظار | در انتظار | `BlendFormula.Create`، `BlendIngredient.FromItem` و `CatalogItemSpecification.PremadeBlend` | در انتظار؛ مصرف اجزا و ماندهٔ مستقل در Inventory | `FormulaSupportsCustomOrdersAndAnIndependentlyIdentifiedPremadeItem` |
@@ -24,12 +25,13 @@
 | Core / دسته‌بندی | `Core.Catalog/Entities/CatalogCategoryTree.cs` | `CatalogCategoryTree`، `CatalogCategory` | درخت اولیه، ساختار معتبر و دستهٔ نهایی |
 | Core / هویت تجاری | `Core.Catalog/Services/CatalogItemPolicy.cs` | `CatalogItemPolicy` | تولید کد، یکتایی و تطابق دقیق روی وضعیت اقلام داده‌شده |
 | Core / عطر مرجع | `Core.Catalog/Entities/FragranceProfile.cs`، `Core.Catalog/ValueObjects/FragranceData.cs` | `FragranceProfile`، `FragranceSource`، `FragranceDetails` | تعریف محلی، نگهداری دادهٔ واردشده و شرایط استفاده توسط دستیار |
+| Core / محصول عمومی | `Core.Catalog/Entities/ProductProfile.cs` | `ProductProfile` | هویت مشترک نام/برند/مدل و تطابق پروفایل |
 | Core / فرمول | `Core.Catalog/Entities/BlendFormula.cs` | `BlendFormula`، `BlendIngredient` | فرمول قابل استفادهٔ مجدد و ارجاع به اقلام مصرفی |
-| آزمون | `tests/Core.UnitTests/Catalog/CatalogDomainTests.cs` | `CatalogDomainTests` | ۱۰ آزمون مستقل دامنه |
+| آزمون | `tests/Core.UnitTests/Catalog/CatalogDomainTests.cs` | `CatalogDomainTests` | ۱۲ آزمون مستقل دامنه؛ قیمت و تاریخچه با `Money` ریالی |
 
 ## راستی‌آزمایی
 
 - `dotnet build Chabokyaar.slnx --no-restore --nologo`: بدون خطا و هشدار.
-- `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-build --no-restore --nologo`: ۴۴ موفق، شامل ۱۰ تست جدید Catalog؛ این پروژه جداگانه اجرا می‌شود.
-- `dotnet test Chabokyaar.slnx --no-build --no-restore --nologo`: ۱۶ آزمون Application موفق.
+- `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-restore --nologo`: ۷۴ موفق، شامل ۱۲ تست Catalog؛ این پروژه جداگانه اجرا می‌شود.
+- `dotnet test Chabokyaar.slnx --no-build --no-restore --nologo`: ۱۵ آزمون Application موفق.
 - مدل Core هیچ فایل یا داده‌ای را وارد و ذخیره نمی‌کند و سند تولید، حرکت یا فروش ایجاد نمی‌کند. اتصال، ذخیره، کنترل همزمانی، گردش تولید/فروش و نمای UI در مرحله‌های مربوط طراحی می‌شوند.
