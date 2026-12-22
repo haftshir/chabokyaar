@@ -1,15 +1,15 @@
 # نقشهٔ پیاده‌سازی فیچر — INV-01: موجودی انبار
 
 - محدوده: هستهٔ انبار و گردش‌های Application در نسخهٔ مصوب `v0.4`.
-- وضعیت نقشه: `IN PROGRESS`؛ Core و Application تأیید فنی شدند؛ UI و زیرساخت در انتظارند.
-- آخرین بررسی: 2026-12-19، Stage 2B.
+- وضعیت نقشه: `IN PROGRESS — RECONCILIATION REQUIRED`؛ Core و Application بستهٔ v0.4 موجودند، اما تطبیق قراردادها و تصمیم‌های جدید لازم است. UI مستقل و زیرساخت در انتظارند.
+- آخرین بررسی: 2026-12-21، ممیزی Core و Application پیش از ادامهٔ طراحی.
 - مرجع: [تصمیم‌نامهٔ هستهٔ انبار](../../cores/Core.Inventory.md) و [گردش کار مصوب](application_workflows.md).
 
 ## مسیر اجرای سناریوها
 
 | سناریو و محرک | View / ViewModel | Command / Query | عملیات Core | Port / آداپتور | نتیجه و تست |
 |---|---|---|---|---|---|
-| راه‌اندازی و دو پیش‌فرض | در انتظار | `SetupWarehousesCommand`، `SaveWarehouseCommand`، `SetWarehouseDefaultsCommand`، `GetWarehousesQuery` و `GetWarehouseDefaultsQuery` | `Warehouse.Create` | `IInventoryOnboardingPort` → `IInventoryRepository` | `PlatformSetupStoresBothDefaultsAndRetryDoesNotDuplicateWarehouses` |
+| راه‌اندازی و دو پیش‌فرض | `PlatformOnboardingWindow.xaml` / `PlatformBootstrapViewModel` در PLT-01؛ UI مستقل مدیریت انبار در انتظار | `SetupWarehousesCommand`، `SaveWarehouseCommand`، `SetWarehouseDefaultsCommand`، `GetWarehousesQuery` و `GetWarehouseDefaultsQuery` | `Warehouse.Create` | `IInventoryOnboardingPort` → `IInventoryRepository` | `WarehouseCodesAreRequiredAndUnique`؛ پوشش مستقل retry و دو پیش‌فرض نیازمند بررسی مجدد |
 | افتتاحیه، خرید، فروش، انتقال و ضایعات | در انتظار | `SaveStockDraftCommand`، `PostStockDocumentCommand` و `GetStockDocumentsQuery` → `StockDocumentDto` | `PostOpening`، `PostPurchase`، `PostSale`، `Transfer` و `PostLoss` | `IInventoryRepository` و `IInventoryCatalogReader` | `InvalidLineRollsBackEntireDocumentAndConcurrentRetryPostsOnce` |
 | شمارش، بازیابی و تعدیل | در انتظار | `StartCountCommand`، `SaveCountLineCommand`، `ReviewCountQuery`، `PostCountCommand` و `GetCountDocumentsQuery` → `CountDocumentDto` و `CountReviewRowDto` | `RecordCount` | `IInventoryRepository` و `IInventoryCatalogReader` | `CountResumesAndAppliesOnlySubsequentMovementsForItsWarehouse` و `CountSurplusUsesExistingCostAndOnlyAsksForUnknownCost` |
 | برگشت و اصلاح | در انتظار | همان ثبت سند با `StockOperation.Reverse`؛ `GetStockMovementsQuery` → `MovementDto` | `Reverse` و `GetReversalStatus` | `IInventoryRepository` | `ReturnReplaysPurchaseButKeepsHistoricalSaleCostAndPublicMovementId` |
@@ -35,3 +35,15 @@
 
 - بیلد Solution با صفر خطا و هشدار؛ ۳۴ تست Core و ۱۶ تست Application پاس شدند. بررسی برخط آسیب‌پذیری NuGet برای اجرای آفلاین غیرفعال شد. رادار قراردادها به‌روز شد.
 - ذخیرهٔ واقعی، اتصال Catalog، فهرست ترکیبی و آستانهٔ هشدار خارج از تحویل `v0.4` هستند.
+
+## ممیزی وضعیت — 2026-12-21
+
+- اجرای مجدد تست‌های فیلترشدهٔ Inventory: ۱۲ تست Core و ۶ تست Application، همگی موفق. این نتیجه فقط پوشش تست‌های موجود است، نه تأیید همهٔ نیازهای فیچر.
+- `INV-W01`: نسخهٔ v0.4 تولید خودکار کد را پیش‌بینی می‌کند، اما `WarehouseWorkflows.NewWarehouse` و UI فعلی Platform کد اجباری دستی می‌خواهند؛ تولید خودکار فقط در Skip وجود دارد. تصمیم بعدی `PLT-A01` کد اجباری/یکتا را تأیید کرده است. `UpdateWarehouse` کد جدید را اعتبارسنجی می‌کند ولی در DTO بازگشتی فقط نام و توضیح را تغییر می‌دهد؛ اگر تغییر کد مجاز باشد، این نقص پیاده‌سازی است.
+- `INV-D09` و قراردادهای `UnitCostTomans`/`AverageUnitCostTomans`/`ReplacementPriceTomans` همچنان تومان هستند، در حالی که ADR-02 نهایی و `Core.SharedKernel/Money.cs` ریال را مبنا می‌دانند. پیش از اتصال مالی و Catalog باید تصمیم و قراردادها تطبیق داده شوند.
+- دقت مقدار: `ProductStockLedger.ValidateQuantity` و `CountWorkflows.SaveAsync` مقدار بیش از سه اعشار را رد می‌کنند، در حالی که یادداشت Catalog در تصمیم‌نامهٔ Inventory گرد کردن مقدار مایعات را لازم می‌داند. سیاست مرز تبدیل در اتصال Catalog هنوز اجرا نشده است.
+- `INV-W02..05`: ثبت افتتاحیه، خرید، خروج، انتقال، ضایعات، برگشت و شمارش چندردیفی در Core/Application وجود دارند. اتصال محصول واقعی Catalog و هماهنگی تولید/فروش ترکیبی هنوز انجام نشده است.
+- `INV-W06`: مانده، کاردکس و `ReplacementAsync` با دادهٔ نمونه اجرا می‌شوند؛ گزارش ارزش جایگزینی در صورت عدم دسترسی Catalog خطای صریح دارد. تست‌های موجود جایگزین اتصال واقعی به Catalog نیستند.
+- `INV-W07/W08`: آستانه و فهرست ترکیبی هنوز پیاده نشده‌اند؛ این موارد از محدودهٔ v0.4 خارج‌اند ولی برای فیچر کامل باقی مانده‌اند. رزرو هم در مدل فعلی Core پیاده نشده و به طراحی یکپارچگی فروش مرتبط است.
+- پیش‌نویس UI v1 قدیمی است: انبار اکنون گام دوم `PlatformOnboardingWindow.xaml` است، با چند انبار، دو انتخاب پیش‌فرض و فرم کد؛ `PlatformEntryWindow.xaml` دیگر مرجع جاری نیست. UI عملیاتی مستقل Inventory و تأیید طراحی ثبت نشده است.
+- پیشنهاد ممیزی: پیش از ادامهٔ Stage 3، تطبیق تصمیم‌های Core و گردش‌های Stage 2A و اصلاح قراردادهای Stage 2B در محدودهٔ مصوب لازم است؛ این ممیزی تغییر قانون یا تأیید نسخهٔ جدید نیست.

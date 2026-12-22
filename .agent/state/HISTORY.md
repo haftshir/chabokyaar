@@ -92,3 +92,7 @@
 2026-12-21 — Repaired Platform XAML text encoding after accidental mojibake conversion and restored Persian UI labels; build passed.
 2026-12-21 — Reconciled feature status, stage approvals, ADR decisions, and onboarding documentation with recorded implementation.
 2026-12-21 — Updated solution map against project structure and reviewed cross-domain map without changing domain decisions.
+- 2026-12-21: Audited feature stages and existing Core/Application scope; recorded findings in CURRENT.md; no stage transition or product code changes.
+- 2026-12-21: Activated INV-01, audited Core/Application and stale UI references; 12 Core and 6 Application inventory tests passed; reconciliation findings recorded in feature_map.md before further implementation.
+- 2026-12-22: Captured initial stock batch workflow draft and CAT/INV prerequisites, shared search, draft persistence and atomic commit; new scope awaits decisions and approval; no product code changed.
+- 2026-12-22: Recorded batch decisions B01-B03: 20 cards, existing-item increase-stock navigation, mandatory opening stock and independent prices; general product variant design remains open.

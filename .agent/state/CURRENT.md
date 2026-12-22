@@ -3,16 +3,16 @@
 > این فایل نقطهٔ شروع ایجنت است. مسیر مرحله‌ها را از `AGENTS.md` ریشهٔ پروژه بخوان. پس از هر تسک این فایل را به‌روز کن و زیر ۴۰ خط نگه دار.
 
 ## ۱. موقعیت فعال
-- **مرحله:** `Stage 4 — UI + InMemory` برای دامنهٔ `Core.Platform`، در حال تکمیل و بازبینی.
-- **Feature فعال:** `PLT-01` — افتتاح نرم‌افزار، Onboarding و احراز هویت (`Core.Platform`).
-- **دامنهٔ فعال:** `Core.Platform`.
-- **مسیر نیازمندی‌ها:** [تصمیم‌نامهٔ Platform](../blueprint/cores/Core.Platform.md) و [نقشهٔ دامنه‌ها](../blueprint/SYSTEM_DOMAINS_MAP.md).
-- **زمینهٔ موقتاً کنار گذاشته‌شده:** `INV-01` در Stage 3، [پیش‌نویس طراحی v1](../blueprint/features/inventory/ui_ux_design.md) در انتظار پاسخ‌های گام انبار، نمای نخست و ادامهٔ شمارش است. تأیید طرح و UI Sign-Off ثبت نشده‌اند؛ [Application مصوب v0.4](../blueprint/features/inventory/application_workflows.md) آماده است؛ آستانه، اتصال Catalog و ذخیرهٔ واقعی خارج از آن محدوده‌اند.
+- **مرحله:** `INV-01/CAT-01 — Stage 2A draft; Core reconciliation pending`؛ تمرکز بر ثبت گروهی کالا و موجودی، پیش از ادامهٔ Stage 3.
+- **Feature فعال:** `INV-01` — موجودی و گردش کالا.
+- **دامنهٔ فعال:** `Core.Inventory`.
+- **مسیر نیازمندی‌ها:** [تصمیم‌نامهٔ Inventory](../blueprint/cores/Core.Inventory.md)، [گردش مصوب v0.4](../blueprint/features/inventory/application_workflows.md) و [ممیزی نقشهٔ فیچر](../blueprint/features/inventory/feature_map.md).
+- **زمینهٔ موقتاً کنار گذاشته‌شده:** `PLT-01` در Stage 4؛ UI Sign-Off هنوز ثبت نشده است. به درخواست کاربر فعلاً Stage 4 فیچرهای دیگر آغاز نمی‌شود تا ساخت فیچرها تثبیت شود.
 - **زمینهٔ تکمیل‌شده:** Core و Application برای `PLT-01` پیاده و تست شده‌اند؛ طراحی UI تأیید و پیاده‌سازی Stage 4 آغاز شده است. Infrastructure در انتظار UI Sign-Off است.
 
 ## ۲. اقدام بعدی
 - Stage 0 برای `TRS-01` و `ACC-01` تکمیل شد؛ ADR-01..04 و تمام تصمیم‌های `TRS-D01..08` و `ACC-D01..09` قفل شدند.
-- گام فعلی: تکمیل موارد باقی‌ماندهٔ UI در `ui_delivery.md` و بازبینی بصری کاربر؛ UI Sign-Off هنوز ثبت نشده است.
+- گام فعلی: [پیش‌نویس ثبت گروهی کالا و موجودی](../blueprint/features/inventory/initial_stock_batch.md)؛ B01..03 تعیین تکلیف شدند: سقف ۲۰ کارت، هدایت قلم موجود به افزایش موجودی، افتتاحیه اجباری و قیمت‌های مستقل. مشخصات ProductProfile/variant و تطبیق Core باقی مانده‌اند. حفظ Onboarding و استفادهٔ مجدد از جست‌وجوی مرجع ضروری است. بستهٔ v0.4 مستقل باقی می‌ماند.
 - مایعات در نوع «وزنی» با میلی‌لیتر و گرد کردن تا سه اعشار ثبت می‌شوند. اثر بر مدل `Counted/Weighed` انبار هنگام طراحی اتصال بررسی شود.
 
 ## ۳. بازبینی فرایند
@@ -32,3 +32,4 @@
 - 2026-12-21: Stage 4 visual refinement applied: active step styling, centered section headings, modal scrim, finance checkbox/card styling, and confirmed 4–6 digit admin PIN.
 - 2026-12-21: PLT-01 visual hierarchy refinements completed; build passed with 0 warnings/errors.
 - 2026-12-21: Repaired Platform UI text encoding; Persian labels restored and verified by source scan.
+- 2026-12-21: Feature status audit: CAT-01 awaits Stage 2A; INV-01 is at Stage 3 (v0.4 scope); TRS-01/ACC-01 have onboarding-only Stage 2B delivery; AIF-01/COM-01/COM-02 and Wave 2 remain at Stage 0 or not started. PLT-01 UI Sign-Off remains pending.
