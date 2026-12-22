@@ -3,8 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
         xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
-        Title="افزودن محصول" Width="1000" Height="760" MinWidth="720" MinHeight="520"
-       
+        xmlns:beh="clr-namespace:Chabokyaar.UI.Behaviors"
+        Title="افزودن محصول" WindowState="Maximized" WindowStyle="None" ResizeMode="NoResize" SizeChanged="OnSizeChanged"
+
         WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft"
         FontFamily="{DynamicResource Font.Family}" FontSize="{DynamicResource Font.Size.Base}"
         Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
@@ -22,7 +23,7 @@
                     <ControlTemplate TargetType="RadioButton">
                         <Border x:Name="Tile" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderStrong}" BorderThickness="1" CornerRadius="{DynamicResource Radius.Sm}" Padding="12">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Path Data="{StaticResource Icon.Bottle}" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource Accent}" StrokeThickness="1.6" Margin="0,0,8,0"/>
+                                <Path Data="{TemplateBinding Tag}" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource Accent}" StrokeThickness="1.6" Margin="0,0,8,0"/>
                                 <ContentPresenter VerticalAlignment="Center"/>
                             </StackPanel>
                         </Border>
@@ -60,7 +61,7 @@
             </DockPanel>
         </Border>
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24" >
+            <StackPanel x:Name="FormContainer" HorizontalAlignment="Center" Margin="24" >
                 <UniformGrid Columns="2" Margin="0,0,0,16">
                     <Border>
                         <Border.Style>
@@ -90,14 +91,14 @@
                 </Border>
                 <StackPanel Visibility="{Binding StockStep, Converter={StaticResource InverseBoolToVis}}">
                     <UniformGrid Columns="4" Margin="0,0,0,16">
-                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="ادکلن" Command="{Binding SelectTypeCommand}" CommandParameter="ادکلن" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=ادکلن}"/>
-                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="اسانس گرمی" Command="{Binding SelectTypeCommand}" CommandParameter="اسانس" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=اسانس}"/>
-                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="شیشه" Command="{Binding SelectTypeCommand}" CommandParameter="شیشه" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=شیشه}"/>
-                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="فیکساتور" Command="{Binding SelectTypeCommand}" CommandParameter="فیکساتور" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=فیکساتور}"/>
-                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="اسپری" Command="{Binding SelectTypeCommand}" CommandParameter="اسپری" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=اسپری}"/>
-                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="دئودورانت" Command="{Binding SelectTypeCommand}" CommandParameter="دئودورانت" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=دئودورانت}"/>
-                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="بادی اسپلش" Command="{Binding SelectTypeCommand}" CommandParameter="بادی اسپلش" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=بادی اسپلش}"/>
-                    <RadioButton GroupName="ProductType" Style="{StaticResource ProductTile}" Content="مام / رول" Command="{Binding SelectTypeCommand}" CommandParameter="مام / رول" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=مام / رول}"/>
+                    <RadioButton Tag="{StaticResource Icon.Perfume}" GroupName="ProductType" Style="{StaticResource ProductTile}" Content="ادکلن" Command="{Binding SelectTypeCommand}" CommandParameter="ادکلن" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=ادکلن}"/>
+                    <RadioButton Tag="{StaticResource Icon.Essence}" GroupName="ProductType" Style="{StaticResource ProductTile}" Content="اسانس گرمی" Command="{Binding SelectTypeCommand}" CommandParameter="اسانس" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=اسانس}"/>
+                    <RadioButton Tag="{StaticResource Icon.EmptyBottle}" GroupName="ProductType" Style="{StaticResource ProductTile}" Content="شیشه" Command="{Binding SelectTypeCommand}" CommandParameter="شیشه" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=شیشه}"/>
+                    <RadioButton Tag="{StaticResource Icon.Fixative}" GroupName="ProductType" Style="{StaticResource ProductTile}" Content="فیکساتور" Command="{Binding SelectTypeCommand}" CommandParameter="فیکساتور" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=فیکساتور}"/>
+                    <RadioButton Tag="{StaticResource Icon.Spray}" GroupName="ProductType" Style="{StaticResource ProductTile}" Content="اسپری" Command="{Binding SelectTypeCommand}" CommandParameter="اسپری" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=اسپری}"/>
+                    <RadioButton Tag="{StaticResource Icon.Deodorant}" GroupName="ProductType" Style="{StaticResource ProductTile}" Content="دئودورانت" Command="{Binding SelectTypeCommand}" CommandParameter="دئودورانت" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=دئودورانت}"/>
+                    <RadioButton Tag="{StaticResource Icon.BodySplash}" GroupName="ProductType" Style="{StaticResource ProductTile}" Content="بادی اسپلش" Command="{Binding SelectTypeCommand}" CommandParameter="بادی اسپلش" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=بادی اسپلش}"/>
+                    <RadioButton Tag="{StaticResource Icon.RollOn}" GroupName="ProductType" Style="{StaticResource ProductTile}" Content="مام / رول" Command="{Binding SelectTypeCommand}" CommandParameter="مام / رول" IsChecked="{Binding SelectedVariant.Type, Mode=OneWay, Converter={StaticResource TypeMatch}, ConverterParameter=مام / رول}"/>
                     </UniformGrid>
                     <Border Style="{StaticResource Card.Surface}" Margin="0,0,0,16">
                         <StackPanel>
@@ -119,53 +120,39 @@
     <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
 </comp:FormField>
                             </UniformGrid>
-                            <comp:FormField Label="مدل مشترک" IsRequired="False" Margin="4" Visibility="{Binding SelectedVariant.IsGeneral, Converter={StaticResource BoolToVis}}">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
-</comp:FormField>
+
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource Card.Surface}" Margin="0,0,0,16">
-                        <StackPanel>
-                            <DockPanel Margin="4">
-                                <Button DockPanel.Dock="Left" Content="حذف قلم" Style="{StaticResource BtnDangerOutline}" Command="{Binding RemoveVariantCommand}"/>
-                                <TextBlock Text="تعریف قلم‌ها" FontSize="{DynamicResource Font.Size.Lg}" FontWeight="Bold" VerticalAlignment="Center"/>
-                            </DockPanel>
-                            <ListBox ItemsSource="{Binding Variants}" SelectedItem="{Binding SelectedVariant}" DisplayMemberPath="Summary" Margin="4" MaxHeight="112"/>
-                            <comp:FormField Label="عنوان قلم" IsRequired="False" Margin="4">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding SelectedVariant.Title, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
-</comp:FormField>
-                            <comp:FormField Label="دسته کالا" IsRequired="True" Margin="4">
-                                <comp:FormField.Field><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding Categories}" SelectedValue="{Binding SelectedVariant.CategoryId}" SelectedValuePath="Id" DisplayMemberPath="Name"/></comp:FormField.Field>
-                            </comp:FormField>
-                            <UniformGrid Columns="2" DataContext="{Binding SelectedVariant}">
-                                <comp:FormField Label="{Binding VolumeLabel}" IsRequired="False" Margin="4" Visibility="{Binding HasVolume, Converter={StaticResource BoolToVis}}">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Volume, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
-</comp:FormField>
-                                <comp:FormField Label="اصالت" Margin="4" Visibility="{Binding IsPerfume, Converter={StaticResource BoolToVis}}">
-                                    <comp:FormField.Field><CheckBox Content="اورجینال (خاموش: شرکتی)" IsChecked="{Binding Original}" MinHeight="{DynamicResource Control.Height}"/></comp:FormField.Field>
-                                </comp:FormField>
-                                <comp:FormField Label="کیفیت اسانس" IsRequired="False" Margin="4" Visibility="{Binding IsEssence, Converter={StaticResource BoolToVis}}">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Quality, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
-</comp:FormField>
-                                <comp:FormField Label="نوع فیکساتور" IsRequired="False" Margin="4" Visibility="{Binding IsFixative, Converter={StaticResource BoolToVis}}">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding FixativeType, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
-</comp:FormField>
-                                <comp:FormField Label="رایحه" IsRequired="False" Margin="4" Visibility="{Binding IsGeneral, Converter={StaticResource BoolToVis}}">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Scent, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
-</comp:FormField>
-                                <comp:FormField Label="نوع بسته‌بندی" IsRequired="False" Margin="4" Visibility="{Binding IsGeneral, Converter={StaticResource BoolToVis}}">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding PackageType, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
-</comp:FormField>
-                                <comp:FormField Label="بارکد اختیاری" IsRequired="False" Margin="4">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
-</comp:FormField>
-                            </UniformGrid>
-                            <WrapPanel>
-                                <Button Content="＋ افزودن اسانس مکمل" Command="{Binding AddEssenceCommand}" Visibility="{Binding SelectedVariant.IsPerfume, Converter={StaticResource BoolToVis}}" Style="{StaticResource Button.Secondary}" Margin="4"/>
-                                <Button Content="＋ افزودن حجم / نوع" Style="{StaticResource Button.Secondary}" Command="{Binding AddVariantCommand}" Margin="4"/>
-                            </WrapPanel>
-                        </StackPanel>
-                    </Border>
+                    <TextBlock Text="تعریف قلم‌ها" FontSize="{DynamicResource Font.Size.Lg}" FontWeight="Bold" Margin="4,0,4,12"/>
+                    <ItemsControl ItemsSource="{Binding Variants}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card.Surface}" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <DockPanel Margin="4">
+                                            <Button DockPanel.Dock="Left" Style="{StaticResource Button.Icon}" ToolTip="حذف قلم" Command="{Binding DataContext.DeleteVariantCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"><Path Data="{StaticResource Icon.Trash}" Stroke="{DynamicResource Danger}" StrokeThickness="1.8" Width="20" Height="20" Stretch="Uniform"/></Button>
+                                            <Button DockPanel.Dock="Left" Style="{StaticResource Button.Icon}" ToolTip="انتخاب قلم برای تغییر نوع" Command="{Binding DataContext.SelectVariantCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"><Path Data="{StaticResource Icon.Edit}" Stroke="{DynamicResource Text2}" StrokeThickness="1.8" Width="20" Height="20" Stretch="Uniform"/></Button>
+                                            <TextBlock Text="{Binding Type}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <UniformGrid Columns="2">
+                                            <comp:FormField Label="{Binding VolumeLabel}" Margin="4" Visibility="{Binding HasVolume, Converter={StaticResource BoolToVis}}"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Volume, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field></comp:FormField>
+                                            <comp:FormField Label="اصالت" Margin="4" Visibility="{Binding IsPerfume, Converter={StaticResource BoolToVis}}"><comp:FormField.Field><CheckBox Content="اورجینال (خاموش: شرکتی)" IsChecked="{Binding Original}" MinHeight="{DynamicResource Control.Height}"/></comp:FormField.Field></comp:FormField>
+                                            <comp:FormField Label="کیفیت اسانس" Margin="4" Visibility="{Binding IsEssence, Converter={StaticResource BoolToVis}}"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Quality, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field></comp:FormField>
+                                            <comp:FormField Label="نوع فیکساتور" Margin="4" Visibility="{Binding IsFixative, Converter={StaticResource BoolToVis}}"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding FixativeType, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field></comp:FormField>
+                                            <comp:FormField Label="رایحه" Margin="4" Visibility="{Binding IsGeneral, Converter={StaticResource BoolToVis}}"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Scent, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field></comp:FormField>
+                                            <comp:FormField Label="نوع بسته‌بندی" Margin="4" Visibility="{Binding IsGeneral, Converter={StaticResource BoolToVis}}"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding PackageType, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field></comp:FormField>
+                                            <comp:FormField Label="نوع دئودورانت" IsRequired="True" Margin="4" Visibility="{Binding IsDeodorant, Converter={StaticResource BoolToVis}}"><comp:FormField.Field><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding DataContext.DeodorantCategories, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" SelectedValue="{Binding CategoryId}" DisplayMemberPath="Name"/></comp:FormField.Field></comp:FormField>
+                                            <comp:FormField Label="بارکد اختیاری" Margin="4"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field></comp:FormField>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <WrapPanel Margin="0,0,0,16">
+                        <Button Content="＋ افزودن اسانس مکمل" Command="{Binding AddEssenceCommand}" Visibility="{Binding SelectedVariant.IsPerfume, Converter={StaticResource BoolToVis}}" Style="{StaticResource Button.Secondary}" Margin="4"/>
+                        <Button Content="＋ افزودن حجم / نوع" Style="{StaticResource Button.Secondary}" Command="{Binding AddVariantCommand}" Margin="4"/>
+                    </WrapPanel>
                 </StackPanel>
                 <ItemsControl ItemsSource="{Binding Variants}" Visibility="{Binding StockStep, Converter={StaticResource BoolToVis}}">
                     <ItemsControl.ItemTemplate>
@@ -175,10 +162,10 @@
                                     <TextBlock Text="{Binding Summary}" FontWeight="Bold" FontSize="{DynamicResource Font.Size.Lg}" Margin="4"/>
                                     <UniformGrid Columns="2">
                                         <comp:FormField Label="{Binding PurchaseLabel}" IsRequired="True" Margin="4">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Purchase, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" beh:PriceInput.IsEnabled="True" Text="{Binding Purchase, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
 </comp:FormField>
                                         <comp:FormField Label="{Binding ReplacementLabel}" IsRequired="True" Margin="4">
-    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
+    <comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" beh:PriceInput.IsEnabled="True" Text="{Binding Replacement, UpdateSourceTrigger=PropertyChanged}"/></comp:FormField.Field>
 </comp:FormField>
                                     </UniformGrid>
                                     <TextBlock Text="تخصیص اولیه هنوز خالی است." Foreground="{DynamicResource Text2}" Margin="4,12,4,4" Visibility="{Binding HasAllocations, Converter={StaticResource InverseBoolToVis}}"/>

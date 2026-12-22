@@ -22,6 +22,7 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
     [ObservableProperty] private IReadOnlyList<WarehouseDto> warehouses = [];
     [ObservableProperty] private IReadOnlyList<InventoryRow> rows = [];
     [ObservableProperty] private string pageLabel = "";
+    [ObservableProperty] private string pageInput = "۱";
     private int _page = 1, _total;
     public InventoryOverviewViewModel() { LoadDesignData(); }
     partial void LoadDesignData();
@@ -46,10 +47,18 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
             new(Search, Category?.Id, Brand, Warehouse is null ? [] : [Warehouse.Id], _page, 20), token);
         Rows = data.Items.Select(item => new InventoryRow(item)).ToArray();
         _total = data.TotalCount; IsEmpty = Rows.Count == 0;
-        PageLabel = $"صفحه {PersianDigits.FormatNumber(_page)} — {PersianDigits.FormatNumber(_total)} قلم";
+        PageInput = PersianDigits.FormatNumber(_page);
+        PageLabel = $"از {PersianDigits.FormatNumber(Math.Max(1, (_total + 19) / 20))} — {PersianDigits.FormatNumber(_total)} قلم";
     }, "خواندن موجودی ناموفق بود.", "دوباره تلاش کنید.");
     [RelayCommand] private Task NextAsync() { if (_page * 20 < _total) _page++; return ReloadAsync(); }
     [RelayCommand] private Task PreviousAsync() { if (_page > 1) _page--; return ReloadAsync(); }
+    [RelayCommand] private Task GoToPageAsync()
+    {
+        if (int.TryParse(PersianDigits.ToEn(PageInput.Trim()), out var target))
+            _page = Math.Clamp(target, 1, Math.Max(1, (_total + 19) / 20));
+        PageInput = PersianDigits.FormatNumber(_page);
+        return ReloadAsync();
+    }
     [RelayCommand] private async Task AddAsync() { if (_session?.Open(true) == true) await ReloadAsync(); }
     [RelayCommand] private void ClearFilters() { Search = ""; Brand = ""; Category = null; Warehouse = null; Filter(); }
 }
@@ -60,6 +69,10 @@ public sealed record InventoryRow(StoreInventoryProductDto Source)
     public string Category => Source.Item.Category;
     public string Quantity => PersianDigits.ToFa(Source.Quantity.ToString("#,##0.###", System.Globalization.CultureInfo.InvariantCulture));
     public string Unit => Source.Item.Unit.ToString() == "Milliliter" ? "میلی‌لیتر" : "عدد";
-    public string Replacement => PersianDigits.ToFa((Source.Item.ReplacementPriceRials / 10m).ToString("#,##0.###", System.Globalization.CultureInfo.InvariantCulture));
-    public string Average => Source.AverageUnitCostRials is { } cost ? PersianDigits.ToFa((cost / 10m).ToString("#,##0.###", System.Globalization.CultureInfo.InvariantCulture)) : "—";
+    public string Replacement => FormatPrice(Source.Item.ReplacementPriceRials);
+    public string Average => FormatPrice(Source.AverageUnitCostRials);
+
+    private static string FormatPrice(decimal? rials) => rials is { } price
+        ? PersianDigits.ToFa((price / 10m).ToString("#,##0.###", System.Globalization.CultureInfo.InvariantCulture))
+        : "نامعلوم";
 }

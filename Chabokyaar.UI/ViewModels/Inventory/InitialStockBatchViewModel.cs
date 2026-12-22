@@ -21,7 +21,7 @@ public partial class InitialStockBatchViewModel : PageViewModelBase
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(CountLabel))] private IReadOnlyList<InitialStockCardDto> cards = [];
     [ObservableProperty] private InitialStockCardDto? selectedCard;
     [ObservableProperty] private string message = "";
-    public string CountLabel => PersianDigits.FormatNumber(Cards.Count) + " از ۲۰ کارت";
+    public string CountLabel => PersianDigits.FormatNumber(Cards.Count) + " از ۲۰ محصول";
     public InitialStockBatchViewModel() { LoadDesignData(); }
     partial void LoadDesignData();
     public InitialStockBatchViewModel(InitialStockSession session, IConfirmationService confirmation, bool refresh)
@@ -49,9 +49,9 @@ public partial class InitialStockBatchViewModel : PageViewModelBase
     private async Task RemoveAsync()
     {
         if (_session is null || SelectedCard is not { } card || IsBusy || _confirmation is null) return;
-        if (!await _confirmation.ConfirmMediumRiskAsync("حذف کارت", "این کارت از پیش‌نویس حذف شود؟")) return;
+        if (!await _confirmation.ConfirmMediumRiskAsync("حذف محصول", "این محصول از پیش‌نویس حذف شود؟")) return;
         await RunSafeAsync(async token => Apply(await _session.Command<RemoveInitialStockCardCommand, InitialStockDraftDto>(new(_session.BatchId, card.Id), token)),
-            "حذف کارت انجام نشد.", "دوباره تلاش کنید.");
+            "حذف محصول انجام نشد.", "دوباره تلاش کنید.");
     }
     [RelayCommand]
     private async Task CommitAsync()

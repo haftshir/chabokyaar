@@ -32,6 +32,7 @@ public partial class InitialStockCardViewModel : PageViewModelBase, IDirtyState
     public string ReferenceButtonLabel => string.IsNullOrWhiteSpace(ReferenceSummary) ? "جست‌وجوی نام یا برند…" : $"✓ {ReferenceSummary} — تغییر انتخاب";
     public string NextLabel => StockStep ? "تأیید و ذخیره کارت" : "ادامه به موجودی";
     [ObservableProperty] private IReadOnlyList<CatalogCategoryDto> categories = [];
+    public IReadOnlyList<CatalogCategoryDto> DeodorantCategories => Categories.Where(item => item.Name.StartsWith("دئودورانت")).ToArray();
     [ObservableProperty] private IReadOnlyList<WarehouseDto> warehouses = [];
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowManualFields), nameof(ShowReferenceSection))] private VariantEditor? selectedVariant;
     public bool ShowReferenceSection => SelectedVariant is { } item && (item.IsPerfume || item.IsEssence);
@@ -69,6 +70,7 @@ public partial class InitialStockCardViewModel : PageViewModelBase, IDirtyState
         if (_session is null) return;
         var all = await _session.Query<GetCatalogCategoriesQuery, IReadOnlyList<CatalogCategoryDto>>(new(), token);
         Categories = all.Where(category => !all.Any(child => child.ParentId == category.Id)).ToArray();
+        OnPropertyChanged(nameof(DeodorantCategories));
         var result = await _session.Query<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>(new(), token);
         if (result.Error is not null) { Error = new("خواندن انبارها", result.Error.Message, "تلاش مجدد"); return; }
         Warehouses = result.Value ?? [];
@@ -76,7 +78,18 @@ public partial class InitialStockCardViewModel : PageViewModelBase, IDirtyState
     }, "خواندن اطلاعات فرم انجام نشد.", "تلاش مجدد");
     [RelayCommand] private void AddVariant() { var variant = new VariantEditor { Type = SelectedVariant?.Type ?? VariantEditor.TypeNames[0] }; variant.AttachWarehouses(Warehouses); Variants.Add(variant); SelectedVariant = variant; }
     [RelayCommand] private void AddEssence() { var variant = new VariantEditor { Type = VariantEditor.TypeNames[1] }; variant.AttachWarehouses(Warehouses); Variants.Add(variant); SelectedVariant = variant; }
-    [RelayCommand] private void SelectType(string type) { if (SelectedVariant is { } variant) variant.Type = type; }
+    [RelayCommand] private void SelectType(string type)
+    {
+        if (SelectedVariant is not { } variant) return;
+        if (variant.Type != type) { variant.Type = type; variant.CategoryId = Guid.Empty; }
+    }
+    [RelayCommand] private void SelectVariant(VariantEditor variant) => SelectedVariant = variant;
+    [RelayCommand] private void DeleteVariant(VariantEditor variant)
+    {
+        if (Variants.Count <= 1) return;
+        Variants.Remove(variant);
+        if (SelectedVariant == variant) SelectedVariant = Variants.FirstOrDefault();
+    }
     [RelayCommand] private void Cancel() => CancelRequested?.Invoke();
     public event Action? CancelRequested;
     [RelayCommand] private Task AdvanceAsync() => StockStep ? SaveAsync() : NextAsync();
@@ -119,7 +132,12 @@ public partial class InitialStockCardViewModel : PageViewModelBase, IDirtyState
     {
         if (_session is null) return;
         foreach (var variant in Variants)
-            if (string.IsNullOrWhiteSpace(variant.Title)) variant.Title = Name;
+        {
+            variant.Title = Name;
+            var categoryName = variant.Type switch { "اسانس" => "عطر گرمی", "مام / رول" => "مام", _ => variant.Type };
+            if (!variant.IsDeodorant) variant.CategoryId = Categories.FirstOrDefault(category => category.Name == categoryName)?.Id ?? Guid.Empty;
+            if (variant.CategoryId == Guid.Empty) { Error = new("دسته محصول مشخص نیست.", variant.Type, "نوع محصول یا زیرنوع دئودورانت را بررسی کنید."); return; }
+        }
         var card = CreateCard(false);
         var result = await _session.Query<CheckInitialStockCardQuery, InventoryResult<IReadOnlyList<InitialStockDuplicateDto>>>(new(card), token);
         if (result.Error is not null) { Error = new("مشخصات قلم معتبر نیست.", result.Error.Message, "اصلاح مشخصات"); return; }
@@ -151,12 +169,13 @@ public sealed partial class VariantEditor : ObservableObject
     public static readonly string[] TypeNames = ["ادکلن", "اسانس", "شیشه", "فیکساتور", "اسپری", "دئودورانت", "بادی اسپلش", "مام / رول"];
     public IReadOnlyList<string> Types => TypeNames;
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsPerfume), nameof(IsEssence), nameof(IsBottle), nameof(IsFixative), nameof(IsGeneral), nameof(HasVolume), nameof(UnitLabel), nameof(VolumeLabel), nameof(PurchaseLabel), nameof(ReplacementLabel), nameof(Summary))]
+    [NotifyPropertyChangedFor(nameof(IsPerfume), nameof(IsEssence), nameof(IsBottle), nameof(IsFixative), nameof(IsGeneral), nameof(IsDeodorant), nameof(HasVolume), nameof(UnitLabel), nameof(VolumeLabel), nameof(PurchaseLabel), nameof(ReplacementLabel), nameof(Summary))]
     private string type = TypeNames[0];
     public bool IsPerfume => Type == TypeNames[0];
     public bool IsEssence => Type == TypeNames[1];
     public bool IsBottle => Type == TypeNames[2];
     public bool IsFixative => Type == TypeNames[3];
+    public bool IsDeodorant => Type == TypeNames[5];
     public bool IsGeneral => !IsPerfume && !IsEssence && !IsBottle && !IsFixative;
     public bool HasVolume => IsPerfume || IsBottle || IsGeneral;
     public string UnitLabel => IsEssence || IsFixative ? "میلی‌لیتر" : "عدد";

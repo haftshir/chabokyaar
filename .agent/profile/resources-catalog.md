@@ -190,7 +190,7 @@
 
 ---
 
-## ۶. فهرست آیکون‌های برداری مجاز (39 آیکون در `Icons/Geometries.xaml`)
+## ۶. فهرست آیکون‌های برداری مجاز (51 آیکون در `Icons/Geometries.xaml`)
 
 نحوهٔ استفادهٔ استاندارد در XAML:
 ```xml
@@ -203,7 +203,9 @@
 - `Icon.Bell` · `Icon.Calendar` · `Icon.Warning` · `Icon.Home` · `Icon.Sparkles` · `Icon.Catalog`
 - `Icon.TrendUp` · `Icon.TrendDown` · `Icon.Search` · `Icon.Plus` · `Icon.Lightning` · `Icon.Grid`
 - `Icon.ChevronDown` · `Icon.ChevronUp` · `Icon.More` · `Icon.Clock` · `Icon.CheckCircle` · `Icon.Info`
-- `Icon.ArrowLeft` · `Icon.ArrowUpRight` · `Icon.ArrowDownLeft`
+- `Icon.ArrowLeft` · `Icon.ArrowUpRight` · `Icon.ArrowDownLeft` · `Icon.Refresh` · `Icon.ClearFilter` · `Icon.Edit`
+- `Icon.Trash` · `Icon.Perfume` · `Icon.Essence` · `Icon.EmptyBottle` · `Icon.Fixative` · `Icon.Spray`
+- `Icon.Deodorant` · `Icon.BodySplash` · `Icon.RollOn`
 
 ---
 

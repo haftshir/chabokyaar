@@ -5,6 +5,11 @@
 
 ## اتصال Stage 4 ثبت گروهی
 
+- `Chabokyaar.UI/Behaviors/PriceInput.cs` برای ورودی قیمت تعریف و افتتاحیه مستقل؛ `InventoryOverviewView.xaml` از `InventoryColumnHeader` برای هدر جدول استفاده می‌کند.
+- `InventoryOverviewView.xaml`: عرض نسبی ستون‌ها و حداقل عرض با پیمایش افقی؛ `InventoryRow.FormatPrice` برای نمایش قیمت تومانی با هزارگان فارسی و مقدار null با «نامعلوم». قرارداد فعلی Catalog قیمت جایگزینی غیرnullable دارد؛ پذیرش قیمت نامعلوم در Catalog نیازمند بازبینی CAT-R04 است.
+
+- بازخورد UI: `InventoryOverviewViewModel.GoToPageAsync` شماره صفحه را از ورودی می‌گیرد؛ `InitialStockCardViewModel.SelectVariant/DeleteVariant` کارت‌های قلم را مدیریت می‌کند و `NextAsync` دسته را از نوع و برگ‌های Query تعیین می‌کند. آیکون‌های اختصاصی در `Chabokyaar.UI/Resources/Icons/Geometries.xaml` ثبت شدند.
+
 - `InitialStockCardWindow.xaml` بازسازی دوگامی v2.3؛ `InitialStockCardViewModel.AdvanceAsync` و `VariantEditor`، `WarehouseAllocationWindow.xaml` / `WarehouseAllocationViewModel.Confirm` برای تخصیص محلی پیش از `SaveInitialStockCardCommand`. بازبینی بصری طبق درخواست کاربر انجام نشد.
 
 - مبدل‌های Visibility در منابع محلی پنج نمای Inventory تعریف شده‌اند؛ بیلد پس از اصلاح موفق بود.

@@ -113,3 +113,6 @@
 2026-12-22 | CAT-01/INV-01 Stage 4 v0.1: connected batch, reference, overview, hub and independent opening UI; build 0 warnings/errors, Core 76/76 and Application 17/17; visual review and sign-off pending.
 2026-12-22 | Stage 4 Inventory: fixed missing local Visibility converter resources in five views; UI build 0 warnings/errors.
 2026-12-22 | Stage 4 InitialStockCard: rebuilt two-step form, type tiles, reference cards and warehouse allocation dialog; isolated build 0 warnings/errors; Core 76/76 and Application 17/17; desktop review deferred at user request.
+2026-12-22 | Stage 4 feedback: revised four inventory views, paging, icon geometry, responsive product cards, and reference image layout; build 0 warnings/errors, 93 tests passed; real reference images not provided by InMemory.
+2026-12-22 | Stage 4: added live Persian price grouping and inventory column header style; UI build 0 warnings/errors.
+- [2026-12-22] Stage 4 CAT-01/INV-01: inventory grid proportional stretch widths, nullable price formatting, replacement-price contract gap recorded; UI build 0 errors/warnings, 93 tests passed.

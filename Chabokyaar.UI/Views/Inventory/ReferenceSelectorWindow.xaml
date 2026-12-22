@@ -42,29 +42,37 @@
             <TextBlock Text="نتیجه‌ای پیدا نشد." Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" Margin="4"/>
         </StackPanel>
         <ListBox Grid.Row="2" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedTile}" ItemContainerStyle="{StaticResource ReferenceCard}" Margin="20,0,20,8" Background="{DynamicResource Bg}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <ListBox.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+            <ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <DockPanel>
-                        <Border Width="48" Height="48" Background="{DynamicResource AccentSoft}" CornerRadius="{DynamicResource Radius.Md}" Margin="0,0,12,0">
-                            <Grid><Path Data="{StaticResource Icon.Bottle}" Stroke="{DynamicResource Accent}" StrokeThickness="1.6" Width="24" Height="24" Stretch="Uniform"/><Image Source="{Binding Image}" Stretch="Uniform"/></Grid>
+                    <StackPanel Width="148">
+                        <Border Width="144" Height="144" Background="{DynamicResource AccentSoft}" CornerRadius="{DynamicResource Radius.Md}" Margin="0,0,0,12">
+                            <Grid Width="144" Height="144">
+                                <Grid.Clip><RectangleGeometry Rect="0,0,144,144" RadiusX="12" RadiusY="12"/></Grid.Clip>
+                                <Path Data="{StaticResource Icon.Bottle}" Stroke="{DynamicResource Accent}" StrokeThickness="1.6" Width="48" Height="48" Stretch="Uniform"/>
+                                <Image Source="{Binding Image}" Stretch="UniformToFill"/>
+                            </Grid>
                         </Border>
-                        <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap"/><TextBlock Text="{Binding Brand}" Foreground="{DynamicResource Text2}" Margin="0,4,0,0"/></StackPanel>
-                    </DockPanel>
+                        <TextBlock Text="{Binding Brand}" Foreground="{DynamicResource Text2}" TextAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                    </StackPanel>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
         <Border Grid.Row="3" Background="{DynamicResource Surface}" Padding="24,16" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0">
-            <DockPanel>
-                <Button DockPanel.Dock="Left" Content="انتخاب عطر" Command="{Binding ChooseCommand}" Style="{StaticResource Button.Primary}"/>
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <WrapPanel>
                     <Button Content="لغو" IsCancel="True" Style="{StaticResource Button.Secondary}" Margin="4,0"/>
                     <Button Content="تعریف دستی" Command="{Binding ChooseManualCommand}" Style="{StaticResource Button.Secondary}" Margin="4,0"/>
-                    <Button Content="قبلی" Command="{Binding PreviousCommand}" Style="{StaticResource Button.Secondary}" Margin="4,0"/>
-                    <TextBlock Text="{Binding PageLabel}" Style="{StaticResource Text.TabularNumber}" VerticalAlignment="Center" Margin="4,0"/>
-                    <Button Content="بعدی" Command="{Binding NextCommand}" Style="{StaticResource Button.Secondary}" Margin="4,0"/>
+                    <Button Content="انتخاب عطر" Command="{Binding ChooseCommand}" Style="{StaticResource Button.Primary}" Margin="4,0"/>
                 </WrapPanel>
-            </DockPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button ToolTip="صفحه قبلی" AutomationProperties.Name="صفحه قبلی" Command="{Binding PreviousCommand}" Style="{StaticResource Button.Icon}" Margin="4,0"><Path Data="{StaticResource Icon.ChevronLeft}" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource Text2}" StrokeThickness="1.8"/></Button>
+                    <TextBlock Text="{Binding PageLabel}" Style="{StaticResource Text.TabularNumber}" VerticalAlignment="Center" Margin="4,0"/>
+                    <Button ToolTip="صفحه بعدی" AutomationProperties.Name="صفحه بعدی" Command="{Binding NextCommand}" Style="{StaticResource Button.Icon}" Margin="4,0"><Path Data="{StaticResource Icon.ChevronRight}" Width="20" Height="20" Stretch="Uniform" Stroke="{DynamicResource Text2}" StrokeThickness="1.8"/></Button>
+                </StackPanel>
+            </Grid>
         </Border>
     </Grid>
 </Window>
