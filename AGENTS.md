@@ -1,38 +1,51 @@
-# AGENTS.md — Chabokyaar AI Router (Codex Entrypoint)
+# AGENTS.md — Chabokyaar Turbo Pipeline v2 (Codex Entrypoint)
 
-> **CRITICAL TOKEN & ARCHITECTURE RULE:** Do NOT scan the repository blindly. Do NOT read XAML resource files (`Chabokyaar.UI/Resources/**`) or `HISTORY.md` in full. Always follow the Progressive Disclosure sequence below.
+> **CRITICAL TOKEN & SPEED RULE:** Do NOT scan the repository blindly. Do NOT open raw XAML resource dictionaries (`Chabokyaar.UI/Resources/**`) or read `HISTORY.md` in full. Read `.agent/profile/resources-catalog.md` and `.agent/context/application-contracts.md` instead.
+
+---
 
 ## 1. Mandatory Startup Sequence (Every Session)
-1. **Read Hot State First:** Open `.agent/state/CURRENT.md` (~30 lines). It tells you:
-   - Which **Bounded Context / Feature** is active.
-   - Which **Pipeline Stage** (`0: Blueprint`, `1: Core`, `2A: Application Workflow Design`, `2B: Application Implementation`, `3: UI UX Creation`, `4: UI + InMemory`, or `5: Infrastructure`) you are executing.
-   - The exact path to the user's requirements in `.agent/blueprint/`.
-2. **Read Architecture & Cross-Domain Map (when designing Core/App or creating/moving files):**
-   - `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` (cross-domain ownership boundaries, integration rules, anti-deceptive `NoOp` rule, two-wave roadmap & open ADRs `ADR-01..04`).
+
+1. **Read Hot State First:** Open `.agent/state/CURRENT.md` (~35 lines). It tells you:
+   - The **Active Feature / Domain** and **Active Stage** (`Stage 0`, `Stage 1`, `Stage 2`, `Stage 3`, or `Stage 4`).
+   - Exact pointer to the active Core ledger (`.agent/blueprint/cores/Core.<Domain>.md`) or Feature Spec (`.agent/blueprint/features/<feat>/spec.md`).
+2. **Read Cross-Domain & Solution Boundaries (when designing or coding):**
+   - `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` (ownership boundaries, `ADR-01..04`, zero deceptive `NoOp` rule).
    - `.agent/architecture/SOLUTION_MAP.md` & `.agent/architecture/PIPELINE_ALGORITHM.md`.
 3. **Load ONLY the Active Stage Playbook:**
-   - Stage 0 (`Thought Intake / Core Brain-Dump`) ➔ Read `.agent/playbooks/00_THOUGHT_INTAKE.md` + `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` + target `.agent/blueprint/cores/Core.<Domain>.md` (supports **Mode A: Silent Capture** & **Mode B: Capture & Ask**).
-   - Stage 1 (`Core.*`) ➔ Read `.agent/playbooks/01_CORE.md` + `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` + **`.agent/blueprint/cores/Core.<Domain>.md`** (+ `Core.SharedKernel.md` if touched) + active `domain_rules.md`. **HARD GATE:** Reconcile all Core considerations & ask user about every `[OPEN]` decision BEFORE writing `Core.*` code!
-   - Stage 2A ➔ Read `.agent/playbooks/02A_APPLICATION_WORKFLOWS.md`; discuss and document the workflow. No product code.
-   - Stage 2B ➔ **STOP** unless the active workflow version and scope are explicitly approved in `application_workflows.md` and `Application Workflow Approval` is checked in `FEATURES.md`. Follow `.agent/playbooks/02_APPLICATION.md` and its listed inputs.
-   - Stage 3 ➔ Read `.agent/playbooks/03_UI_UX_CREATION.md`; discuss and show the design for approval. No product code.
-   - Stage 4 ➔ Read `.agent/playbooks/04_UI_VIEWS.md`. Before coding, verify the scoped `UI UX Design Approval` and obtain approval of the UI implementation scope; review the running UI for separate `UI Sign-Off`.
-   - Stage 5 ➔ **STOP** unless `UI Sign-Off` is checked in `.agent/state/FEATURES.md` for the active scope. Follow `.agent/playbooks/05_INFRASTRUCTURE.md` to agree on the infrastructure plan before coding and obtain acceptance after verification.
-   - Stages 2A, 3, 4 and 5 follow `.agent/architecture/STAGE_DECISIONS.md`: ask, restate the user's intent as verifiable behavior, log decisions, and obtain explicit approval of the scope and version.
+   - **Stage 0 (`Thought Intake`)** ➔ `.agent/playbooks/00_THOUGHT_INTAKE.md` (capture raw ideas into `cores/Core.<Domain>.md` in Silent Mode A or Q&A Mode B).
+   - **Stage 1 (`Domain & Core`)** ➔ `.agent/playbooks/01_CORE.md` (**GATE 1:** resolve `[OPEN]` items in `cores/Core.<Domain>.md` required for the target slice, lock as `[DECIDED]`, then build/update only the required `Core.*` code & `Core.UnitTests`).
+   - **Stage 2 (`Unified Feature Spec: Workflow + UX + Mockup`)** ➔ `.agent/playbooks/02_FEATURE_SPEC.md` + `.agent/architecture/UX_DECISION_ENGINE.md`. Produce **ONE unified `blueprint/features/<feat>/spec.md`** covering workflows, CQRS contract signatures, proactive UX surface selection (Modal vs Drawer vs Master-Detail vs Workspace), and visual mockup. **GATE 2:** Obtain **ONE explicit user approval** (`Spec Approval`) for the entire feature slice. No product C#/XAML code in Stage 2.
+   - **Stage 3 (`Unified Feature Build: Application + InMemory + WPF UI`)** ➔ `.agent/playbooks/03_UNIFIED_BUILD.md`. Once `Spec Approval` is checked in `FEATURES.md`, build **both `Chabokyaar.Application` (+ `InMemory` fakes + tests) and `Chabokyaar.UI` (ViewModels + XAML + module registration)** together!
+     - **ZERO CONTRACT-GAP LOCKOUT:** During Stage 3 build and user UI review iterations, you have **full permission** to add/refine Application `Command`/`Query`/`DTO`/Handlers/InMemory fakes alongside `Chabokyaar.UI` without bouncing back to earlier stages! Only pause to ask the user if a change alters a locked `Core.*` domain invariant or breaks cross-domain ownership.
+     - **GATE 3:** User tests running UI with InMemory data and grants `UI Sign-Off`.
+   - **Stage 4 (`Infrastructure`)** ➔ `.agent/playbooks/04_INFRASTRUCTURE.md`. **HARD GATE:** Locked until `UI Sign-Off` is `[x]` in `FEATURES.md` and the user explicitly requests real persistence/infrastructure for that scope.
 
-## 2. Non-Negotiable Architecture Guardrails
-1. **Pipeline Order is Strictly:** `0. Blueprint and Core Thought Ledger` ➔ **[CORE Q&A]** ➔ `1. Core.*` ➔ `2A. Application Workflow Design` ➔ **[WORKFLOW APPROVAL]** ➔ `2B. Chabokyaar.Application` ➔ `3. UI UX Creation` ➔ **[DESIGN APPROVAL]** ➔ `4. Chabokyaar.UI (+ In-Memory Fakes)` ⟲ *(User UI Iteration)* ➔ **[UI SIGN-OFF]** ➔ `5. Chabokyaar.Infrastructure` ➔ **[VERIFIED DELIVERY ACCEPTANCE]**.
-2. **Dependency Direction & Cross-Domain Coordination:**
-   - `Core.{Catalog,Inventory,Commerce,Treasury,Accounting}` have **ZERO** external NuGet dependencies and **ZERO** cross-project references between `Core.*` modules (only `Core.SharedKernel` is allowed for approved primitives). Cross-domain references inside `Core.*` use value IDs + immutable historical snapshots only.
-   - `Chabokyaar.Application` references `Core.*` projects ONLY. Defines CQRS `Commands`, `Queries`, `DTOs`, Repository/Cross-Domain `Ports` (Interfaces), and **In-Memory Fake Repositories** for Stage 4 UI testing. **Never use deceptive `NoOp` adapters** that fake completion of unbuilt neighboring domains in UI.
-   - `Chabokyaar.UI` (**WPF .NET 9**, RTL-First) has **ZERO** business logic and **ZERO** reference to `Chabokyaar.Infrastructure` or DB/ORM packages. Talks only via `IQueryHandler<TQuery, TResult>` and `ICommandHandler<TCommand, TResult>`.
-   - **XAML Hard Rules:** Zero raw `#Hex` colors, zero `FontSize < 12` (base is `14px`), max **1** `Button.Primary` per view, `Text.TabularNumber` + Persian digits for all numbers/money, `4/8px` grid spacing, max 5 sidebar modules (`IPageRegistry` enforces this).
-3. **Human Blueprint, Core Decision Ledgers & Open ADR Authority:** Never invent business rules, cross-domain policies, or UI fields silently. Source of truth is `.agent/blueprint/` (`SYSTEM_DOMAINS_MAP.md`, per-Core ledgers in `.agent/blueprint/cores/Core.*.md`, and per-feature specs in `features/`). Before coding any `Core.<Domain>`, you **MUST** read its `cores/Core.<Domain>.md`, reconcile all rules/considerations, ask the user to resolve every `[OPEN]` decision (and any relevant open `ADR-01..04`), lock the user's answers as `[DECIDED]` in that file, and ONLY THEN write `Core.<Domain>` code.
+---
 
-## 3. End-of-Task State & Verification Protocol
-Before finishing your turn:
-1. If `Chabokyaar.UI/Resources/**` changed: `python .agent/scripts/sync-resources-catalog.py`
-2. If `Chabokyaar.Application/**` contracts changed: `python .agent/scripts/sync-app-contracts.py`
-3. Build & test affected projects (`0 Error(s), 0 Warning(s)`): `dotnet build` / `dotnet test`
-4. Create or update the active feature's `blueprint/features/<feat>/feature_map.md` when its implementation changes, using the [feature map template](blueprint/_templates/feature_map.template.md). Verify it before marking the feature complete in Stage 5, or in Stage 4 when infrastructure is explicitly out of scope.
-5. Update `.agent/state/CURRENT.md` (and `.agent/state/FEATURES.md` if stage changed), and **append** 1 single-line summary to `.agent/state/HISTORY.md` (never read full `HISTORY.md`).
+## 2. Non-Negotiable Architecture & Proactive UX Guardrails
+
+1. **4-Stage Turbo Pipeline & Minimal Gates (Only 3 Gates Total per Feature):**
+   `Stage 0/1: Core` *(Gate 1: Open Core Decisions)* ➔ `Stage 2: Unified Spec (Workflow + UX)` *(Gate 2: Single Spec Approval)* ➔ `Stage 3: Unified Build (Application + InMemory + UI)` ⟲ *(Fast Iteration)* *(Gate 3: UI Sign-Off)* ➔ `Stage 4: Infrastructure` *(Optional/Post-Freeze)*.
+2. **Clean Architecture Dependency Direction:**
+   - `Core.{Platform,AiFragrance,Catalog,Inventory,Commerce,Treasury,Accounting}`: Pure .NET 9 C#, **ZERO** external NuGets, **ZERO** cross-Core references (only `Core.SharedKernel` allowed). Use `decimal` (`Money`/`Quantity`) for all financials/weights — never `float`/`double`. Base storage currency is **Rial** (`ADR-02`).
+   - `Chabokyaar.Application`: References `Core.*` only. Implements CQRS (`ICommandHandler`/`IQueryHandler`), flat immutable `DTO`s (all business totals pre-calculated here, never in UI!), Ports, and Singleton `InMemory` repositories with realistic Persian seed data. All multi-domain commands are atomic (`ADR-04`). Never fake missing neighboring domains with deceptive `NoOp` success.
+   - `Chabokyaar.UI` (**WPF .NET 9**, RTL-First): **ZERO** business calculations, **ZERO** reference to `Chabokyaar.Infrastructure` or ORM/DB packages.
+3. **Proactive Senior UX Mindset (Never Be Passive!):**
+   - Never wait for the user to micromanage standard UX patterns. Apply `.agent/architecture/UX_DECISION_ENGINE.md` proactively: choose **Centered Modal** for quick creation/lookup/confirmation (≤ 6 fields), **Slide-Over Drawer / Side Panel** for contextual inspection/edit without losing table scroll, **Inline / Action Popover** for single-value tweaks, and **Dedicated Subpage / Master-Detail Workspace** for multi-line financial documents (invoices, stock counts, wizard flows). State *why* you chose the pattern and handle keyboard ergonomics (`Enter`, `Esc`, `Tab`, auto-focus), 4 states (`Busy`, `Empty`, `Error`, `Loaded`), and `IDirtyState` forgiveness automatically.
+4. **XAML Design System Hard Rules:**
+   - Zero raw `#Hex` colors (always `{DynamicResource ...}` from `resources-catalog.md`), zero `FontSize < 12` (base `14px`), **max 1 `Button.Primary` per view/dialog**, `Style="{StaticResource Text.TabularNumber}"` + Persian digits/thousands separator for all numbers/money, `4/8px` spacing grid, max 5 sidebar modules (`IPageRegistry`).
+
+---
+
+## 3. Fast Targeted Build & End-of-Task Protocol
+
+1. **Targeted Verification First (Save Time!):**
+   - While iterating inside a single project, build/test ONLY the touched project first (e.g., `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj --no-restore` or `dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj -nologo`).
+   - Run the full affected test suite + `0 Error(s), 0 Warning(s)` build check at the **end of the turn / stage milestone**, not redundantly after every single file edit.
+2. **Sync Context Radars (Only When Changed):**
+   - If `Chabokyaar.Application/**` contracts changed: `python .agent/scripts/sync-app-contracts.py`
+   - If `Chabokyaar.UI/Resources/**` changed: `python .agent/scripts/sync-resources-catalog.py`
+3. **State Hygiene (Zero Document Bloat):**
+   - Do **NOT** create legacy bureaucratic files (`application_workflows.md`, `ui_ux_design.md`, `ui_delivery.md`, `feature_map.md`). Everything for a feature lives cleanly in `.agent/blueprint/features/<feat>/spec.md`.
+   - Update `.agent/state/CURRENT.md` (keep strictly **≤ 35 lines** — hot state only, no history dump!), update `.agent/state/FEATURES.md` checkboxes when a gate changes, and append **1 line** to `.agent/state/HISTORY.md`.

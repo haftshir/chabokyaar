@@ -1,30 +1,28 @@
 # پروتکل اتصال UI به لایهٔ Application (`application-bridge.md`)
 
-> **هدف این سند (حل معمای دوم هوش مصنوعی):** ایجنتِ نویسندهٔ UI چگونه بدون خواندن کدهای طولانی منطق تجاری، بدون شکستن مرز معماری تمیز، و حتی زمانی که بک‌اند هنوز کامل نیست، View و ViewModel بنویسد.
+> **هدف این سند:** نحوهٔ ارتباط تمیز و استاندارد بین `Chabokyaar.UI` و `Chabokyaar.Application` بدون نشت منطق تجاری به ViewModelها و بدون قفل شدن توسعه.
 
 ---
 
-## ۱. قانون دسترسی Read-Only و منبع حقیقت قراردادها
+## ۱. منبع حقیقت قراردادها و آزادی عمل در Stage 3
 
-1. **فهرست قراردادها را از کاتالوگ بخوان، نه با گشتن در کل ریپو:**
-   - پیش از نوشتن هر ViewModel، فایل **`.agent/context/application-contracts.md`** را باز کن.
-   - این فایل توسط اسکریپت `.agent/scripts/sync-app-contracts.py` به صورت خودکار از روی پوشهٔ `../Chabokyaar.Application` تولید می‌شود و امضای دقیق تمام `Command`ها، `Query`ها و فیلدهای `DTO` را نشان می‌دهد.
-   - اگر کاربر اعلام کرد که لایهٔ `Application` به‌تازگی آپدیت شده است، ابتدا دستور زیر را اجرا کن تا رادار قراردادها تازه شود:
+1. **ابتدا از رادار بخوان، نه با گشتن کورکورانه در کل ریپو:**
+   - پیش از نوشتن یا تغییر هر ViewModel، فایل **`.agent/context/application-contracts.md`** را باز کن تا امضای دقیق تمام `Commands`، `Queries`، `DTOs` و `Enums` موجود را ببینی.
+2. **همکاری یکپارچهٔ Application و UI در Stage 3 (`Zero Contract-Gap Lockout`):**
+   - در معماری **Turbo v2**، در مرحلهٔ **Stage 3 (`03_UNIFIED_BUILD.md`)** تو مسئول ساخت و اصلاح هم‌زمان `Chabokyaar.Application` و `Chabokyaar.UI` هستی.
+   - اگر ViewModel به فیلد جدیدی در `DTO`، فیلتر تازه‌ای در `Query` یا فرمان جدیدی نیاز داشت، **هرگز منطق تجاری را داخل ViewModel ننویس و کار را هم متوقف نکن!** مستقیم قرارداد، Handler و `InMemory` Fake مربوطه را در `Chabokyaar.Application` بساز/تکمیل کن، دستور زیر را بزن تا رادار به‌روز شود و بلافاصله در ViewModel مصرفش کن:
      ```bash
      python .agent/scripts/sync-app-contracts.py
      ```
-2. **ممنوعیت ویرایش `Chabokyaar.Application` هنگام تسک‌های UI:**
-   - هنگام انجام تسک‌های طراحی صفحه و پوسته، پوشهٔ `Chabokyaar.Application` **صرفاً خواندنی (Read-Only)** است، مگر اینکه کاربر صریحاً از تو خواسته باشد هر دو لایهٔ Application و UI را با هم پیاده‌سازی کنی.
+   - *(تنها استثنا: اگر کاربر صریحاً در پرامپت دستور داد که فقط روی `Chabokyaar.UI` در حالت ایزوله کار کنی، از دادهٔ `*.DesignData.cs` استفاده کن).*
 
 ---
 
-## ۲. قرارداد اتصال در کد (`CQRS Seam` در `Chabokyaar.UI/Abstractions`)
+## ۲. درز ارتباطی در کد (`CQRS Seam` در `Chabokyaar.UI/Abstractions`)
 
-پروژهٔ `Chabokyaar.UI` تنها دو اینترفیس زیر را برای اجرای عملیات تجاری می‌شناسد:
+پروژهٔ `Chabokyaar.UI` عملیات تجاری را فقط از طریق این دو قرارداد فراخوانی می‌کند (یا پل DI متصل به Handlerهای `Chabokyaar.Application`):
 
 ```csharp
-namespace Chabokyaar.UI.Abstractions;
-
 public interface IQueryHandler<in TQuery, TResult>
 {
     Task<TResult> HandleAsync(TQuery query, CancellationToken cancellationToken = default);
@@ -36,38 +34,10 @@ public interface ICommandHandler<in TCommand, TResult>
 }
 ```
 
-### نحوهٔ اتصال در دو فاز پروژه
-
-- **فاز ۱ — توسعهٔ مستقل UI (وقتی `Chabokyaar.Application` یا یک فیچر خاص هنوز آماده نیست):**
-  - قرارداد موقت (DTO/Query/Command پیشنهادی) را در یک فایل مشخص با پسوند `*.Contracts.Stub.cs` داخل زیرپوشهٔ همان ماژول تعریف کن و دادهٔ نمایشی را از `*.DesignData.cs` تغذیه کن.
-  - در سازندهٔ DI، وابستگی Handler را به صورت اختیاری (`IQueryHandler<TQuery, TResult>? handler = null`) یا با یک `DesignStubHandler` ثبت کن تا پروژه با `dotnet build` کامپایل و اجرا شود.
-- **فاز ۲ — پس از اتصال `Chabokyaar.Application` در Composition Root:**
-  - آداپتور DI در نقطهٔ راه‌اندازی، Handlerهای واقعی لایهٔ `Application` را به `IQueryHandler` / `ICommandHandler` متصل می‌کند، فایل `*.Contracts.Stub.cs` حذف می‌شود و هیچ تغییری در XAML یا ساختار ViewModel لازم نخواهد بود.
-
 ---
 
-## ۳. قوانین ممنوعه در ViewModel (Anti-Corruption Rules)
+## ۳. سه خط قرمز معماری در ViewModel (`Anti-Corruption Rules`)
 
-1. **ممنوعیت محاسبهٔ تجاری در UI:** اگر DTO فاکتور دارای `Lines` است اما `FinalPayableAmount` یا `TaxAmount` ندارد، **اجازه نداری** فرمول مالیات یا تخفیف را در `ViewModel` بنویسی.
-2. **ممنوعیت فیلتر و صفحه‌بندی دیتاست‌های بزرگ در حافظهٔ UI:** روی ۵۰,۰۰۰ رکورد در ViewModel دستور `.Where(...)` نزن؛ پارامتر `SearchTerm` و `Page/PageSize` باید در `TQuery` به لایهٔ Application ارسال شود.
-3. **ممنوعیت نشت استثناهای زیرساختی:** پیام خطای نمایش‌داده‌شده به کاربر همواره از طریق الگوی سه‌بخشی `PageViewModelBase` (چه شد؟ چرا شد؟ چه کنم؟) تولید می‌شود.
-
----
-
-## ۴. قالب استاندارد گزارش کسری قرارداد (`Contract Gap Report`)
-
-هر زمان در حین ساخت یک View متوجه شدی که یک Command، Query یا فیلدی از DTO در `.agent/context/application-contracts.md` کم است، کار UI را با `DesignData` تکمیل کن و در پایان پاسخ خود، بلوک زیر را دقیقاً با همین ساختار گزارش بده:
-
-```markdown
-### 📋 گزارش کسری قرارداد لایه Application (`Contract Gap`)
-
-- **صفحه / ماژول UI:** `<Module>/<PageName>`
-- **قرارداد موردنیاز:** `<Command / Query / DTO Name>`
-- **کسری مشاهده‌شده:** `<توضیح دقیق فیلد یا عملیات غایب>`
-- **امضای پیشنهادی برای ایجنت Application:**
-  ```csharp
-  public sealed record GetCustomerLedgerQuery(Guid CustomerId, DateOnly? FromDate, DateOnly? ToDate);
-  public sealed record CustomerLedgerDto(string DocumentNumber, DateOnly Date, decimal Debit, decimal Credit, decimal RunningBalance);
-  ```
-- **وضعیت فعلی در UI:** صفحه با دادهٔ نمونه در `<ViewModel>.DesignData.cs` کاملاً پیاده‌سازی و بیلد شد و آمادهٔ اتصال به Handler واقعی است.
-```
+1. **ممنوعیت محاسبهٔ تجاری در UI:** جمع کل فاکتور، مالیات، سود، بهای موزون و مانده حساب باید در Core/Application محاسبه و آماده داخل `DTO` تحویل داده شوند. ViewModel فقط وضعیت نمایش (`IsBusy`, `IsEmpty`, `HasError`, فوکوس، فیلتر و فرمت نمایش) را مدیریت می‌کند.
+2. **ممنوعیت ارجاع به Entityهای `Core.*` در امضای عمومی ViewModel و XAML Binding:** بایندینگ‌ها فقط به مدل‌های نمایشی و `DTO`های تخت متصل می‌شوند.
+3. **ممنوعیت مطلق زنجیره‌سازی غیراتمیک فرمان‌های چنددامنه‌ای از داخل UI:** اگر یک عملیات (مثل قطعی‌سازی فاکتور فروش) هم موجودی انبار را کم می‌کند و هم سند خزانه/حسابداری می‌زند، هماهنگی اتمیک آن (`ADR-04`) باید درون **یک CommandHandler در `Chabokyaar.Application`** انجام شود، نه با صدا زدن ۳ فرمان جداگانه پشت سر هم از داخل ViewModel!

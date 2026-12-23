@@ -1,71 +1,48 @@
-# ماتریس وضعیت ماژول‌ها و فیچرها (`FEATURES.md`)
+# ماتریس وضعیت هسته‌ها و فیچرها (`FEATURES.md` — Turbo Pipeline v2)
 
-> **راهنمای نمادها:** `[ ]` شروع نشده | `[~]` در حال توسعه / بازبینی | `[x]` تکمیل و تست‌شده | `🔒` قفل تا تایید مرحلهٔ قبل
-> **تأییدهای مستقل:** ۲B به `Application Workflow Approval`، ورود به ۴ به `UI UX Design Approval` و ورود به ۵ به `UI Sign-Off` همان فیچر و محدوده وابسته است. تأیید برنامهٔ اجرای ۴ و برنامه و تحویل ۵ در سند همان مرحله ثبت می‌شود. «پیش از تعریف ۲A» تأییدِ فرایند محسوب نمی‌شود؛ هر ورود بعدی به ۲B نیازمند تأیید ۲A است.
-
-## ۱. وضعیت پروژه‌های Solution چابک‌یار
-
-| نام پروژه (`.csproj`) | لایه معماری | نقش و محدوده دامنه | ارتباط با بخش سایدبار `Chabokyaar.UI` | وضعیت پروژه |
-|---|---|---|---|---|
-| `Chabokyaar.UI` | Presentation (WPF .NET 9) | پوستهٔ دسکتاپ، صفحات MVVM، سیستم طراحی فارسی | کل پوسته (`operations`, `resources`, `finance`, `analytics`, `assistant`) | `[x]` اسکلت آماده |
-| `Core.SharedKernel` | Domain Base (Core) | کلاس‌های پایهٔ `Entity<TId>`, `AggregateRoot<TId>`, `IDomainEvent`, `DomainException` | مشترک بین ۵ هستهٔ `Core.*` | `[x]` اسکلت آماده |
-| `Core.Platform` | Domain (Core) | پروفایل کسب‌وکار، مدیر، احراز هویت با PIN و وضعیت راه‌اندازی | راه‌اندازی و ورود | `[x]` Stage 1 پیاده و تست شد |
-| `Core.AiFragrance` | Domain (Core) | دامنهٔ جدید هوشمندی عطر؛ جزئیات پس از Thought Intake تعیین می‌شود | در انتظار تعریف | `[~]` Thought Intake در حال انجام |
-| `Core.Catalog` | Domain (Core) | پروفایل عطر، اقلام و دسته‌ها، واحدها، قیمت جایگزینی، کد/بارکد و فرمول ترکیب | `resources/catalog` | `[x]` Stage 1 پیاده و تست شد |
-| `Core.Inventory` | Domain (Core) | انبارها، مانده، حرکات، انبارگردانی و بهای موزون | `resources/inventory-overview`, `resources/thresholds` | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
-| `Core.Commerce` | Domain (Core) | مشتریان/مخاطبان، سفارش‌های فروش و خرید، فاکتور، تخفیف و اقلام سفارش | `operations/orders`, `operations/customers` | `[x]` اسکلت آماده |
-| `Core.Treasury` | Domain (Core) | خزانه، صندوق و حساب‌های بانکی، دریافت و پرداخت، چک‌ها، تعهدات و سررسیدها | `finance/treasury-overview`, `finance/commitments` | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
-| `Core.Accounting` | Domain (Core) | کدینگ حسابداری، اسناد روزنامه (دوطرفه تراز)، دفاتر کل/معین/تفصیلی و دوره مالی | `finance/journals`, `analytics/reports` | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
-| `Chabokyaar.Application` | Application (CQRS) | UseCaseها (`Commands`/`Queries`)، `DTO`ها، پورت‌ها (`IRepository`) و آداپتورهای `InMemory` | پل ارتباطی ماژول‌ها با UI | `[x]` محدودهٔ مصوب Platform v0.3 و برش Onboarding خزانه و حسابداری پیاده و تست شد |
-| `Chabokyaar.Infrastructure` | Infrastructure | پیاده‌سازی واقعی دیتابیس، فایل، کش، چاپ و سرویس‌های بیرونی | بدون ارتباط مستقیم با UI (فقط در Composition Root) | `🔒` اسکلت خالی (قفل تا تایید UI) |
+> **راهنمای نمادها:** `[ ]` شروع نشده | `[~]` در حال انجام / بازبینی | `[x]` تکمیل و تأییدشده | `🔒` قفل تا تیک `UI Sign-Off`
+> **قانون ۳ دروازهٔ Turbo v2:**
+> ۱. کدنویسی هر `Core.*` فقط پس از بسته شدن تصمیم‌های `[OPEN]` مرتبط در `cores/Core.<Domain>.md` انجام می‌شود.
+> ۲. ورود به **Stage 3 (ساخت یکپارچهٔ Application + InMemory + UI)** فقط به تیک **`★ ۲. Spec Approval`** در `blueprint/features/<feat>/spec.md` نیاز دارد (در طول Stage 3 اصلاح هم‌زمان App و UI بدون برگشت آزاد است!).
+> ۳. ورود به **Stage 4 (`Infrastructure`)** فقط پس از تیک **`★ ۳. UI Sign-Off`** و درخواست صریح کاربر مجاز است.
 
 ---
 
-## ۱.۵. وضعیت تصمیم‌نامه و صندوق افکار هسته‌ها (`Core Decision Ledgers — Stage 0 -> Stage 1 Gate`)
+## ۱. وضعیت تصمیم‌نامه و کد پروژه‌های هسته (`Stage 0 & Stage 1: Core Ledgers`)
 
-> **قانون قفل کدنویسی Core:** تا زمانی که تصمیم‌های باز (`[OPEN]`) یک هسته در فایل `.agent/blueprint/cores/Core.<Name>.md` با کاربر تعیین تکلیف و `[DECIDED]` نشده باشند، ایجنت در `Stage 1` موظف است ابتدا سوالات و تطبیق‌ها را از کاربر بپرسد و بعد کدنویسی آن `Core` را آغاز کند.
-
-| هستهٔ دامنه | فایل تصمیم‌نامه و صندوق افکار | وضعیت تصمیم‌نامه (`Foundation Status`) | مجوز ورود به کدنویسی `Stage 1` |
+| پروژهٔ هسته | فایل تصمیم‌نامه (`.agent/blueprint/cores/`) | وضعیت تصمیم‌نامه (`Foundation Status`) | وضعیت کد و تست `Stage 1 (Core.*)` |
 |---|---|---|---|
-| `Core.Platform` | `.agent/blueprint/cores/Core.Platform.md` | `[x]` `READY_FOR_CORE_CODING` (`PLT-D01..17`) | `[x]` Stage 1 تکمیل شد |
-| `Core.AiFragrance` | `.agent/blueprint/cores/Core.AiFragrance.md` | `[~]` `THOUGHT_INTAKE_IN_PROGRESS` | `🔒` منوط به تکمیل Thought Intake و تصمیم‌های کاربر |
-| `Core.SharedKernel` | `.agent/blueprint/cores/Core.SharedKernel.md` | `[x]` تصمیم‌های `SHK-D01..02` و `ADR-02` تعیین تکلیف شدند | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
-| `Core.Catalog` | `.agent/blueprint/cores/Core.Catalog.md` | `[x]` CAT-D01..15 مصوب | `[x]` Core برش عملیات؛ ثبت گروهی تکمیل شد |
-| `Core.Inventory` | `.agent/blueprint/cores/Core.Inventory.md` | `[x]` INV-D01..16 مصوب | `[x]` Core آستانه پیاده و تست شد؛ ثبت گروهی تکمیل شد |
-| `Core.Commerce` | `.agent/blueprint/cores/Core.Commerce.md` | `[~]` آمادهٔ تخلیه افکار + تصمیم‌های پایه (`COM-D01..03`) | `🔒` منوط به پرسش و تایید کاربر |
-| `Core.Treasury` | `.agent/blueprint/cores/Core.Treasury.md` | `[x]` `READY_FOR_CORE_CODING`؛ `TRS-D01..08` بسته شد | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
-| `Core.Accounting` | `.agent/blueprint/cores/Core.Accounting.md` | `[x]` `READY_FOR_CORE_CODING`؛ `ACC-D01..09` بسته شد | `[x]` محدودهٔ Stage 1 پیاده و تست شد |
+| `Core.SharedKernel` | `Core.SharedKernel.md` | `[x]` نهایی (`SHK-D01..02` و `ADR-02`: واحد پایه ریال) | `[x]` پیاده و تست شد (`Money`, `Ids`, Primitives) |
+| `Core.Platform` | `Core.Platform.md` | `[x]` نهایی (`PLT-D01..17`) | `[x]` پیاده و تست شد |
+| `Core.Catalog` | `Core.Catalog.md` | `[x]` نهایی (`CAT-D01..15`) | `[x]` پیاده و تست شد (پروفایل عطر، اقلام، فرمول، قیمت جایگزینی) |
+| `Core.Inventory` | `Core.Inventory.md` | `[x]` نهایی (`INV-D01..16`) | `[x]` پیاده و تست شد (انبار، موجودی، کاردکس، انبارگردانی، بهای موزون) |
+| `Core.Treasury` | `Core.Treasury.md` | `[x]` نهایی (`TRS-D01..08`) | `[x]` پیاده و تست شد (صندوق/بانک/کارتخوان، دریافت/پرداخت، چک و تعهدات پایه) |
+| `Core.Accounting` | `Core.Accounting.md` | `[x]` نهایی (`ACC-D01..09`) | `[x]` پیاده و تست شد (حساب‌های سیستمی، دسته‌های هزینه، سند تراز، سال مالی، سود/زیان) |
+| `Core.Commerce` | `Core.Commerce.md` | `[~]` دارای ۳ تصمیم باز (`COM-D01..03`) | `[~]` اسکلت پروژه موجود — منتظر بستن `COM-D01..03` در Stage 1 |
+| `Core.AiFragrance` | `Core.AiFragrance.md` | `[~]` در ابتدای تخلیه افکار (`Thought Intake`) | `[ ]` منتظر تعریف قوانین در Stage 0/1 |
 
 ---
 
-## ۲. جدول پیگیری مراحل فیچرها (نقشهٔ دو موجی — رجوع به `SYSTEM_DOMAINS_MAP.md`)
+## ۲. جدول پیگیری فیچرها در معماری ۴ مرحله‌ای (`4-Stage Feature Matrix`)
 
-> **جلسهٔ فعال:** `INV-01` — INV-W05/W06/W15؛ طراحی v5.2 `[x]` مصوب، گردش v0.10 `[x]` و Stage 2B تکمیل و آزموده شد. Stage 4 فعال است؛ برنامهٔ اجرای v0.4 مصوب و پیاده شده؛ بازبینی اجرایی باز است. UI Sign-Off برش‌های v0.1/v0.2/v0.3 معتبر است؛ زیرساخت فعلاً در انتظار.
+### الف) موج اول (`Wave 1 — Core Module Slices`)
 
-> **توجه معماری:** تصمیم‌های `ADR-01` تا `ADR-04` در `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` تعیین تکلیف شده‌اند؛ محدودهٔ دقیق هر تصمیم در همان سند مرجع است.
+| کد فیچر | هستهٔ مالک | عنوان فیچر | ۱. Core | ★ ۲. Spec Approval (`Workflow + UX`) | ۳. Unified Build (`App + InMemory + UI`) | ★ ۳. UI Sign-Off (تأیید اجرایی کاربر) | ۴. Infrastructure |
+|---|---|---|---|---|---|---|---|
+| `SHELL-00` | — | پوستهٔ پایهٔ WPF، تم، ناوبری، `Ctrl+K` و کامپوننت‌ها | — | `[x]` | `[x]` آماده در کد | `[x]` تأییدشده | — |
+| `CAT-01` | `Core.Catalog` | کاتالوگ اقلام، مرجع عطر، واحدها و ثبت گروهی اولیه | `[x]` | `[x]` *(ساخته‌شده در v1)* | `[x]` کامل در کد (`App + UI`) | `[x]` تأییدشده (۲۰۲۶-۱۲-۲۲) | `🔒` در انتظار فاز زیرساخت |
+| `INV-01` | `Core.Inventory` | موجودی، انبارها، انتقال/ضایعات، انبارگردانی، کاردکس، ارزش و هشدار Hub | `[x]` | `[x]` *(ساخته‌شده در v1)* | `[x]` کامل در کد (`App + UI`) | `[~]` عملیات پایه و انبارگردانی `[x]`؛ بازبینی نهایی کاردکس/هشدار Hub باز است | `🔒` |
+| `PLT-01` | `Core.Platform` | راه‌اندازی، اتصال `fragrance.db`، ورود PIN و Onboarding چهارمرحله‌ای | `[x]` | `[x]` *(ساخته‌شده در v1)* | `[x]` پیاده‌شده در کد (`App + UI`) | `[~]` منتظر بازبینی نهایی دسکتاپ و Sign-Off | `🔒` |
+| `TRS-01` | `Core.Treasury` | مدیریت صندوق/بانک/کارتخوان و ثبت دریافت و پرداخت پایه | `[x]` | `[ ]` آمادهٔ Stage 2 | `[~]` فقط برش Onboarding در `Application` موجود است | `[ ]` | `🔒` |
+| `ACC-01` | `Core.Accounting` | دسته‌های هزینه، اسناد روزنامهٔ خودکار/تعدیلی، دفاتر و گزارش سود پایه | `[x]` | `[ ]` آمادهٔ Stage 2 | `[~]` فقط برش Onboarding در `Application` موجود است | `[ ]` | `🔒` |
+| `COM-01` | `Core.Commerce` | مدیریت طرف‌حساب‌ها (مشتریان / تأمین‌کنندگان — همسو با `ADR-01`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `COM-02` | `Core.Commerce` | ثبت و مدیریت سفارش / فاکتور فروش و خرید پایه (عادی و ترکیبی عطر) | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `AIF-01` | `Core.AiFragrance` | دستیار هوشمند پیشنهاد و فرمولاسیون عطر آفلاین | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
 
-### الف) موج اول (`Wave 1 — Walking Skeletons`: برش‌های پایه و مستقل هر دامنه)
+### ب) موج دوم (`Wave 2 — Deep Cross-Domain Workflows` طبق `ADR-04`)
 
-> آخرین وضعیت: Core و برش Onboarding Application برای `ACC-01` و `TRS-01` پیاده و تست شده‌اند؛ سایر جریان‌ها و UI/Infrastructure تکمیل نشده‌اند.
-
-| کد فیچر | ماژول Core | عنوان فیچر | Blueprint کاربر | ۱. Core | ★ ۲A. Application Workflow Approval | ۲B. App + DTO | ★ ۳. UI UX Design Approval | ۴. UI + InMemory | ★ UI Sign-Off (تایید کاربر) | ۵. Infrastructure |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `SHELL-00` | — | پوستهٔ پایه WPF، تم، ناوبری و کامپوننت‌ها | `[x]` | — | — | — | — (پوستهٔ موجود) | `[x]` | `[x]` | — |
-| `PLT-01` | `Core.Platform` | راه‌اندازی، ثبت‌نام اولیه و ورود | `[x]` | `[x]` Stage 1 پیاده و تست شد | `[x]` workflow نسخهٔ `v0.3` تأیید شد | `[x]` محدودهٔ `v0.3` پیاده و تست شد | `[x]` طرح `v1-draft` در ۲۰۲۶-۱۲-۲۱ تأیید شد | `[~]` UI در حال تکمیل و بازبینی | `[ ]` | `🔒` |
-| `AIF-01` | `Core.AiFragrance` | دامنهٔ هوشمندی عطر (در حال تعریف) | `[~]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `CAT-01` | `Core.Catalog` | مدیریت کاتالوگ اقلام و واحدهای سنجش | `[x]` محدودهٔ Core مصوب | `[x]` Gate 1 و CAT-D15 | `[x]` v0.1/v0.6/v0.7 مصوب | `[x]` v0.1/v0.6/v0.7 پیاده و تست | `[x]` v2.3 و v3.0 عملیات موجودی مصوب | `[x]` ثبت گروهی و عملیات v0.2 | `[x]` برش v0.1/v0.2، 2026-12-22 | `[ ]` برنامهٔ Stage 5 در انتظار |
-| `INV-01` | `Core.Inventory` | موجودی انبار، گردش کالا و بهای موزون | `[x]` محدودهٔ Core | `[x]` Core موجود؛ قواعد وضعیت بین اسناد و مانده در Application | `[x]` v0.4/v0.5/v0.6/v0.7/v0.8/v0.9/v0.10 | `[x]` گردش‌های پایه و v0.6/v0.7/v0.8/v0.9/v0.10 پیاده و تست شد | `[x]` v2.3/v3.0/v4.2/v5.2 (کاردکس، گزارش ارزش و هشدار Hub، 2026-12-23) | `[x]` برش v0.1/v0.2/v0.3؛ `[x]` v0.4 پیاده شد | `[x]` برش v0.1/v0.2، 2026-12-22؛ `[x]` v0.3، 2026-12-23؛ `[ ]` برش v5.2 | `[ ]` برنامهٔ Stage 5 برش مصوب در انتظار؛ سایر برش‌ها قفل |
-| `COM-01` | `Core.Commerce` *(ADR-01)* | مدیریت مشتریان و طرف‌حساب‌ها | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `TRS-01` | `Core.Treasury` | حساب‌های خزانه (صندوق/بانک)، دریافت و پرداخت پایه | `[x]` محدودهٔ Core مصوب | `[x]` | `[x]` `application_workflows.md` v0.1 تأیید شد | `[x]` Onboarding Application + InMemory پیاده و تست شد | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `COM-02` | `Core.Commerce` | ثبت و مدیریت سفارش / فاکتور فروش پایه | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `ACC-01` | `Core.Accounting` | کدینگ حساب‌ها، ثبت سند روزنامهٔ تراز و دفاتر پایه | `[x]` محدودهٔ Core مصوب | `[x]` | `[x]` `application_workflows.md` v0.1 تأیید شد | `[x]` Onboarding Application + InMemory پیاده و تست شد | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-
-> ممیزی Stage 1 در 2026-12-19 برای `Core.SharedKernel`، `Core.Treasury` و `Core.Accounting` موفق بود؛ تنها برش Onboarding Application برای `ACC-01` و `TRS-01` پیاده شده است.
-
-### ب) موج دوم (`Wave 2 — Deep Vertical Slices & Cross-Domain Workflows`: پس از تثبیت موج اول و تایید `ADR`ها)
-
-| کد فیچر | ماژول‌های درگیر | عنوان فیچر / جریان بین‌دامنه‌ای | Blueprint کاربر | ۱. Core | ★ ۲A. Application Workflow Approval | ۲B. App + DTO | ★ ۳. UI UX Design Approval | ۴. UI + InMemory | ★ UI Sign-Off (تایید کاربر) | ۵. Infrastructure |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `TRS-02` | `Core.Treasury` | چرخهٔ کامل چک‌ها، سررسیدها و تعهدات | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `INT-01` | `Commerce` + `Inventory` + `Treasury` | زنجیرهٔ قطعی‌سازی فاکتور ↔ رزرو/خروج انبار ↔ تسویه/تعهد (`ADR-04`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
-| `INT-02` | همه دامنه‌ها ➔ `Core.Accounting` | صدور سند حسابداری از عملیات قطعی + گزارش‌های تحلیلی (`analytics`) | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| کد فیچر | هسته‌های درگیر | عنوان جریان یکپارچه | ۱. Core | ★ ۲. Spec Approval (`Workflow + UX`) | ۳. Unified Build (`App + InMemory + UI`) | ★ ۳. UI Sign-Off | ۴. Infrastructure |
+|---|---|---|---|---|---|---|---|
+| `TRS-02` | `Core.Treasury` | چرخهٔ کامل چک‌های دریافتنی/پرداختنی، واگذاری، سررسید و هشدار تعهدات | `[x]` *(مدل پایه آماده؛ بازبینی در صورت نیاز)* | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `INT-01` | `Commerce` + `Inventory` + `Treasury` | قطعی‌سازی اتمیک فاکتور ⟷ کسر/افزایش موجودی انبار ⟷ تسویه نقد/نسیه/چک (`ADR-04`) | `[ ]` *(وابسته به `Core.Commerce`)* | `[ ]` | `[ ]` | `[ ]` | `🔒` |
+| `INT-02` | همهٔ هسته‌ها ➔ `Accounting` | صدور خودکار سند حسابداری (`Auto-Posting`) از عملیات قطعی + داشبورد تحلیلی سود و زیان | `[x]` *(قرارداد در `Core.Accounting` آماده)* | `[ ]` | `[ ]` | `[ ]` | `🔒` |

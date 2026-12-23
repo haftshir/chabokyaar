@@ -1,70 +1,48 @@
-# نقشهٔ ساختار Solution و محل پروژه‌ها
+# نقشهٔ ساختار Solution و مرز پروژه‌ها (`SOLUTION_MAP.md`)
 
-این نقشه ساختار موجود را از طرح‌های آینده جدا می‌کند. مرجع وضعیت مراحل `.agent/state/FEATURES.md` و مرجع مرزهای دامنه `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` است.
+مرجع وضعیت فیچرها `.agent/state/FEATURES.md`، نقشهٔ ترتیب ساخت `.agent/state/ROADMAP.md` و مرجع مرزهای دامنه `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` است.
 
-## ساختار موجود
+## ۱. ساختار ریپازیتوری
 
 ```text
 Chabokyaar/
 ├── Chabokyaar.slnx
-├── AGENTS.md
+├── AGENTS.md                        # نقطهٔ ورود ایجنت (Turbo Pipeline v2)
 ├── .agent/
-│   ├── architecture/        # نقشهٔ راهکار، فرایند و تصمیم‌های مرحله
-│   ├── blueprint/           # نقشهٔ دامنه‌ها، تصمیم‌نامه‌های Core و اسناد فیچرها
-│   ├── context/             # رادار قراردادهای Application
-│   ├── playbooks/           # دستورالعمل مراحل 0 تا 5
-│   ├── profile/             # کاتالوگ منابع UI
-│   ├── scripts/             # ابزارهای همگام‌سازی مستندات
-│   └── state/               # CURRENT، FEATURES و HISTORY
-├── Core.SharedKernel/       # DomainPrimitives.cs، Money.cs و Ids.cs
-├── Core.Platform/           # راه‌اندازی، هویت و تنظیمات
-├── Core.AiFragrance/        # پروژهٔ دامنه؛ Thought Intake در جریان است
-├── Core.Catalog/            # دامنهٔ کاتالوگ
-├── Core.Inventory/          # دامنهٔ انبار
-├── Core.Commerce/           # اسکلت دامنهٔ بازرگانی
-├── Core.Treasury/           # دامنهٔ خزانه
-├── Core.Accounting/         # دامنهٔ حسابداری
-├── Chabokyaar.Application/  # قراردادها، workflowها، پورت‌ها و آداپتورهای InMemory
-├── Chabokyaar.UI/           # برنامهٔ WPF و پوسته
-├── Chabokyaar.Infrastructure/ # اسکلت Infrastructure
+│   ├── architecture/                # PIPELINE_ALGORITHM, UX_DECISION_ENGINE, SOLUTION_MAP, STAGE_DECISIONS, MODEL_ROUTING
+│   ├── blueprint/
+│   │   ├── 00_DOMAIN_VISION.md      # چشم‌انداز کلان دامنه
+│   │   ├── SYSTEM_DOMAINS_MAP.md    # مرز مالکیت هسته‌ها و ADR-01..04 (همه DECIDED)
+│   │   ├── _templates/              # core_ledger.template.md و feature_spec.template.md
+│   │   ├── cores/                   # ۸ تصمیم‌نامهٔ دائمی هسته‌ها (Core.*.md)
+│   │   └── features/<feat>/spec.md  # تنها سند یکپارچهٔ هر فیچر (Workflow + Contracts + UX)
+│   ├── context/                     # application-contracts.md (رادار خودکار قراردادهای C#)
+│   ├── playbooks/                   # پلی‌بوک‌های ۴ مرحله‌ای (00 تا 04)
+│   ├── profile/                     # resources-catalog.md, wpf-shell-guide.md, application-bridge.md
+│   ├── scripts/                     # sync-app-contracts.py, sync-resources-catalog.py
+│   └── state/                       # CURRENT.md (≤35 خط), FEATURES.md, ROADMAP.md, HISTORY.md
+├── Core.SharedKernel/               # Entity, AggregateRoot, Money (ریال), شناسه‌ها و Primitives
+├── Core.Platform/                   # راه‌اندازی، پروفایل کسب‌وکار، احراز هویت PIN
+├── Core.AiFragrance/                # دامنهٔ هوشمندی و پیشنهاد عطر
+├── Core.Catalog/                    # کاتالوگ اقلام، پروفایل عطر، واحدها، قیمت جایگزینی، فرمول
+├── Core.Inventory/                  # انبارها، موجودی، گردش، انبارگردانی، کاردکس و بهای موزون
+├── Core.Commerce/                   # طرف‌حساب‌ها (مشتری/تأمین‌کننده)، فاکتور فروش و خرید
+├── Core.Treasury/                   # صندوق، بانک، کارتخوان، دریافت/پرداخت، چک و تعهدات
+├── Core.Accounting/                 # حساب‌های سیستمی، دسته‌های هزینه، اسناد دوطرفه، سال مالی و سود/زیان
+├── Chabokyaar.Application/          # CQRS Commands/Queries/DTOs/Handlers، پورت‌ها و آداپتورهای InMemory
+├── Chabokyaar.UI/                   # پوستهٔ دسکتاپ WPF .NET 9 (RTL فارسی، MVVM، ۵ ماژول سایدبار)
+├── Chabokyaar.Infrastructure/       # پیاده‌سازی واقعی دیتابیس و سرویس‌ها (فقط در Stage 4 پس از UI Sign-Off)
 └── tests/
-    ├── Core.UnitTests/
+    ├── Core.UnitTests/              # (توجه: هنگام تست، مسیر csproj را مستقیم به dotnet test بده)
     └── Chabokyaar.Application.UnitTests/
 ```
 
-همهٔ پروژه‌های اصلی و `tests/Chabokyaar.Application.UnitTests` در `Chabokyaar.slnx` ثبت شده‌اند. پروژهٔ `tests/Core.UnitTests` در دیسک موجود است، اما در Solution ثبت نشده است؛ برای اجرای آن باید مسیر پروژه صریحاً مشخص شود. `tmp/` فضای موقت است و جزئی از Solution نیست.
+## ۲. جدول وابستگی‌های مجاز معماری تمیز
 
-## وابستگی‌های واقعی و حدود معماری
-
-| پروژه | ارجاع‌های مستقیم فعلی | مرز مجاز |
+| پروژه | ارجاع مجاز | خط قرمز (ممنوعیت مطلق) |
 |---|---|---|
-| `Core.SharedKernel`، `Core.AiFragrance` | هیچ | بدون NuGet خارجی یا وابستگی به Core دیگر |
-| `Core.Platform`، `Core.Catalog`، `Core.Inventory`، `Core.Commerce`، `Core.Treasury`، `Core.Accounting` | فقط `Core.SharedKernel` | بدون NuGet خارجی یا ارجاع به Core دیگر |
-| `Chabokyaar.Application` | `Core.SharedKernel` و شش Core به‌جز `Core.AiFragrance` | بدون ارجاع به UI یا Infrastructure؛ پکیج فعلی `Microsoft.Extensions.DependencyInjection.Abstractions` |
-| `Chabokyaar.UI` | `Chabokyaar.Application` | بدون ارجاع مستقیم به Infrastructure یا پکیج دیتابیس؛ WPF با `CommunityToolkit.Mvvm` و `Microsoft.Extensions.DependencyInjection` |
-| `Chabokyaar.Infrastructure` | Application، SharedKernel و Catalog، Inventory، Commerce، Treasury، Accounting | اسکلت موجود است؛ اجرای Infrastructure هر فیچر پس از UI Sign-Off و تأیید برنامهٔ Stage 5 انجام می‌شود |
-
-پروژه‌های Core، Application و Infrastructure هدف `net9.0` دارند؛ UI هدف `net9.0-windows` دارد. پروژه‌های تست نیز `net9.0` هستند.
-
-## ساختار Application
-
-`Chabokyaar.Application/Abstractions/Handlers.cs` قراردادهای CQRS و `IUnitOfWork` را تعریف می‌کند؛ `Common/Results.cs` انواع نتیجه را نگه می‌دارد. پوشه‌های واقعی `Modules/` عبارت‌اند از:
-
-| ماژول | ساختار موجود |
-|---|---|
-| `Platform` | `Commands`, `Queries`, `DTOs`, `Ports`, `Fakes`, `Services` |
-| `Inventory` | `Commands`, `Queries`, `DTOs`, `Ports`, `Fakes`, `Services` |
-| `Treasury` | `Commands`, `Queries`, `DTOs`, `Ports`, `Fakes`, `Services` |
-| `Accounting` | `Ports`, `Fakes` برای provisioning در Onboarding |
-
-ماژول‌های Application برای Catalog، Commerce و AiFragrance فعلاً در این مسیر وجود ندارند. ثبت خدمات در `Chabokyaar.Application/DependencyInjection.cs` انجام می‌شود. اینترفیس‌های همنام در `Chabokyaar.UI/Abstractions/Handlers.cs` از قراردادهای Application ارث می‌برند؛ وجود آن‌ها به معنی وجود آداپتور مستقل نیست.
-
-## ساختار UI و Composition Root
-
-پوسته در `Chabokyaar.UI` قرار دارد. `Modules/BuiltInModules.cs` ثبت ماژول‌ها و صفحات پوسته را انجام می‌دهد؛ نماها و ViewModelها در ریشهٔ `Views/` و `ViewModels/` و زیرپوشه‌های `Components/`، `Base/` و `Platform/` مرتبط قرار دارند. وضعیت هر صفحه باید در ثبت پوسته بررسی شود.
-
-در `App.xaml.cs` سرویس‌های Application و InMemory ثبت و پنجره‌های Bootstrap، Login یا Onboarding بر اساس وضعیت شروع انتخاب می‌شوند. سقف مجاز پنج ماژول نمایان سایدبار است؛ در ثبت فعلی فقط `hub` و `system` وجود دارند و هر دو از سایدبار پنهان‌اند. منابع XAML در `Resources/` قرار دارند و کاتالوگ آن‌ها در `.agent/profile/resources-catalog.md` است.
-
-## Infrastructure و مراحل بعد
-
-`Chabokyaar.Infrastructure/` اکنون شامل فایل پروژه و `DependencyInjection.cs` است؛ ساختار persistence، repository و migration پیشنهادی، ساختار موجود محسوب نمی‌شود. روش Composition Root برای اتصال آتی Infrastructure باید ضمن رعایت ممنوعیت ارجاع UI به Infrastructure در برنامهٔ مصوب Stage 5 تعیین شود.
+| `Core.SharedKernel` | هیچ | بدون هیچ پکیج NuGet یا منطق تجاری خاص یک دامنه |
+| `Core.<Domain>` (۷ هسته) | فقط `Core.SharedKernel` | **صفر پکیج NuGet خارجی**، **صفر رفرنس بین دو پروژهٔ `Core.*`**، ممنوعیت `float`/`double` برای پول و مقدار |
+| `Chabokyaar.Application` | `Core.SharedKernel` + پروژه‌های `Core.*` | بدون رفرنس به `UI` یا `Infrastructure`؛ ممنوعیت برگرداندن مستقیم Entity به UI؛ ممنوعیت `NoOp` فریبنده |
+| `Chabokyaar.UI` | فقط `Chabokyaar.Application` | بدون رفرنس به `Infrastructure` یا پکیج دیتابیس؛ **صفر محاسبهٔ تجاری در ViewModel**؛ صفر `#Hex` خام |
+| `Chabokyaar.Infrastructure` | `Application` + `Core.*` | ورود به کدنویسی آن برای هر فیچر تا پیش از تیک خوردن `UI Sign-Off` ممنوع است |
