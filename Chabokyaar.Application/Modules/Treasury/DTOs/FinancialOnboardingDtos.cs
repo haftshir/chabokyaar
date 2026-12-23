@@ -3,7 +3,7 @@ using Chabokyaar.Application.Common;
 
 namespace Chabokyaar.Application.Modules.Treasury.DTOs;
 
-public enum TreasuryResourceKind { CashBox, BankAccount }
+public enum TreasuryResourceKind { CashBox, BankAccount, PosTerminal, PaymentGateway }
 
 public sealed record CashBoxInputDto(string Title, decimal OpeningBalanceRials = 0m, bool IsDefault = false);
 public sealed record BankAccountInputDto(string BankName, string Title, string CardNumber,

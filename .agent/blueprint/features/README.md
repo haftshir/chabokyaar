@@ -1,7 +1,12 @@
-# پوشهٔ مشخصات یکپارچهٔ فیچرها (`blueprint/features/`)
+# مشخصات یکپارچهٔ فیچرها (`.agent/blueprint/features/` — Precision Pipeline v2.1)
 
-در معماری **Turbo Pipeline v2**، به ازای هر فیچر **فقط و فقط یک فایل سبک** در مسیر زیر ساخته می‌شود:
-`blueprint/features/<feature-slug>/spec.md` (بر اساس قالب `../_templates/feature_spec.template.md`).
+در معماری **Precision Pipeline v2.1**، طراحی هر فیچر جدید تنها در **یک فایل واحد و دقیق** نگهداری می‌شود:
+- مسیر استاندارد: `.agent/blueprint/features/<FEATURE-ID>/spec.md`
+- قالب اجباری: `.agent/blueprint/_templates/feature_spec.template.md`
+- پلی‌بوک مرحلهٔ ۲: `.agent/playbooks/02_FEATURE_SPEC.md`
 
-- دیگر نیازی به ساخت فایل‌های متعدد و بوروکراتیک (`application_workflows.md`, `ui_ux_design.md`, `ui_delivery.md`, `domain_rules.md`, `views_spec.md`, `feature_map.md`) **نیست**.
-- برای اطلاع از کدهایی که تا پیش از مهاجرت به نسخهٔ ۲ در Solution ساخته شده‌اند (در `Core.*`، `Chabokyaar.Application` و `Chabokyaar.UI`)، به جدول وضعیت در `.agent/state/FEATURES.md`، نقشهٔ راه `.agent/state/ROADMAP.md` و رادار خودکار `.agent/context/application-contracts.md` مراجعه کن.
+### قوانین کلیدی:
+1. پیش از نوشتن `spec.md`، فهرست صفحات (`RouteKey`ها) و `Modal`های اختصاصی فیچر در ۵–۱۰ خط در چت با کاربر هم‌تراز می‌شود.
+2. فایل `spec.md` باید شامل **جدول ۱به‌۱ (`RouteKey ⇄ ViewModel مستقل ⇄ View.xaml ⇄ Modal`)**، قراردادهای اتمیک `Application` و **موکاپ‌های ASCII** باشد و هم جدول و هم موکاپ باید در خودِ چت به کاربر نشان داده شوند (**Gate 2**).
+3. پس از تأیید کاربر (`APPROVED`)، ساخت کد در دو نوبت مجزا اجرا می‌شود: ابتدا **`Stage 3A` (`03A_APPLICATION_BUILD.md`)** و در نوبت بعد **`Stage 3B` (`03B_UI_BUILD.md`)**.
+*(فیچرهای قدیمی ساخته‌شده در نسخهٔ اول مانند `CAT-01`, `INV-01`, `PLT-01` که کدشان در Solution کامل است نیاز به بازنویسی اسناد گذشته ندارند).*

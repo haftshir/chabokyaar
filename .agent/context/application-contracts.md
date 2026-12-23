@@ -1,11 +1,11 @@
 # رادار قراردادهای لایهٔ Application (`application-contracts.md`)
 
 > **تولیدشده به‌صورت خودکار توسط `.agent/scripts/sync-app-contracts.py`**
-> **قانون Codex (Turbo v2):** پیش از ساخت یا تغییر ViewModelها، قراردادهای موجود را از این رادار بخوان. در **Stage 3 (Unified Feature Build)** مجاز و موظف هستی در صورت نیاز UI، قراردادهای `Chabokyaar.Application` و `InMemory` را هم‌زمان بسازی یا تکمیل کنی و پس از آن این اسکریپت را اجرا نمایی (بدون شکستن مرز معماری یا نشت منطق تجاری به ViewModel).
+> **قانون Codex (Precision v2.1):** پیش از ساخت ViewModelها در **Stage 3B**، قراردادهای ساخته‌شده در **Stage 3A** را از این رادار بخوان و هندلرهای `IQueryHandler` / `ICommandHandler` را مستقیم به سازندهٔ ViewModel تزریق کن (ساخت کلاس واسط `*Session` ممنوع است). هر زمان در Stage 3A یا حلقهٔ بازخورد Stage 3 قراردادی در `Chabokyaar.Application` اضافه یا ویرایش شد، این اسکریپت را اجرا کن تا رادار به‌روز بماند.
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (24 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (30 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -33,10 +33,16 @@
 | `GetCurrentSessionQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
 | `GetPlatformDashboardQuery` | `(record properties)` | `—` | `Modules/Platform/Queries/PlatformQueries.cs` |
 | `GetFinancialOnboardingReadinessQuery` | `(record properties)` | `—` | `Modules/Treasury/Queries/FinancialOnboardingQueries.cs` |
+| `GetTreasuryDashboardQuery` | `(record properties)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
+| `GetTreasuryAccountsQuery` | `(string? SearchTerm = null, bool ActiveOnly = false)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
+| `GetTreasuryLedgerQuery` | `( Guid? ResourceId = null, DateTimeOffset? From = null, DateTimeOffset? To = null, string? SearchTerm = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
+| `GetTreasuryEntryDetailsQuery` | `(Guid EntryId)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
+| `GetTreasuryTransferHistoryQuery` | `(int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
+| `GetTreasuryReceiptsPaymentsQuery` | `( TreasuryEntryKind? Kind = null, Guid? ResourceId = null, Guid? PartyId = null, DateTimeOffset? From = null, DateTimeOffset? To = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (27 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (36 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -67,10 +73,19 @@
 | `SignOutCommand` | `(record properties)` | `—` | `Modules/Platform/Commands/PlatformCommands.cs` |
 | `CompleteFinancialOnboardingCommand` | `(Guid OperationId, FinancialOnboardingInputDto Input)` | `—` | `Modules/Treasury/Commands/FinancialOnboardingCommands.cs` |
 | `RegisterOpeningBalanceCommand` | `(Guid ResourceId, TreasuryResourceKind ResourceKind, decimal AmountRials, Guid ReferenceId, DateOnly EntryDate)` | `—` | `Modules/Treasury/Commands/FinancialOnboardingCommands.cs` |
+| `SaveCashBoxCommand` | `(CashBoxInputDto Input, Guid? Id = null)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
+| `SaveBankAccountCommand` | `(BankAccountInputDto Input, Guid? Id = null)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
+| `SavePosTerminalCommand` | `(TreasuryPosTerminalInputDto Input, Guid? Id = null)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
+| `SavePaymentGatewayCommand` | `(TreasuryPaymentGatewayInputDto Input, Guid? Id = null)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
+| `SetTreasuryResourceActiveCommand` | `(Guid ResourceId, TreasuryResourceKind Kind, bool IsActive)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
+| `CreateTreasuryTransferCommand` | `(CreateTreasuryTransferInputDto Input)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
+| `CreateTreasuryReceiptCommand` | `(CreateTreasuryReceiptInputDto Input)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
+| `CreateTreasuryPaymentCommand` | `(CreateTreasuryPaymentInputDto Input)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
+| `ReverseTreasuryDocumentCommand` | `(Guid OriginalDocumentId, string Reason)` | `—` | `Modules/Treasury/Commands/TreasuryCommands.cs` |
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (68 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (80 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -142,10 +157,22 @@
 | `FinancialOnboardingReadinessDto` | `( int CashBoxCount, int BankAccountCount, int PosTerminalCount, int PaymentGatewayCount, int BanksMissingLedgerLinks, int CashBoxesMissingLedgerLinks, bool CanComplete)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
 | `OpeningBalanceResultDto` | `(Guid ResourceId, Guid JournalId, decimal AmountRials)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
 | `FinancialOnboardingResult<T>` | `(T? Value, ImmutableArray<AppError> Errors)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `TreasuryResourceDto` | `( Guid Id, TreasuryResourceKind Kind, string Title, string? BankName, string? CardNumber, string? AccountNumber, string? Iban, decimal BalanceRials, Guid LedgerAccountId, bool IsActive, bool IsDefault, Guid? BankAccountId)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryDashboardDto` | `( decimal TotalBalanceRials, ImmutableArray<TreasuryResourceDto> Resources, ImmutableArray<TreasuryLedgerRowDto> RecentEntries)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryLedgerRowDto` | `( Guid Id, TreasuryEntryKind Kind, Guid? SourceResourceId, Guid? TargetResourceId, Guid PartyId, decimal AmountRials, DateTimeOffset OccurredOnUtc, decimal? BalanceAfterSourceRials, decimal? BalanceAfterTargetRials, Guid? JournalEntryId, bool IsReversal, Guid? OriginalEntryId, string Description)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryEntryDetailsDto` | `( TreasuryLedgerRowDto Entry, TreasuryResourceDto? Source, TreasuryResourceDto? Target)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryTransferRowDto` | `( Guid Id, Guid SourceResourceId, Guid TargetResourceId, decimal AmountRials, Guid PartyId, DateTimeOffset OccurredOnUtc, Guid? JournalEntryId)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryReceiptPaymentRowDto` | `( Guid Id, TreasuryEntryKind Kind, Guid ResourceId, Guid PartyId, decimal AmountRials, Guid? ReferenceDocumentId, DateTimeOffset OccurredOnUtc, Guid? JournalEntryId)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryPosTerminalInputDto` | `(string Title, string TerminalNumber, Guid BankAccountId, bool IsDefault = false)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryPaymentGatewayInputDto` | `(string Title, string GatewayCode, Guid BankAccountId)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `CreateTreasuryTransferInputDto` | `( Guid SourceResourceId, Guid TargetResourceId, decimal AmountRials, Guid PartyId, string Description = "")` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `CreateTreasuryReceiptInputDto` | `( Guid ResourceId, Guid PartyId, decimal AmountRials, Guid? ReferenceDocumentId = null, string Description = "")` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `CreateTreasuryPaymentInputDto` | `( Guid ResourceId, Guid PartyId, decimal AmountRials, Guid? ReferenceDocumentId = null, string Description = "")` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryResult<T>` | `(T? Value, ImmutableArray<Common.AppError> Errors)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
 
 ---
 
-## ۴. شمارش‌ها (`Enums`) (8 مورد)
+## ۴. شمارش‌ها (`Enums`) (9 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -156,4 +183,5 @@
 | `OnboardingStep` | `BusinessProfile \| Warehouse \| Treasury \| Administrator \| Finalize \| Complete` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `AccountingSetupStatus` | `NotPrepared \| SampleOnly` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `DependencyHealth` | `NotChecked \| Available \| Missing \| Unavailable` | `enum` | `Modules/Platform/DTOs/PlatformDtos.cs` |
-| `TreasuryResourceKind` | `CashBox \| BankAccount` | `enum` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `TreasuryResourceKind` | `CashBox \| BankAccount \| PosTerminal \| PaymentGateway` | `enum` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
+| `TreasuryEntryKind` | `Receipt \| Payment \| Transfer \| Reversal` | `enum` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |

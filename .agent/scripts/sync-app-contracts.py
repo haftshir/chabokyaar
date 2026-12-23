@@ -184,7 +184,7 @@ def render_populated_markdown(buckets: Dict[str, List[Dict[str, str]]]) -> str:
     lines.append("# رادار قراردادهای لایهٔ Application (`application-contracts.md`)")
     lines.append("")
     lines.append("> **تولیدشده به‌صورت خودکار توسط `.agent/scripts/sync-app-contracts.py`**")
-    lines.append("> **قانون Codex (Turbo v2):** پیش از ساخت یا تغییر ViewModelها، قراردادهای موجود را از این رادار بخوان. در **Stage 3 (Unified Feature Build)** مجاز و موظف هستی در صورت نیاز UI، قراردادهای `Chabokyaar.Application` و `InMemory` را هم‌زمان بسازی یا تکمیل کنی و پس از آن این اسکریپت را اجرا نمایی (بدون شکستن مرز معماری یا نشت منطق تجاری به ViewModel).")
+    lines.append("> **قانون Codex (Precision v2.1):** پیش از ساخت ViewModelها در **Stage 3B**، قراردادهای ساخته‌شده در **Stage 3A** را از این رادار بخوان و هندلرهای `IQueryHandler` / `ICommandHandler` را مستقیم به سازندهٔ ViewModel تزریق کن (ساخت کلاس واسط `*Session` ممنوع است). هر زمان در Stage 3A یا حلقهٔ بازخورد Stage 3 قراردادی در `Chabokyaar.Application` اضافه یا ویرایش شد، این اسکریپت را اجرا کن تا رادار به‌روز بماند.")
     lines.append("")
 
     sections = [

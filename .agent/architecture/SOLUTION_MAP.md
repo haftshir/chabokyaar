@@ -7,7 +7,7 @@
 ```text
 Chabokyaar/
 ├── Chabokyaar.slnx
-├── AGENTS.md                        # نقطهٔ ورود ایجنت (Turbo Pipeline v2)
+├── AGENTS.md                        # نقطهٔ ورود ایجنت (Precision Pipeline v2.1)
 ├── .agent/
 │   ├── architecture/                # PIPELINE_ALGORITHM, UX_DECISION_ENGINE, SOLUTION_MAP, STAGE_DECISIONS, MODEL_ROUTING
 │   ├── blueprint/

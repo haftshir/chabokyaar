@@ -1,75 +1,65 @@
-# الگوریتم پایپلاین ۴ مرحله‌ای توربو (`PIPELINE_ALGORITHM.md`)
+# الگوریتم خط لولهٔ دقیق چابک‌یار (`PIPELINE_ALGORITHM.md` — v2.1 Precision)
 
-> **فلسفهٔ معماری Turbo v2 چابک‌یار:**
-> ۱. **تلفیق طراحی (Workflow + UX):** کاربر نباید جداگانه به منطق خشک بک‌اند و جداگانه به فرم UI فکر کند؛ هر دو یک تجربهٔ واحدند و در **یک سند سبک (`spec.md`) با یک تأیید واحد** بسته می‌شوند.
-> ۲. **تلفیق ساخت (Application + InMemory + UI):** قفل کردن لایهٔ `Application` هنگام ساخت و تست `UI` عامل اتلاف وقت و دور ریختن امکانات است. در Stage 3 هر دو لایه یکپارچه ساخته و در حلقهٔ بازخورد کاربر بدون بروکراسی با هم اصلاح می‌شوند.
-> ۳. **تأخیر هوشمندانهٔ دیتابیس (`Infrastructure Last`):** تا وقتی UI و قراردادها با دادهٔ `InMemory` به تأیید نهایی (`UI Sign-Off`) نرسیده‌اند، ساخت جدول و Migration دیتابیس ممنوع است.
+> **فلسفهٔ معماری Precision Pipeline v2.1 چابک‌یار:**
+> ۱. **تک‌سندیِ شفاف، بدون حدس کورکورانه (`spec.md`):** خبری از ۵ فایل بوروکراتیک قدیمی نیست؛ امّا قبل از نوشتن `spec.md` معماری صفحات با کاربر هم‌تراز می‌شود و در Gate 2 جدول ۱به‌۱ صفحات/ViewModelها و موکاپ مستقیم داخل چت نمایش داده می‌شود.
+> ۲. **تفکیک نوبتِ ساخت برای حفظ کیفیت کد (`Stage 3A` ≠ `Stage 3B`):** ساخت هم‌زمان Application و UI در یک پیام واحد ممنوع است چون باعث فشرده‌سازی یک‌خطی، حذف کامپوننت‌های پوسته و باگ‌های غیراتمیک می‌شود! اول در **۳A** فقط Application تمیز و اتمیک + تست‌ها ساخته می‌شود، و در نوبت بعد (**۳B**) تمام بودجهٔ دقت مدل صرف WPF UI استاندارد پوسته می‌شود.
+> ۳. **تأخیر هوشمندانهٔ دیتابیس (`Infrastructure Last`):** تا پیش از تیک خوردن `UI Sign-Off`، دیتابیس واقعی قفل می‌ماند.
 
 ---
 
-## ۱. ماشین وضعیت ۴ مرحله‌ای و ۳ دروازهٔ تصمیم (`State Machine`)
+## ۱. ماشین وضعیت و دروازه‌های کیفیت (`State Machine`)
 
 ```text
-[STAGE 0: Thought Intake] (اختیاری — هر زمان ایده یا دغدغهٔ دامنه داری)
-   پلی‌بوک: 00_THOUGHT_INTAKE.md ➔ ثبت در .agent/blueprint/cores/Core.<Domain>.md
+[STAGE 0: Thought Intake] (اختیاری — ثبت دغدغه‌های دامنه در Core.<Domain>.md)
           │
           ▼
-[STAGE 1: Domain & Core]
-   پلی‌بوک: 01_CORE.md
-   ★ دروازهٔ ۱ (Core Decisions): بستن تصمیم‌های [OPEN] مرتبط با فیچر در Core.<Domain>.md
-   خروجی: ساخت یا تکمیل فقط کلاس‌های لازم در Core.<Domain> + پاس شدن Core.UnitTests
+[STAGE 1: Domain & Core] (پلی‌بوک: 01_CORE.md)
+   ★ دروازهٔ ۱: بستن تصمیم‌های [OPEN] در Core.<Domain>.md ➔ ساخت Core.* + Core.UnitTests
           │
           ▼
-[STAGE 2: Unified Feature Spec (Workflow + Contracts + Proactive UX + Mockup)]
-   پلی‌بوک: 02_FEATURE_SPEC.md + UX_DECISION_ENGINE.md
-   خروجی: یک فایل یکپارچه .agent/blueprint/features/<feat>/spec.md (بدون کدنویسی محصول)
-   ★ دروازهٔ ۲ (Single Spec Approval): یک تأیید صریح کاربر برای کل سناریو، قرارداد و طرح UI
+[STAGE 2: Topology Alignment + Unified Feature Spec] (پلی‌بوک: 02_FEATURE_SPEC.md)
+   گام ۲.۱: هم‌ترازی سریع فهرست صفحات (Routeها) و Modalها با کاربر در چت (ضد تک‌صفحه‌سازی!)
+   گام ۲.۲: نگارش spec.md + نمایش مستقیم جدول ۱به‌۱ Route⇄ViewModel و موکاپ ASCII در چت
+   ★ دروازهٔ ۲ (Spec Approval): تأیید آگاهانهٔ کاربر بر نقشهٔ صفحات، Workflow و موکاپ
           │
           ▼
-[STAGE 3: Unified Feature Build (Application + InMemory + WPF UI)]  ◄───┐ (حلقهٔ اصلاح سریع
-   پلی‌بوک: 03_UNIFIED_BUILD.md                                         │  هم‌زمان App + UI
-   خروجی: Commands/Queries/DTOs/Handlers + InMemory Fakes +             │  بدون برگشت به Stage 2!)
-          Application.UnitTests + WPF Views/ViewModels + ثبت ماژول      │
-          │                                                             │
-          ├── بازبینی اجرای زندهٔ Desktop توسط کاربر با دادهٔ InMemory ──┘
-          ▼
-   ★ دروازهٔ ۳ (UI Sign-Off): تأیید رضایت کاربر از نسخهٔ اجرایی در FEATURES.md
+[STAGE 3A: Clean Application + InMemory + UnitTests] (پلی‌بوک: 03A_APPLICATION_BUILD.md)
+   تمرکز ۱۰۰٪ این نوبت: فقط Chabokyaar.Application (اتمیک/Immutable) + InMemory Seed + تست‌های واحد + sync-app-contracts.py
+   (ساخت کد UI در همان نوبت ۳A اکیداً ممنوع است!)
           │
           ▼
-[STAGE 4: Real Infrastructure] (فقط پس از UI Sign-Off و به درخواست کاربر)
-   پلی‌بوک: 04_INFRASTRUCTURE.md
-   خروجی: Persistence واقعی در Chabokyaar.Infrastructure + تست یکپارچگی (بدون تغییر Core و UI)
+[STAGE 3B: Modular WPF UI Build] (پلی‌بوک: 03B_UI_BUILD.md)
+   تمرکز ۱۰۰٪ این نوبت: ۱ ViewModel مستقل از PageViewModelBase به ازای هر RouteKey (تزریق مستقیم Handlerها، بدون *Session و بدون ارث‌بری صوری) + DesignData + کامپوننت‌های پوسته + ۴ وضعیت
+          │  ▲
+          └──┴── تست دسکتاپ توسط کاربر و اصلاحات با کیفیت استاندارد ──┘
+          ▼
+   ★ دروازهٔ ۳ (UI Sign-Off): رضایت اجرایی کاربر و تیک خوردن در FEATURES.md
+          │
+          ▼
+[STAGE 4: Real Infrastructure] (پلی‌بوک: 04_INFRASTRUCTURE.md — فقط پس از UI Sign-Off)
 ```
 
 ---
 
-## ۲. جدول مرز اختیارات ایجنت در حلقهٔ ساخت و بازخورد (Stage 3 Autonomy Matrix)
+## ۲. جدول مرز اختیارات ایجنت در حلقهٔ بازخورد (`Stage 3B Feedback Rules`)
 
-وقتی در **Stage 3** مشغول ساخت فیچر هستی یا کاربر برنامه را دیده و اصلاحیه می‌خواهد:
-
-| نوع نیاز یا تغییر کشف‌شده در Stage 3 | اقدام مجاز ایجنت (بدون قفل شدن!) | آیا نیاز به توقف و اخذ تأیید مجدد مرحلهٔ قبل دارد؟ |
+| نوع بازخورد کاربر پس از اجرای دسکتاپ | اقدام استاندارد ایجنت | قانون ضد سرهم‌بندی |
 |---|---|---|
-| **اصلاح بصری، چیدمان، تبدیل فرم به Modal/Drawer، بهبود UX، اعتبارسنجی ورودی، صفحه‌کلید و فوکوس** | اجرای مستقیم در `Chabokyaar.UI` + ثبت خلاصهٔ یک‌خطی در انتهای `spec.md` | **خیر** — مستقیم بساز و بیلد کن. |
-| **کمبود فیلد در `DTO`، نیاز به فیلتر/مرتب‌سازی جدید در `Query`، نیاز به یک `Command`/پورت کمکی یا اصلاح `InMemory` Seed** | اجرای مستقیم و هم‌زمان در `Chabokyaar.Application` + اجرای `sync-app-contracts.py` + اتصال به `Chabokyaar.UI` | **خیر** — هیچ `Contract Gap` مسدودکننده‌ای نداریم؛ خودت هر دو لایه را اصلاح کن! |
-| **اضافه کردن متد کمکی یا پراپرتی ساده به `Core.*` که هیچ قانون مصوب کسب‌وکار را نقض نمی‌کند** | افزودن متد با تست واحد در `Core.*` و ادامهٔ ساخت در Stage 3 | **خیر** — مشروط به عدم تغییر قوانین `[DECIDED]`. |
-| **تغییر قانون بنیادی کسب‌وکار (`Core Invariant`)، تغییر فرمول مالی مصوب، یا شکستن مرز مالکیت بین دو دامنه (`SYSTEM_DOMAINS_MAP.md`)** | توقف تغییر آن قانون خاص، توضیح کوتاه پیامد در چت (حداکثر ۲ گزینه) و گرفتن تأیید کاربر، سپس آپدیت `Core.<Domain>.md` و ادامه | **بله** — قوانین دامنه و مالی بدون اجازهٔ معمار انسانی عوض نمی‌شوند. |
+| **اصلاح بصری، اصلاح Modal، اعتبارسنجی، فوکوس، کیبورد یا ستون‌های جدول** | اصلاح تمیز در `Chabokyaar.UI` با رعایت کامل `resources-catalog.md` و کامپوننت‌های `<comp:FormField>` / `<comp:EmptyStateView>` | ممنوعیت XAML فشرده یا کد رنگ `#Hex` یا ارسال رشته به `RelayCommand<bool>`. |
+| **نیاز به فیلد جدید در `DTO`، فیلتر تازه در `Query`، یا یک `Command` کمکی** | تکمیل تمیز در `Chabokyaar.Application` (با حفظ اتمیک‌بودن + تست) + `sync-app-contracts.py` + اتصال به ViewModel مربوطه | ممنوعیت انجام محاسبهٔ تجاری در ViewModel یا شکستن ایمنی Rollback. |
+| **شکستن ۱ صفحه به چند صفحه یا افزودن صفحه/Route جدید** | ۱. به‌روزرسانی جدول ۱به‌۱ صفحات و ViewModelها در `spec.md` و اعلام در چت.<br>۲. ساخت کلاس ViewModel **کاملاً مستقل** از `PageViewModelBase` برای هر صفحه با تزریق مستقیم Handlerهای خودش. | 🚫 **اکیداً ممنوع:** ساخت زیرکلاس‌های خالی ۲ خطی از یک God-ViewModel مشترک! |
+| **تغییر قانون بنیادی کسب‌وکار (`Core Invariant`) یا مرز مالکیت بین دو دامنه** | توقف تغییر آن قانون، پرسش کوتاه با ۲ گزینه از کاربر و به‌روزرسانی `Core.<Domain>.md` پس از تأیید | قوانین مالی و دامنه بدون اجازهٔ کاربر عوض نمی‌شوند. |
 
 ---
 
-## ۳. قوانین سرعت، بیلد هدفمند و اجرای موازی (`Velocity & Parallelism Rules`)
+## ۳. قوانین بیلد ترتیبی و بهداشت وضعیت (`Sequential Build & State Hygiene`)
 
-1. **ممنوعیت بیلدهای تکراری بی‌مورد:**
-   - هرگز بعد از ویرایش هر تک‌فایل `dotnet build` کل Solution را نزن!
-   - همهٔ فایل‌های مرتبط یک گام را یکجا ویرایش کن، سپس:
-     - در تغییرات Core: فقط `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj`
-     - در تغییرات Application: فقط `dotnet test tests/Chabokyaar.Application.UnitTests/Chabokyaar.Application.UnitTests.csproj`
-     - در تغییرات UI: فقط `dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj -nologo`
-   - فقط در **نقطهٔ تجمیع پایانی نوبت** (قبل از تحویل به کاربر)، از پاس شدن تست‌های مرتبط و بیلد تمیز (`0 Error, 0 Warning`) مطمئن شو.
-2. **اجرای موازی در چت‌های جداگانه (`Parallel Workstreams`):**
-   - کاربر می‌تواند هم‌زمان دو فیچر از **دو دامنهٔ مستقل** (مثلاً `TRS-01` در خزانه و `COM-01` در مشتریان) را در دو نشست پیش ببرد، به شرط آنکه:
-     - فایل‌های مشترک (`DependencyInjection.cs`, `BuiltInModules.cs`, `CURRENT.md`, `FEATURES.md`) را در لحظهٔ ادغام با دقت بخواند و تغییرات نشست دیگر را بازنویسی (Overwrite) نکند (`Non-Destructive Edit`).
-3. **حذف کامل بوروکراسی اسناد چندگانه:**
-   - در سیستم جدید فقط **۲ سطح سند طراحی** داریم:
-     1. تصمیم‌نامهٔ هر هسته: `.agent/blueprint/cores/Core.<Domain>.md` (دائمی برای کل عمر دامنه)
-     2. شناسنامهٔ یکپارچهٔ هر فیچر: `.agent/blueprint/features/<feat>/spec.md` (سبک، یکپارچه، شامل Workflow + قرارداد + طرح UX و تصمیم‌ها)
-   - ساخت فایل‌های قدیمی `application_workflows.md`، `ui_ux_design.md`، `ui_delivery.md`، `domain_rules.md`، `views_spec.md` و `feature_map.md` **منسوخ و ممنوع** است.
+1. **ممنوعیت مطلق اجرای موازی دستورات `dotnet`:**
+   - هرگز دو دستور `dotnet build` یا `dotnet test` را هم‌زمان/موازی اجرا نکن! اجرای هم‌زمان باعث قفل شدن DLLهای مشترک (`Chabokyaar.Application.dll` / `Core.*.dll`) و هدر رفتن زمان می‌شود. همیشه دستورات بیلد/تست را **تک‌به‌تک و ترتیبی** اجرا کن.
+2. **بیلد هدفمند پروژه‌های درگیر:**
+   - در Stage 1: `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj -nologo`
+   - در Stage 3A: `dotnet test tests/Chabokyaar.Application.UnitTests/Chabokyaar.Application.UnitTests.csproj -nologo`
+   - در Stage 3B: `dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj -nologo`
+3. **حفظ سبکی اسناد وضعیت:**
+   - تنها سند طراحی هر فیچر: `.agent/blueprint/features/<feat>/spec.md`.
+   - فایل `.agent/state/CURRENT.md` همیشه **≤ ۳۵ خط** بماند و تاریخچه فقط ۱ خط در `.agent/state/HISTORY.md` ثبت شود.

@@ -5,3 +5,5 @@
 - `2026-12-22` | `CAT-01 & INV-01` | تکمیل `Core.Catalog` و `Core.Inventory`، ساخت کامل Application + InMemory و صفحات کاتالوگ، ثبت گروهی، مدیریت موجودی و انبارگردانی (`UI Sign-Off` برش‌های پایه ثبت شد).
 - `2026-12-23` | `INV-01` | تکمیل Application و UI کاردکس مستقل کالا، سند معکوس انتقال، گزارش ارزش جایگزینی و هشدار کم‌موجودی Hub (۱۰۸ تست سبز، ۱۲۷ قرارداد در رادار).
 - `2026-12-23` | `ARCH-V2` | مهاجرت کامل معماری ایجنت به **Turbo Pipeline v2 (۴ مرحله‌ای)**: ادغام طراحی Workflow+UX در یک `spec.md`، ادغام ساخت و اصلاح هم‌زمان Application+UI در Stage 3، افزودن `UX_DECISION_ENGINE.md` و `ROADMAP.md` و حذف کامل بوروکراسی اسناد قدیمی.
+- `2026-12-24` | `ARCH-V2.1` | ارتقا به **Precision Pipeline v2.1**: هم‌ترازی صفحات پیش از `spec.md`، نمایش اجباری جدول ۱به‌۱ MVVM و موکاپ در چت (Gate 2)، تفکیک ساخت به دو نوبت `Stage 3A` (Application اتمیک + تست) و `Stage 3B` (WPF UI مستقل ۱به‌۱ بدون `*Session` و بدون ارث‌بری ViewModelها) و ممنوعیت بیلد هم‌زمان `dotnet`.
+- `2026-12-24` | `TRS-01` | تأیید Gate 2 و شروع Stage 3A؛ قراردادهای خزانه، InMemory Snapshot و تست‌های Rollback در Application اضافه شد.
