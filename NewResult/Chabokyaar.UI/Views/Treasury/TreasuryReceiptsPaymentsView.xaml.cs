@@ -1,0 +1,2 @@
+using System.Windows; using Chabokyaar.UI.ViewModels.Treasury;
+namespace Chabokyaar.UI.Views.Treasury; public partial class TreasuryReceiptsPaymentsView : System.Windows.Controls.UserControl { public TreasuryReceiptsPaymentsView() => InitializeComponent(); private async void OnLoaded(object sender, RoutedEventArgs e) { if (DataContext is TreasuryReceiptsPaymentsViewModel vm) await vm.ReloadAsync(); } }

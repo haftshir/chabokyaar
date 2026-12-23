@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="Chabokyaar.UI.Views.Treasury.TreasuryPartyPickerModal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components" Title="انتخاب طرف‌حساب" Width="420" SizeToContent="Height" WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}">
+    <StackPanel Margin="24">
+        <comp:FormField Label="جست‌وجوی طرف‌حساب" IsRequired="True">
+            <comp:FormField.Field>
+                <TextBox Style="{StaticResource Input.Text}" />
+            </comp:FormField.Field>
+        </comp:FormField>
+        <ListBox MinHeight="160" />
+        <Button Content="انتخاب" Style="{StaticResource Button.Primary}" MinHeight="40" Margin="0,16,0,0" />
+    </StackPanel>
+</Window>

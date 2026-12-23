@@ -1,0 +1,8 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="Chabokyaar.UI.Views.Treasury.TreasuryEntryDetailsModal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="جزئیات سند خزانه" Width="460" SizeToContent="Height" WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}">
+    <StackPanel Margin="24">
+        <TextBlock Text="جزئیات سند" FontSize="{DynamicResource Font.Size.Xl}" FontWeight="Bold" />
+        <TextBlock Text="ماندهٔ قبل و بعد، منبع، طرف‌حساب و سند حسابداری در این بخش نمایش داده می‌شود." TextWrapping="Wrap" Margin="0,12" />
+        <Button Content="بستن" IsCancel="True" Style="{StaticResource Button.Secondary}" MinHeight="40" />
+    </StackPanel>
+</Window>

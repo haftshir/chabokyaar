@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components" xmlns:beh="clr-namespace:Chabokyaar.UI.Behaviors">
+    <DataTemplate x:Key="CashBoxEditorTemplate">
+        <StackPanel Margin="24">
+            <comp:FormField Label="عنوان صندوق" IsRequired="True">
+                <comp:FormField.Field>
+                    <TextBox Style="{StaticResource Input.Text}" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="مانده افتتاحیه (ریال)" HelpText="رقم با جداکنندهٔ هزارگان نمایش داده می‌شود.">
+                <comp:FormField.Field>
+                    <TextBox Style="{StaticResource Input.Text}" beh:PriceInput.IsEnabled="True" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <Button Content="ذخیره صندوق" Style="{StaticResource Button.Primary}" MinHeight="40" Margin="0,16,0,0" />
+        </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="BankAccountEditorTemplate">
+        <StackPanel Margin="24">
+            <comp:FormField Label="نام بانک" IsRequired="True">
+                <comp:FormField.Field>
+                    <TextBox Style="{StaticResource Input.Text}" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="عنوان حساب" IsRequired="True">
+                <comp:FormField.Field>
+                    <TextBox Style="{StaticResource Input.Text}" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="شماره کارت" IsRequired="True">
+                <comp:FormField.Field>
+                    <TextBox Style="{StaticResource Input.Text}" FlowDirection="LeftToRight" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="مانده افتتاحیه (ریال)">
+                <comp:FormField.Field>
+                    <TextBox Style="{StaticResource Input.Text}" beh:PriceInput.IsEnabled="True" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <Button Content="ذخیره حساب بانکی" Style="{StaticResource Button.Primary}" MinHeight="40" Margin="0,16,0,0" />
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>
