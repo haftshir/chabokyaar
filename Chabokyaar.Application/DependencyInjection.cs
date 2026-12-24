@@ -102,6 +102,7 @@ public static class DependencyInjection
         services.AddTransient<IQueryHandler<GetTreasuryEntryDetailsQuery, TreasuryResult<TreasuryEntryDetailsDto>>, TreasuryQueryHandlers>();
         services.AddTransient<IQueryHandler<GetTreasuryTransferHistoryQuery, TreasuryResult<PagedResult<TreasuryTransferRowDto>>>, TreasuryQueryHandlers>();
         services.AddTransient<IQueryHandler<GetTreasuryReceiptsPaymentsQuery, TreasuryResult<PagedResult<TreasuryReceiptPaymentRowDto>>>, TreasuryQueryHandlers>();
+        services.AddTransient<IQueryHandler<GetTreasuryPartiesQuery, TreasuryResult<IReadOnlyList<TreasuryPartyDto>>>, TreasuryQueryHandlers>();
         services.AddSingleton<PlatformWorkflowGate>();
         services.AddTransient<StartupService>();
         services.AddTransient<ICommandHandler<InitializePlatformCommand, InitializationResult>, InitializePlatformCommandHandler>();

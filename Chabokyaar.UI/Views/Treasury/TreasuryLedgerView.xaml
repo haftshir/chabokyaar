@@ -32,6 +32,8 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="تاریخ" Binding="{Binding Date}" />
                         <DataGridTextColumn Header="نوع" Binding="{Binding Kind}" />
+                        <DataGridTextColumn Header="منبع" Binding="{Binding SourceName}" />
+                        <DataGridTextColumn Header="طرف‌حساب" Binding="{Binding PartyName}" />
                         <DataGridTextColumn Header="شرح" Binding="{Binding Description}" />
                         <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount}" ElementStyle="{StaticResource Text.TabularNumber}" />
                         <DataGridTemplateColumn Header="عملیات">

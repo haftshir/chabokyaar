@@ -9,10 +9,16 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <DockPanel>
-            <TextBlock Text="منابع خزانه" FontSize="{DynamicResource Font.Size.Xl}" FontWeight="Bold" />
-            <Button DockPanel.Dock="Left" Content="تلاش مجدد" Command="{Binding ReloadCommand}" Style="{StaticResource Button.Primary}" MinHeight="40" />
-        </DockPanel>
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Button Command="{Binding OpenPaymentGatewayCommand}" Style="{StaticResource Button.Icon}" ToolTip="افزودن درگاه"><Path Data="{DynamicResource Icon.Plus}" /></Button>
+                    <Button Command="{Binding OpenPosTerminalCommand}" Style="{StaticResource Button.Icon}" ToolTip="افزودن کارت‌خوان"><Path Data="{DynamicResource Icon.Plus}" /></Button>
+                    <Button Command="{Binding OpenBankAccountCommand}" Style="{StaticResource Button.Icon}" ToolTip="افزودن حساب بانکی"><Path Data="{DynamicResource Icon.Plus}" /></Button>
+                    <Button Command="{Binding OpenCashBoxCommand}" Style="{StaticResource Button.Primary}" MinHeight="40"><Path Data="{DynamicResource Icon.Plus}" Width="16" Height="16" /></Button>
+                    <Button Command="{Binding ReloadCommand}" Style="{StaticResource Button.Icon}" ToolTip="تازه‌سازی"><Path Data="{DynamicResource Icon.Refresh}" /></Button>
+                </StackPanel>
+                <TextBlock Text="منابع خزانه" FontSize="{DynamicResource Font.Size.Xl}" FontWeight="Bold" />
+            </DockPanel>
         <WrapPanel Grid.Row="1" Margin="0,16">
             <comp:FormField Label="جست‌وجو" Margin="4">
                 <comp:FormField.Field>
@@ -29,7 +35,7 @@
                 <TextBlock Text="{Binding Error.ActionHint}" />
                 <Button Content="تلاش مجدد" Command="{Binding ReloadCommand}" Style="{StaticResource Button.Secondary}" MinHeight="40" />
             </StackPanel>
-            <comp:EmptyStateView Title="منبعی یافت نشد" Message="فیلتر را تغییر دهید یا یک منبع جدید بسازید." Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    <comp:EmptyStateView Title="منبعی یافت نشد" Message="اولین صندوق را تعریف کنید." ActionLabel="تعریف صندوق" Action="{Binding OpenCashBoxCommand}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
             <Border Style="{StaticResource GridHost}" Visibility="{Binding Loaded, Converter={StaticResource BoolToVis}}">
                 <DataGrid Style="{StaticResource GridBase}" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True">
                     <DataGrid.Columns>

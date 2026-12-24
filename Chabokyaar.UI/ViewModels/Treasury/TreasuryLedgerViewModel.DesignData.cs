@@ -1,2 +1,3 @@
 namespace Chabokyaar.UI.ViewModels.Treasury;
-public partial class TreasuryLedgerViewModel { }
+using Chabokyaar.Application.Modules.Treasury.DTOs;
+public partial class TreasuryLedgerViewModel { partial void LoadDesignData() { Rows = [new(new(Guid.NewGuid(), TreasuryEntryKind.Receipt, Guid.NewGuid(), null, Guid.NewGuid(), 20_000_000, DateTimeOffset.Now, 25_000_000, null, Guid.NewGuid(), false, null, "دریافت فروش", "صندوق اصلی", null, "فروشگاه مرکزی")), new(new(Guid.NewGuid(), TreasuryEntryKind.Payment, Guid.NewGuid(), null, Guid.NewGuid(), 10_000_000, DateTimeOffset.Now.AddDays(-1), 15_000_000, null, Guid.NewGuid(), false, null, "خرید مواد اولیه", "حساب جاری ملت", null, "تأمین‌کننده عطرستان"))]; Loaded = true; } }

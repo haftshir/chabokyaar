@@ -1,31 +1,10 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
 <Window x:Class="Chabokyaar.UI.Views.Treasury.BankAccountEditorModal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components" xmlns:beh="clr-namespace:Chabokyaar.UI.Behaviors" Title="تعریف حساب بانکی" Width="460" SizeToContent="Height" WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}">
     <StackPanel Margin="24">
-        <comp:FormField Label="نام بانک" IsRequired="True">
-            <comp:FormField.Field>
-                <TextBox Style="{StaticResource Input.Text}" />
-            </comp:FormField.Field>
-        </comp:FormField>
-        <comp:FormField Label="عنوان حساب" IsRequired="True">
-            <comp:FormField.Field>
-                <TextBox Style="{StaticResource Input.Text}" />
-            </comp:FormField.Field>
-        </comp:FormField>
-        <comp:FormField Label="شماره کارت" IsRequired="True">
-            <comp:FormField.Field>
-                <TextBox Style="{StaticResource Input.Text}" FlowDirection="LeftToRight" />
-            </comp:FormField.Field>
-        </comp:FormField>
-        <comp:FormField Label="شماره شبا">
-            <comp:FormField.Field>
-                <TextBox Style="{StaticResource Input.Text}" FlowDirection="LeftToRight" />
-            </comp:FormField.Field>
-        </comp:FormField>
-        <comp:FormField Label="مانده افتتاحیه (ریال)">
-            <comp:FormField.Field>
-                <TextBox Style="{StaticResource Input.Text}" beh:PriceInput.IsEnabled="True" />
-            </comp:FormField.Field>
-        </comp:FormField>
-        <Button Content="ذخیره حساب بانکی" Style="{StaticResource Button.Primary}" MinHeight="40" Margin="0,16,0,0" />
+        <comp:FormField Label="نام بانک" IsRequired="True" ErrorText="{Binding ValidationMessage}"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding BankName, UpdateSourceTrigger=PropertyChanged}" /></comp:FormField.Field></comp:FormField>
+        <comp:FormField Label="عنوان حساب" IsRequired="True"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" /></comp:FormField.Field></comp:FormField>
+        <comp:FormField Label="شماره کارت" IsRequired="True"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" FlowDirection="LeftToRight" Text="{Binding CardNumber, UpdateSourceTrigger=PropertyChanged}" /></comp:FormField.Field></comp:FormField>
+        <comp:FormField Label="شبا"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" FlowDirection="LeftToRight" Text="{Binding Iban, UpdateSourceTrigger=PropertyChanged}" /></comp:FormField.Field></comp:FormField>
+        <comp:FormField Label="مانده افتتاحیه (ریال)"><comp:FormField.Field><TextBox Style="{StaticResource Input.Text}" beh:PriceInput.IsEnabled="True" Text="{Binding OpeningBalance, UpdateSourceTrigger=PropertyChanged}" /></comp:FormField.Field></comp:FormField>
+        <Button Content="ذخیره" Command="{Binding SaveCommand}" Style="{StaticResource Button.Primary}" MinHeight="40" Margin="0,16,0,0" />
     </StackPanel>
 </Window>

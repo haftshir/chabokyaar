@@ -42,7 +42,10 @@ public sealed record TreasuryLedgerRowDto(
     Guid? JournalEntryId,
     bool IsReversal,
     Guid? OriginalEntryId,
-    string Description);
+    string Description,
+    string? SourceResourceTitle = null,
+    string? TargetResourceTitle = null,
+    string? PartyName = null);
 
 public sealed record TreasuryEntryDetailsDto(
     TreasuryLedgerRowDto Entry,
@@ -56,7 +59,10 @@ public sealed record TreasuryTransferRowDto(
     decimal AmountRials,
     Guid PartyId,
     DateTimeOffset OccurredOnUtc,
-    Guid? JournalEntryId);
+    Guid? JournalEntryId,
+    string SourceResourceTitle = "",
+    string TargetResourceTitle = "",
+    string PartyName = "");
 
 public sealed record TreasuryReceiptPaymentRowDto(
     Guid Id,
@@ -66,7 +72,11 @@ public sealed record TreasuryReceiptPaymentRowDto(
     decimal AmountRials,
     Guid? ReferenceDocumentId,
     DateTimeOffset OccurredOnUtc,
-    Guid? JournalEntryId);
+    Guid? JournalEntryId,
+    string ResourceTitle = "",
+    string PartyName = "");
+
+public sealed record TreasuryPartyDto(Guid Id, string Name);
 
 public sealed record TreasuryPosTerminalInputDto(string Title, string TerminalNumber, Guid BankAccountId, bool IsDefault = false);
 

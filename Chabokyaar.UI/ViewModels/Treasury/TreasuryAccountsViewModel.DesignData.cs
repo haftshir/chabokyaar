@@ -1,2 +1,3 @@
 namespace Chabokyaar.UI.ViewModels.Treasury;
-public partial class TreasuryAccountsViewModel { }
+using Chabokyaar.Application.Modules.Treasury.DTOs;
+public partial class TreasuryAccountsViewModel { partial void LoadDesignData() { Rows = [new(new(Guid.NewGuid(), TreasuryResourceKind.CashBox, "صندوق اصلی", null, null, null, null, 25_000_000, Guid.NewGuid(), true, true, null)), new(new(Guid.NewGuid(), TreasuryResourceKind.BankAccount, "حساب جاری ملت", "ملت", null, null, null, 100_000_000, Guid.NewGuid(), true, false, null)), new(new(Guid.NewGuid(), TreasuryResourceKind.PosTerminal, "کارت‌خوان فروشگاه", null, null, null, null, 0, Guid.NewGuid(), true, true, null))]; Loaded = true; } }

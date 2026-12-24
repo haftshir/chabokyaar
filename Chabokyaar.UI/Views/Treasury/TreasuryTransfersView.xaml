@@ -10,8 +10,8 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         <DockPanel>
-            <TextBlock Text="انتقال وجه" FontSize="{DynamicResource Font.Size.Xl}" FontWeight="Bold" />
-            <Button DockPanel.Dock="Left" Content="تلاش مجدد" Command="{Binding ReloadCommand}" Style="{StaticResource Button.Primary}" MinHeight="40" />
+                <TextBlock Text="انتقال وجه" FontSize="{DynamicResource Font.Size.Xl}" FontWeight="Bold" />
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal"><Button Command="{Binding OpenTransferCommand}" Style="{StaticResource Button.Primary}" MinHeight="40"><Path Data="{DynamicResource Icon.Plus}" Width="16" Height="16" /></Button><Button Command="{Binding ReloadCommand}" Style="{StaticResource Button.Icon}" ToolTip="تازه‌سازی"><Path Data="{DynamicResource Icon.Refresh}" /></Button></StackPanel>
         </DockPanel>
         <TextBlock Grid.Row="1" Text="انتقال جدید از طریق Modal اختصاصی انجام می‌شود؛ کارمزد ندارد." Margin="4,16" Foreground="{DynamicResource Text2}" />
         <StackPanel Grid.Row="2">
@@ -21,13 +21,14 @@
                 <TextBlock Text="{Binding Error.Why}" />
                 <TextBlock Text="{Binding Error.ActionHint}" />
             </StackPanel>
-            <comp:EmptyStateView Title="انتقالی ثبت نشده است" Message="اولین انتقال وجه را از دکمهٔ انتقال جدید ثبت کنید." Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
+                    <comp:EmptyStateView Title="انتقالی ثبت نشده است" Message="اولین انتقال وجه را ثبت کنید." ActionLabel="انتقال جدید" Action="{Binding OpenTransferCommand}" Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" />
             <Border Style="{StaticResource GridHost}" Visibility="{Binding Loaded, Converter={StaticResource BoolToVis}}">
                 <DataGrid Style="{StaticResource GridBase}" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="تاریخ" Binding="{Binding Date}" />
-                        <DataGridTextColumn Header="مبدأ" Binding="{Binding SourceId}" />
-                        <DataGridTextColumn Header="مقصد" Binding="{Binding TargetId}" />
+                        <DataGridTextColumn Header="مبدأ" Binding="{Binding SourceName}" />
+                        <DataGridTextColumn Header="مقصد" Binding="{Binding TargetName}" />
+                        <DataGridTextColumn Header="طرف‌حساب" Binding="{Binding PartyName}" />
                         <DataGridTextColumn Header="مبلغ" Binding="{Binding Amount}" ElementStyle="{StaticResource Text.TabularNumber}" />
                     </DataGrid.Columns>
                 </DataGrid>

@@ -51,13 +51,22 @@ public sealed class InMemoryTreasuryRepository : ITreasuryRepository
 
 public sealed class InMemoryTreasuryPartyPort : ITreasuryPartyPort
 {
-    private readonly ImmutableHashSet<Guid> _parties =
-        [Guid.Parse("11111111-1111-1111-1111-111111111111"), Guid.Parse("22222222-2222-2222-2222-222222222222")];
+    private readonly IReadOnlyList<TreasuryPartyDto> _parties =
+    [
+        new(Guid.Parse("11111111-1111-1111-1111-111111111111"), "فروشگاه مرکزی"),
+        new(Guid.Parse("22222222-2222-2222-2222-222222222222"), "تأمین‌کننده عطرستان")
+    ];
 
     public Task<bool> ExistsAsync(Guid partyId, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        return Task.FromResult(partyId != Guid.Empty && _parties.Contains(partyId));
+        return Task.FromResult(partyId != Guid.Empty && _parties.Any(item => item.Id == partyId));
+    }
+
+    public Task<IReadOnlyList<TreasuryPartyDto>> GetAllAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        return Task.FromResult(_parties);
     }
 }
 

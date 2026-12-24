@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (30 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (31 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -39,6 +39,7 @@
 | `GetTreasuryEntryDetailsQuery` | `(Guid EntryId)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
 | `GetTreasuryTransferHistoryQuery` | `(int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
 | `GetTreasuryReceiptsPaymentsQuery` | `( TreasuryEntryKind? Kind = null, Guid? ResourceId = null, Guid? PartyId = null, DateTimeOffset? From = null, DateTimeOffset? To = null, int PageNumber = 1, int PageSize = 25)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
+| `GetTreasuryPartiesQuery` | `(record properties)` | `—` | `Modules/Treasury/Queries/TreasuryQueries.cs` |
 
 ---
 
@@ -85,7 +86,7 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (80 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (81 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -159,10 +160,11 @@
 | `FinancialOnboardingResult<T>` | `(T? Value, ImmutableArray<AppError> Errors)` | `—` | `Modules/Treasury/DTOs/FinancialOnboardingDtos.cs` |
 | `TreasuryResourceDto` | `( Guid Id, TreasuryResourceKind Kind, string Title, string? BankName, string? CardNumber, string? AccountNumber, string? Iban, decimal BalanceRials, Guid LedgerAccountId, bool IsActive, bool IsDefault, Guid? BankAccountId)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
 | `TreasuryDashboardDto` | `( decimal TotalBalanceRials, ImmutableArray<TreasuryResourceDto> Resources, ImmutableArray<TreasuryLedgerRowDto> RecentEntries)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
-| `TreasuryLedgerRowDto` | `( Guid Id, TreasuryEntryKind Kind, Guid? SourceResourceId, Guid? TargetResourceId, Guid PartyId, decimal AmountRials, DateTimeOffset OccurredOnUtc, decimal? BalanceAfterSourceRials, decimal? BalanceAfterTargetRials, Guid? JournalEntryId, bool IsReversal, Guid? OriginalEntryId, string Description)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryLedgerRowDto` | `( Guid Id, TreasuryEntryKind Kind, Guid? SourceResourceId, Guid? TargetResourceId, Guid PartyId, decimal AmountRials, DateTimeOffset OccurredOnUtc, decimal? BalanceAfterSourceRials, decimal? BalanceAfterTargetRials, Guid? JournalEntryId, bool IsReversal, Guid? OriginalEntryId, string Description, string? SourceResourceTitle = null, string? TargetResourceTitle = null, string? PartyName = null)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
 | `TreasuryEntryDetailsDto` | `( TreasuryLedgerRowDto Entry, TreasuryResourceDto? Source, TreasuryResourceDto? Target)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
-| `TreasuryTransferRowDto` | `( Guid Id, Guid SourceResourceId, Guid TargetResourceId, decimal AmountRials, Guid PartyId, DateTimeOffset OccurredOnUtc, Guid? JournalEntryId)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
-| `TreasuryReceiptPaymentRowDto` | `( Guid Id, TreasuryEntryKind Kind, Guid ResourceId, Guid PartyId, decimal AmountRials, Guid? ReferenceDocumentId, DateTimeOffset OccurredOnUtc, Guid? JournalEntryId)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryTransferRowDto` | `( Guid Id, Guid SourceResourceId, Guid TargetResourceId, decimal AmountRials, Guid PartyId, DateTimeOffset OccurredOnUtc, Guid? JournalEntryId, string SourceResourceTitle = "", string TargetResourceTitle = "", string PartyName = "")` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryReceiptPaymentRowDto` | `( Guid Id, TreasuryEntryKind Kind, Guid ResourceId, Guid PartyId, decimal AmountRials, Guid? ReferenceDocumentId, DateTimeOffset OccurredOnUtc, Guid? JournalEntryId, string ResourceTitle = "", string PartyName = "")` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryPartyDto` | `(Guid Id, string Name)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
 | `TreasuryPosTerminalInputDto` | `(string Title, string TerminalNumber, Guid BankAccountId, bool IsDefault = false)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
 | `TreasuryPaymentGatewayInputDto` | `(string Title, string GatewayCode, Guid BankAccountId)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
 | `CreateTreasuryTransferInputDto` | `( Guid SourceResourceId, Guid TargetResourceId, decimal AmountRials, Guid PartyId, string Description = "")` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |

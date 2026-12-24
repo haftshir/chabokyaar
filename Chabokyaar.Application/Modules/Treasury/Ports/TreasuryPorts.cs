@@ -67,4 +67,5 @@ public interface ITreasuryAccountingPort
 public interface ITreasuryPartyPort
 {
     Task<bool> ExistsAsync(Guid partyId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<TreasuryPartyDto>> GetAllAsync(CancellationToken cancellationToken = default);
 }

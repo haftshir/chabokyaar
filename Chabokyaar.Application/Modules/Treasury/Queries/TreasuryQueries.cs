@@ -21,3 +21,4 @@ public sealed record GetTreasuryReceiptsPaymentsQuery(
     DateTimeOffset? To = null,
     int PageNumber = 1,
     int PageSize = 25);
+public sealed record GetTreasuryPartiesQuery;

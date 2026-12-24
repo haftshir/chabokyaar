@@ -6,19 +6,20 @@ using Chabokyaar.Application.Modules.Treasury.Ports;
 
 namespace Chabokyaar.Application.Modules.Treasury.Queries;
 
-public sealed class TreasuryQueryHandlers(ITreasuryRepository repository) :
+public sealed class TreasuryQueryHandlers(ITreasuryRepository repository, ITreasuryPartyPort parties) :
     IQueryHandler<GetTreasuryDashboardQuery, TreasuryResult<TreasuryDashboardDto>>,
     IQueryHandler<GetTreasuryAccountsQuery, TreasuryResult<PagedResult<TreasuryResourceDto>>>,
     IQueryHandler<GetTreasuryLedgerQuery, TreasuryResult<PagedResult<TreasuryLedgerRowDto>>>,
     IQueryHandler<GetTreasuryEntryDetailsQuery, TreasuryResult<TreasuryEntryDetailsDto>>,
     IQueryHandler<GetTreasuryTransferHistoryQuery, TreasuryResult<PagedResult<TreasuryTransferRowDto>>>,
-    IQueryHandler<GetTreasuryReceiptsPaymentsQuery, TreasuryResult<PagedResult<TreasuryReceiptPaymentRowDto>>>
+    IQueryHandler<GetTreasuryReceiptsPaymentsQuery, TreasuryResult<PagedResult<TreasuryReceiptPaymentRowDto>>>,
+    IQueryHandler<GetTreasuryPartiesQuery, TreasuryResult<IReadOnlyList<TreasuryPartyDto>>>
 {
     public async Task<TreasuryResult<TreasuryDashboardDto>> HandleAsync(GetTreasuryDashboardQuery query, CancellationToken cancellationToken = default)
     {
         var state = await repository.ReadAsync(cancellationToken);
         var resources = state.Resources.Values.Select(ToDto).ToImmutableArray();
-        var entries = state.LedgerEntries.OrderByDescending(item => item.OccurredOnUtc).Take(10).Select(ToDto).ToImmutableArray();
+        var entries = state.LedgerEntries.OrderByDescending(item => item.OccurredOnUtc).Take(10).Select(item => ToDto(item)).ToImmutableArray();
         return TreasuryResult<TreasuryDashboardDto>.Success(new(resources.Where(item => item.Kind is TreasuryResourceKind.CashBox or TreasuryResourceKind.BankAccount).Sum(item => item.BalanceRials), resources, entries));
     }
 
@@ -35,11 +36,12 @@ public sealed class TreasuryQueryHandlers(ITreasuryRepository repository) :
     public async Task<TreasuryResult<PagedResult<TreasuryLedgerRowDto>>> HandleAsync(GetTreasuryLedgerQuery query, CancellationToken cancellationToken = default)
     {
         var state = await repository.ReadAsync(cancellationToken);
+        var partyNames = (await parties.GetAllAsync(cancellationToken)).ToDictionary(item => item.Id, item => item.Name);
         var filtered = state.LedgerEntries.Where(item => !query.ResourceId.HasValue || item.SourceResourceId == query.ResourceId || item.TargetResourceId == query.ResourceId)
             .Where(item => !query.From.HasValue || item.OccurredOnUtc >= query.From).Where(item => !query.To.HasValue || item.OccurredOnUtc <= query.To)
             .Where(item => string.IsNullOrWhiteSpace(query.SearchTerm) || item.Description.Contains(query.SearchTerm, StringComparison.OrdinalIgnoreCase));
         var ordered = filtered.OrderByDescending(item => item.OccurredOnUtc).ToArray();
-        var page = ordered.Skip(Math.Max(0, query.PageNumber - 1) * query.PageSize).Take(query.PageSize).Select(ToDto).ToArray();
+        var page = ordered.Skip(Math.Max(0, query.PageNumber - 1) * query.PageSize).Take(query.PageSize).Select(item => ToDto(item, state.Resources, partyNames)).ToArray();
         return TreasuryResult<PagedResult<TreasuryLedgerRowDto>>.Success(new(page, ordered.Length, query.PageNumber, query.PageSize));
     }
 
@@ -55,7 +57,10 @@ public sealed class TreasuryQueryHandlers(ITreasuryRepository repository) :
     {
         var state = await repository.ReadAsync(cancellationToken);
         var all = state.LedgerEntries.Where(item => item.Kind == TreasuryEntryKind.Transfer).OrderByDescending(item => item.OccurredOnUtc).ToArray();
-        var page = all.Skip(Math.Max(0, query.PageNumber - 1) * query.PageSize).Take(query.PageSize).Select(item => new TreasuryTransferRowDto(item.Id, item.SourceResourceId!.Value, item.TargetResourceId!.Value, item.AmountRials, item.PartyId, item.OccurredOnUtc, item.JournalEntryId)).ToArray();
+        var resources = state.Resources;
+        var partyNames = (await parties.GetAllAsync(cancellationToken)).ToDictionary(item => item.Id, item => item.Name);
+        var page = all.Skip(Math.Max(0, query.PageNumber - 1) * query.PageSize).Take(query.PageSize).Select(item => new TreasuryTransferRowDto(item.Id, item.SourceResourceId!.Value, item.TargetResourceId!.Value, item.AmountRials, item.PartyId, item.OccurredOnUtc, item.JournalEntryId,
+            resources[item.SourceResourceId!.Value].Title, resources[item.TargetResourceId!.Value].Title, partyNames.GetValueOrDefault(item.PartyId, "طرف‌حساب نامشخص"))).ToArray();
         return TreasuryResult<PagedResult<TreasuryTransferRowDto>>.Success(new(page, all.Length, query.PageNumber, query.PageSize));
     }
 
@@ -66,11 +71,17 @@ public sealed class TreasuryQueryHandlers(ITreasuryRepository repository) :
             .Where(item => !query.Kind.HasValue || item.Kind == query.Kind).Where(item => !query.ResourceId.HasValue || item.SourceResourceId == query.ResourceId || item.TargetResourceId == query.ResourceId)
             .Where(item => !query.PartyId.HasValue || item.PartyId == query.PartyId).Where(item => !query.From.HasValue || item.OccurredOnUtc >= query.From).Where(item => !query.To.HasValue || item.OccurredOnUtc <= query.To)
             .OrderByDescending(item => item.OccurredOnUtc).ToArray();
-        var page = all.Skip(Math.Max(0, query.PageNumber - 1) * query.PageSize).Take(query.PageSize).Select(item => new TreasuryReceiptPaymentRowDto(item.Id, item.Kind, (item.SourceResourceId ?? item.TargetResourceId)!.Value, item.PartyId, item.AmountRials, item.ReferenceDocumentId, item.OccurredOnUtc, item.JournalEntryId)).ToArray();
+        var partyNames = (await parties.GetAllAsync(cancellationToken)).ToDictionary(item => item.Id, item => item.Name);
+        var page = all.Skip(Math.Max(0, query.PageNumber - 1) * query.PageSize).Take(query.PageSize).Select(item => new TreasuryReceiptPaymentRowDto(item.Id, item.Kind, (item.SourceResourceId ?? item.TargetResourceId)!.Value, item.PartyId, item.AmountRials, item.ReferenceDocumentId, item.OccurredOnUtc, item.JournalEntryId,
+            state.Resources[(item.SourceResourceId ?? item.TargetResourceId)!.Value].Title, partyNames.GetValueOrDefault(item.PartyId, "طرف‌حساب نامشخص"))).ToArray();
         return TreasuryResult<PagedResult<TreasuryReceiptPaymentRowDto>>.Success(new(page, all.Length, query.PageNumber, query.PageSize));
     }
 
     private static TreasuryResourceDto? Find(TreasuryState state, Guid? id) => id.HasValue && state.Resources.TryGetValue(id.Value, out var resource) ? ToDto(resource) : null;
     private static TreasuryResourceDto ToDto(TreasuryResourceSnapshot item) => new(item.Id, item.Kind, item.Title, item.BankName, item.CardNumber, item.AccountNumber, item.Iban, item.BalanceRials, item.LedgerAccountId, item.IsActive, item.IsDefault, item.BankAccountId);
-    private static TreasuryLedgerRowDto ToDto(TreasuryLedgerEntrySnapshot item) => new(item.Id, item.Kind, item.SourceResourceId, item.TargetResourceId, item.PartyId, item.AmountRials, item.OccurredOnUtc, item.BalanceAfterSourceRials, item.BalanceAfterTargetRials, item.JournalEntryId, item.IsReversal, item.OriginalEntryId, item.Description);
+    public async Task<TreasuryResult<IReadOnlyList<TreasuryPartyDto>>> HandleAsync(GetTreasuryPartiesQuery query, CancellationToken cancellationToken = default) => TreasuryResult<IReadOnlyList<TreasuryPartyDto>>.Success(await parties.GetAllAsync(cancellationToken));
+    private static TreasuryLedgerRowDto ToDto(TreasuryLedgerEntrySnapshot item, IReadOnlyDictionary<Guid, TreasuryResourceSnapshot>? resources = null, IReadOnlyDictionary<Guid, string>? partyNames = null) => new(item.Id, item.Kind, item.SourceResourceId, item.TargetResourceId, item.PartyId, item.AmountRials, item.OccurredOnUtc, item.BalanceAfterSourceRials, item.BalanceAfterTargetRials, item.JournalEntryId, item.IsReversal, item.OriginalEntryId, item.Description,
+        item.SourceResourceId.HasValue && resources?.TryGetValue(item.SourceResourceId.Value, out var source) == true ? source.Title : null,
+        item.TargetResourceId.HasValue && resources?.TryGetValue(item.TargetResourceId.Value, out var target) == true ? target.Title : null,
+        partyNames?.GetValueOrDefault(item.PartyId));
 }

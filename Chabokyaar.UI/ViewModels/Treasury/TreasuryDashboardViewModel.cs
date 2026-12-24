@@ -4,6 +4,8 @@ using Chabokyaar.Application.Modules.Treasury.Queries;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;
 using CommunityToolkit.Mvvm.Input;
+using System.ComponentModel;
+using System.Windows;
 
 namespace Chabokyaar.UI.ViewModels.Treasury;
 
@@ -15,7 +17,7 @@ public partial class TreasuryDashboardViewModel : PageViewModelBase
     public string TotalBalance => Dashboard is null ? "۰" : TreasuryUiFormatting.Money(Dashboard.TotalBalanceRials) + " ریال";
     public IReadOnlyList<TreasuryResourceRow> Resources => Dashboard?.Resources.Select(x => new TreasuryResourceRow(x)).ToArray() ?? [];
     public IReadOnlyList<TreasuryEntryRow> RecentEntries => Dashboard?.RecentEntries.Select(x => new TreasuryEntryRow(x)).ToArray() ?? [];
-    public TreasuryDashboardViewModel() { Loaded = true; IsEmpty = true; }
+    public TreasuryDashboardViewModel() { if (DesignerProperties.GetIsInDesignMode(new DependencyObject())) LoadDesignData(); }
     public TreasuryDashboardViewModel(IQueryHandler<GetTreasuryDashboardQuery, TreasuryResult<TreasuryDashboardDto>> query, IToastService toast) { _query = query; _toast = toast; }
     [RelayCommand] public Task ReloadAsync() => RunSafeAsync(async token =>
     {
@@ -27,6 +29,7 @@ public partial class TreasuryDashboardViewModel : PageViewModelBase
         IsEmpty = Dashboard.Resources.Length == 0;
     }, "خواندن داشبورد خزانه ناموفق بود.", "دوباره تلاش کنید.");
     [RelayCommand] private void EmptyAction() => _toast?.Show("ابتدا یک منبع خزانه تعریف کنید.");
+    partial void LoadDesignData();
 }
 
 public sealed record TreasuryResourceRow(TreasuryResourceDto Source)
@@ -42,4 +45,7 @@ public sealed record TreasuryEntryRow(TreasuryLedgerRowDto Source)
     public string Kind => TreasuryUiFormatting.Kind(Source.Kind);
     public string Amount => TreasuryUiFormatting.Money(Source.AmountRials);
     public string Description => Source.Description;
+    public string SourceName => Source.SourceResourceTitle ?? "—";
+    public string TargetName => Source.TargetResourceTitle ?? "—";
+    public string PartyName => Source.PartyName ?? "—";
 }
