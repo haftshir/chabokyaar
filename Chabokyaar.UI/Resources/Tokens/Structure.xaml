@@ -27,6 +27,10 @@
     <sys:Double x:Key="Control.Height.Input">40</sys:Double>
     <sys:Double x:Key="Interaction.Modal.Width">520</sys:Double>
     <sys:Double x:Key="Interaction.Drawer.Width">480</sys:Double>
+    <sys:Double x:Key="Metric.MinWidth">120</sys:Double>
+    <sys:Double x:Key="Skeleton.CardHeight">104</sys:Double>
+    <sys:Double x:Key="Lookup.ListMaxHeight">240</sys:Double>
+    <Thickness x:Key="Space.FieldGap">0,4,0,0</Thickness>
 
     <sys:Double x:Key="Sidebar.Width.Collapsed">68</sys:Double>
     <sys:Double x:Key="Sidebar.Width.Expanded">248</sys:Double>

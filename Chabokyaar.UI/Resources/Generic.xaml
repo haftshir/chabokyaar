@@ -23,5 +23,8 @@
         <ResourceDictionary Source="Styles/DataGrid.xaml" />
         <ResourceDictionary Source="Styles/Effects.xaml" />
         <ResourceDictionary Source="Styles/Numbers.xaml" />
+        <ResourceDictionary Source="Styles/ChabokDisplay.xaml" />
+        <ResourceDictionary Source="Styles/ChabokInputs.xaml" />
+        <ResourceDictionary Source="Styles/ChabokNavigation.xaml" />
     </ResourceDictionary.MergedDictionaries>
 </ResourceDictionary>

@@ -62,11 +62,17 @@ public abstract partial class PagedPageViewModelBase<TItem> : PageViewModelBase,
 
     private bool CanGoPrevious() => !IsBusy && HasPreviousPage;
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanGoPrevious))]
+    private Task FirstPageAsync() => LoadAsync(_request with { PageNumber = 1 });
+
+    [RelayCommand(CanExecute = nameof(CanGoNext))]
+    private Task LastPageAsync() => LoadAsync(_request with { PageNumber = TotalPages });
+
+    private bool CanChangePageSize(int pageSize) => !IsBusy && pageSize > 0 && pageSize != PageSize;
+
+    [RelayCommand(CanExecute = nameof(CanChangePageSize))]
     private Task ChangePageSizeAsync(int pageSize)
-        => pageSize > 0 && pageSize != PageSize
-            ? LoadAsync(_request with { PageNumber = 1, PageSize = pageSize })
-            : Task.CompletedTask;
+        => LoadAsync(_request with { PageNumber = 1, PageSize = pageSize });
 
     protected void SubscribeSmartRefresh<TEvent>(IModuleEventBus events, Func<TEvent, bool>? matches = null)
         where TEvent : class
@@ -137,8 +143,11 @@ public abstract partial class PagedPageViewModelBase<TItem> : PageViewModelBase,
 
     private void UpdatePagerCommands()
     {
+        FirstPageCommand.NotifyCanExecuteChanged();
         NextPageCommand.NotifyCanExecuteChanged();
         PreviousPageCommand.NotifyCanExecuteChanged();
+        LastPageCommand.NotifyCanExecuteChanged();
+        ChangePageSizeCommand.NotifyCanExecuteChanged();
     }
 
     public override void Dispose()

@@ -393,4 +393,11 @@
         </Setter>
     </Style>
 
+
+    <Style x:Key="ChabokUI.NumericEditor" TargetType="TextBox" BasedOn="{StaticResource Input.Text}">
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+        <Setter Property="TextAlignment" Value="Right" />
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+        <Setter Property="Typography.NumeralStyle" Value="Lining" />
+    </Style>
 </ResourceDictionary>

@@ -152,4 +152,8 @@
     <Style x:Key="Button.Subtle"
            TargetType="Button"
            BasedOn="{StaticResource Button.Ghost}" />
+
+    <Style x:Key="ChabokUI.PagerButton" TargetType="Button" BasedOn="{StaticResource Button.Secondary.Small}">
+        <Setter Property="Margin" Value="{DynamicResource Space.Inline}" />
+    </Style>
 </ResourceDictionary>

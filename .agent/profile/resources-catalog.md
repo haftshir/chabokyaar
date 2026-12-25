@@ -87,7 +87,7 @@
 
 ---
 
-## ۴. توکن‌های ساختار، فاصله، اندازه و سایه (31 کلید)
+## ۴. توکن‌های ساختار، فاصله، اندازه و سایه (35 کلید)
 
 | کلید (`x:Key`) | نوع | مقدار | یادداشت |
 |---|---|---|---|
@@ -111,6 +111,10 @@
 | `Control.Height.Input` | `sys:Double` | `40` | حداقل هدف کلیکی قانون فیتس |
 | `Interaction.Modal.Width` | `sys:Double` | `520` | توکن ساختاری شبکهٔ فضایی |
 | `Interaction.Drawer.Width` | `sys:Double` | `480` | توکن ساختاری شبکهٔ فضایی |
+| `Metric.MinWidth` | `sys:Double` | `120` | توکن ساختاری شبکهٔ فضایی |
+| `Skeleton.CardHeight` | `sys:Double` | `104` | توکن ساختاری شبکهٔ فضایی |
+| `Lookup.ListMaxHeight` | `sys:Double` | `240` | توکن ساختاری شبکهٔ فضایی |
+| `Space.FieldGap` | `Thickness` | `0,4,0,0` | توکن ساختاری شبکهٔ فضایی |
 | `Sidebar.Width.Collapsed` | `sys:Double` | `68` | توکن ساختاری شبکهٔ فضایی |
 | `Sidebar.Width.Expanded` | `sys:Double` | `248` | توکن ساختاری شبکهٔ فضایی |
 | `Sidebar.IconSize` | `sys:Double` | `40` | توکن ساختاری شبکهٔ فضایی |
@@ -125,7 +129,7 @@
 
 ---
 
-## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (66 کلید در `Resources/Styles/`)
+## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (77 کلید در `Resources/Styles/`)
 
 | کلید (`x:Key`) | نوع / `TargetType` | ارث‌بری (`BasedOn`) | فایل منبع | قانون کاربرد شناختی |
 |---|---|---|---|---|
@@ -146,12 +150,21 @@
 | `Button.QuickAction` | `Button` | `—` | `Styles/Buttons.xaml` | کارت-دکمهٔ دسترسی سریع در صفحهٔ خانه/پیشخوان |
 | `Button.QuickAction.Primary` | `Button` | `Button.QuickAction` | `Styles/Buttons.xaml` | کارت-دکمهٔ دسترسی سریع برجسته |
 | `Button.Subtle` | `Button` | `Button.Ghost` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.PagerButton` | `Button` | `Button.Secondary.Small` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
 | `Card` | `Border` | `—` | `Styles/Cards.xaml` | کارت سطح اول محتوا روی `Bg` (`Surface` + `Border` + `Shadow.Sm`؛ کارت تودرتو ممنوع) |
 | `Card.Surface` | `Border` | `Card` | `Styles/Cards.xaml` | نام استاندارد یکپارچه برای کارت سطح اول |
 | `GlassPanel` | `Border` | `—` | `Styles/Cards.xaml` | پنل شیشه‌ای مخصوص اورلی‌ها (`Ctrl+K` و دیالوگ‌ها) |
 | `StatCard` | `Border` | `—` | `Styles/Cards.xaml` | کارت شاخص کلیدی (KPI) — حداکثر ۳ تا ۴ کارت در یک ردیف |
 | `StatIcon` | `Border` | `—` | `Styles/Cards.xaml` | استایل استاندارد سیستم طراحی |
 | `ReminderRow` | `Border` | `—` | `Styles/Cards.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.Component` | `Control` | `—` | `Styles/ChabokBase.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.HasText` | `conv:StringToVisibilityConverter` | `—` | `Styles/ChabokDisplay.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.MetricNumber` | `conv:MetricNumberConverter` | `—` | `Styles/ChabokDisplay.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.SkeletonBlock` | `Border` | `—` | `Styles/ChabokDisplay.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.SearchPlaceholder` | `TextBlock` | `—` | `Styles/ChabokInputs.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.PageRange` | `conv:PageRangeConverter` | `—` | `Styles/ChabokNavigation.xaml` | استایل استاندارد سیستم طراحی |
+| `Header.HasText` | `conv:StringToVisibilityConverter` | `—` | `Styles/ChabokNavigation.xaml` | استایل استاندارد سیستم طراحی |
+| `Pager.PersianNumber` | `conv:PersianNumberConverter` | `—` | `Styles/ChabokNavigation.xaml` | استایل استاندارد سیستم طراحی |
 | `ChipToggle` | `ToggleButton` | `—` | `Styles/Chips.xaml` | چیپ فیلتر چندحالته (حداکثر ۵ تا ۷ چیپ هم‌زمان) |
 | `ToggleGroup` | `RadioButton` | `—` | `Styles/Controls.xaml` | دکمهٔ انتخاب گروهی (`Segmented Control` برای ۲ تا ۴ وضعیت) |
 | `FilterPill` | `RadioButton` | `—` | `Styles/Controls.xaml` | قرص فیلتر تک‌انتخابی (`RadioButton`) |
@@ -174,6 +187,7 @@
 | `Input.Password` | `PasswordBox` | `FormPasswordBox` | `Styles/Core.xaml` | استایل استاندارد سیستم طراحی |
 | `Input.Search` | `TextBox` | `SearchBox` | `Styles/Core.xaml` | نام استاندارد یکپارچه برای فیلد جستجوی Debounceشده |
 | `GridInput` | `TextBox` | `—` | `Styles/Core.xaml` | ورودی فشردهٔ درون‌سلولی جدول |
+| `ChabokUI.NumericEditor` | `TextBox` | `Input.Text` | `Styles/Core.xaml` | استایل استاندارد سیستم طراحی |
 | `GridHost` | `Border` | `—` | `Styles/DataGrid.xaml` | ظرف `Border` بیرونی جدول داده |
 | `GridBase` | `DataGrid` | `—` | `Styles/DataGrid.xaml` | استایل استاندارد `DataGrid` با ردیف‌های خوانا و هدر متمایز |
 | `PulseStoryboard` | `Storyboard` | `—` | `Styles/Effects.xaml` | استایل استاندارد سیستم طراحی |
@@ -189,6 +203,7 @@
 | `SidebarDivider` | `Border` | `—` | `Styles/Navigation.xaml` | استایل استاندارد سیستم طراحی |
 | `PersianNumber` | `conv:PersianNumberConverter` | `—` | `Styles/Numbers.xaml` | استایل استاندارد سیستم طراحی |
 | `Text.TabularNumber` | `TextBlock` | `—` | `Styles/Numbers.xaml` | ★ الزامی برای تمام اعداد مالی، مبالغ، درصدها و ستون‌های عددی (`Tabular` بدون لرزش) |
+| `ChabokUI.MetricValue` | `TextBlock` | `Text.TabularNumber` | `Styles/Numbers.xaml` | استایل استاندارد سیستم طراحی |
 | `ScrollBar.Thumb` | `Thumb` | `—` | `Styles/ScrollBars.xaml` | استایل استاندارد سیستم طراحی |
 | `PageScrollViewer` | `ScrollViewer` | `—` | `Styles/ScrollBars.xaml` | اسکرول‌ویوئر استاندارد صفحات محتوایی |
 | `Text.Body` | `TextBlock` | `—` | `Styles/Typography.xaml` | استایل استاندارد سیستم طراحی |

@@ -7,4 +7,13 @@
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
         <Setter Property="Typography.NumeralStyle" Value="Lining" />
     </Style>
+
+    <Style x:Key="ChabokUI.MetricValue"
+           TargetType="TextBlock"
+           BasedOn="{StaticResource Text.TabularNumber}">
+        <Setter Property="Foreground" Value="{DynamicResource Text}" />
+        <Setter Property="FontSize" Value="{DynamicResource Font.Size.Xl}" />
+        <Setter Property="FontWeight" Value="{DynamicResource Font.Weight.Bold}" />
+        <Setter Property="FlowDirection" Value="LeftToRight" />
+    </Style>
 </ResourceDictionary>

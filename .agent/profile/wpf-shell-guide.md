@@ -174,3 +174,11 @@ public partial class InvoicesListViewModel : PageViewModelBase
   - برای نمایش اعداد فارسی از مبدل `{StaticResource PersianNumber}` (یا `PersianDigits.ToPersian`) استفاده کن.
   - استایل `TextBlock` ارقام مالی حتماً `{StaticResource Text.TabularNumber}` باشد.
   - برای انتخاب تاریخ شمسی از کامپوننت آمادهٔ `<comp:PersianDatePicker SelectedDate="{Binding ...}" />` در `Chabokyaar.UI.Views.Components` استفاده کن.
+
+## ۶. کامپوننت‌های پایهٔ ChabokUI
+
+- در `FormField` محتوا را در `Field`، راهنما را در `HintText` و پیام اعتبارسنجی را در `ErrorMessage` بگذار. برای نمایش خطاهای فیلدهای دست‌نخورده پس از تلاش برای ثبت، `ShowValidationErrors` را به وضعیت ثبت فرم متصل کن. `HelpText` و `ErrorText` برای نماهای فعلی پشتیبانی می‌شوند.
+- در `SearchFilterBar`، `SearchText` و `SearchCommand` را به ViewModel متصل کن؛ Enter و پاک‌کردن، فرمان را اجرا می‌کنند. برای `Ctrl+F` در سطح صفحه، `FocusSearchCommand` را با هدف همان نوار ثبت کن. در `LookupSelector` فهرست و `SelectedItem` را وصل کن و برای تعریف سریع از `QuickCreateCommand` استفاده کن.
+- `NumericInputBox.Value` و `MoneyNumericBox.Value` را به مقدار `decimal?` متصل کن. `Unit` فقط برچسب نمایشی است؛ نمایش «تومان» تبدیل مبلغ انجام نمی‌دهد.
+- `LoadingSkeletonView.IsBusy`، `EmptyStateView.Visibility` و سه بخش `ErrorStateBanner` را به وضعیت صفحه متصل کن. برای شاخص‌ها، مقدار آمادهٔ Application را به `KpiStatCard` یا فهرست `SummaryMetricItem` بده؛ `ValueFormat` فقط شکل نمایش عدد را تعیین می‌کند.
+- `PaginationBar` به `PageNumber`، `PageSize`، `TotalCount`، `TotalPages`، `IsBusy` و فرمان‌های `FirstPageCommand`، `PreviousPageCommand`، `NextPageCommand`، `LastPageCommand` و `ChangePageSizeCommand` در `PagedPageViewModelBase` وصل می‌شود. اکشن اصلی صفحه را فقط در `PageHeaderBar.PrimaryActionCommand` قرار بده و برای `SecondaryActions` از استایل‌های ثانویه استفاده کن.

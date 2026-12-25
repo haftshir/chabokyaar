@@ -1,0 +1,156 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                    xmlns:conv="clr-namespace:Chabokyaar.UI.Converters">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="ChabokBase.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <conv:PageRangeConverter x:Key="ChabokUI.PageRange" />
+    <conv:StringToVisibilityConverter x:Key="Header.HasText" />
+    <conv:PersianNumberConverter x:Key="Pager.PersianNumber" />
+
+    <Style TargetType="comp:PageHeaderBar" BasedOn="{StaticResource ChabokUI.Component}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="comp:PageHeaderBar">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <DockPanel Margin="{DynamicResource Space.Inline}">
+                            <Button x:Name="Back"
+                                    DockPanel.Dock="Left"
+                                    VerticalAlignment="Center"
+                                    Content="بازگشت"
+                                    Command="{TemplateBinding BackCommand}"
+                                    Visibility="Collapsed"
+                                    Margin="{DynamicResource Space.Inline}"
+                                    Style="{DynamicResource Button.Subtle}" />
+                            <StackPanel>
+                                <TextBlock Text="{TemplateBinding Breadcrumb}"
+                                           TextWrapping="Wrap"
+                                           Visibility="{Binding Breadcrumb, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Header.HasText}}"
+                                           Style="{DynamicResource Text.Caption}" />
+                                <TextBlock Text="{TemplateBinding Title}"
+                                           TextWrapping="Wrap"
+                                           Style="{DynamicResource Text.PageTitle}" />
+                                <TextBlock Text="{TemplateBinding Subtitle}"
+                                           TextWrapping="Wrap"
+                                           Visibility="{Binding Subtitle, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource Header.HasText}}"
+                                           Style="{DynamicResource Text.Caption}" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                            <ContentPresenter x:Name="SecondaryActionsSlot"
+                                              VerticalAlignment="Center"
+                                              Margin="{DynamicResource Space.Inline}"
+                                              Content="{TemplateBinding SecondaryActions}" />
+                            <Button x:Name="PrimaryAction"
+                                    Command="{TemplateBinding PrimaryActionCommand}"
+                                    Style="{DynamicResource Button.Primary}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Path x:Name="PrimaryIcon"
+                                          Data="{TemplateBinding PrimaryActionIcon}"
+                                          Width="{DynamicResource Icon.Size}"
+                                          Height="{DynamicResource Icon.Size}"
+                                          Margin="{DynamicResource Space.Inline}"
+                                          Stretch="Uniform"
+                                          Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                    <TextBlock Text="{TemplateBinding PrimaryActionText}" />
+                                </StackPanel>
+                            </Button>
+                        </WrapPanel>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ShowBackButton" Value="True">
+                            <Setter TargetName="Back" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="BackCommand" Value="{x:Null}">
+                            <Setter TargetName="Back" Property="IsEnabled" Value="False" />
+                        </Trigger>
+                        <Trigger Property="SecondaryActions" Value="{x:Null}">
+                            <Setter TargetName="SecondaryActionsSlot" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="PrimaryActionCommand" Value="{x:Null}">
+                            <Setter TargetName="PrimaryAction" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                        <Trigger Property="PrimaryActionIcon" Value="{x:Null}">
+                            <Setter TargetName="PrimaryIcon" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="comp:PaginationBar" BasedOn="{StaticResource ChabokUI.Component}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="comp:PaginationBar">
+                    <Border Background="{DynamicResource Surface}"
+                            BorderBrush="{DynamicResource Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Radius.Md}"
+                            Padding="{DynamicResource Space.RowPadding}">
+                        <WrapPanel>
+                            <TextBlock Style="{DynamicResource Text.TabularNumber}"
+                                       VerticalAlignment="Center"
+                                       Margin="{DynamicResource Space.Inline}">
+                                <TextBlock.Text>
+                                    <MultiBinding Converter="{StaticResource ChabokUI.PageRange}">
+                                        <Binding Path="PageNumber" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="PageSize" RelativeSource="{RelativeSource TemplatedParent}" />
+                                        <Binding Path="TotalCount" RelativeSource="{RelativeSource TemplatedParent}" />
+                                    </MultiBinding>
+                                </TextBlock.Text>
+                            </TextBlock>
+                            <StackPanel x:Name="PageControls" Orientation="Horizontal">
+                                <Label Content="اندازهٔ صفحه"
+                                       Target="{Binding ElementName=PART_PageSize}"
+                                       VerticalAlignment="Center" />
+                                <ComboBox x:Name="PART_PageSize"
+                                          AutomationProperties.Name="تعداد رکورد در هر صفحه"
+                                          ItemsSource="{TemplateBinding PageSizes}"
+                                          SelectedItem="{Binding PageSize, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
+                                          IsSynchronizedWithCurrentItem="False"
+                                          Margin="{DynamicResource Space.Inline}"
+                                          Style="{DynamicResource Input.Combo}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Converter={StaticResource Pager.PersianNumber}}"
+                                                       Style="{DynamicResource Text.TabularNumber}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Button Content="اول"
+                                        Command="{TemplateBinding FirstPageCommand}"
+                                        Style="{DynamicResource ChabokUI.PagerButton}" />
+                                <Button Content="قبلی"
+                                        Command="{TemplateBinding PreviousPageCommand}"
+                                        Style="{DynamicResource ChabokUI.PagerButton}" />
+                                <Button Content="بعدی"
+                                        Command="{TemplateBinding NextPageCommand}"
+                                        Style="{DynamicResource ChabokUI.PagerButton}" />
+                                <Button Content="آخر"
+                                        Command="{TemplateBinding LastPageCommand}"
+                                        Style="{DynamicResource ChabokUI.PagerButton}" />
+                            </StackPanel>
+                        </WrapPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsBusy" Value="True">
+                            <Setter TargetName="PageControls" Property="IsEnabled" Value="False" />
+                        </Trigger>
+                        <Trigger Property="ChangePageSizeCommand" Value="{x:Null}">
+                            <Setter TargetName="PART_PageSize" Property="IsEnabled" Value="False" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>
