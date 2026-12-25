@@ -44,7 +44,7 @@
 
 ### ۳.۲ استفادهٔ اجباری از کامپوننت‌ها و سرویس‌های پوستهٔ `Chabokyaar.UI`
 به‌جای نوشتن `TextBox` و `StackPanel` خام و ابتدایی، از اجزای استاندارد پوسته استفاده کن:
-1. **`<comp:FormField>`:** برای تمام فیلدهای فرم/Modal (با `Label` فارسی بالای فیلد، `IsRequired`، `HelpText`، `ErrorText` و اعتبارسنجی مؤدبانه در `LostFocus` یا Submit).
+1. **`<comp:FormField>`:** برای تمام فیلدهای فرم/Modal (با `Label` فارسی بالای فیلد، `IsRequired`، `HelpText`، `ErrorText` و اعتبارسنجی مؤدبانه در `LostFocus` یا Submit). کنترل ورودی را صریحاً داخل `<comp:FormField.Field>` قرار بده.
 2. **`<comp:PersianDatePicker>`:** برای تمام فیلدهای تاریخ شمسی.
 3. **پوشش کامل ۴ وضعیت اجباری در تک‌تک صفحات (`4 Mandatory States`):**
    - اجرای عملیات با `RunSafeAsync(ct => ..., errorWhat, errorActionHint, errorWhy)` از `PageViewModelBase`.
@@ -73,6 +73,7 @@
    - [ ] آیا هر `RouteKey` کلاس ViewModel واقعاً مستقل خودش را از `PageViewModelBase` دارد (بدون ارث‌بری از ViewModel صفحهٔ دیگر و بدون کلاس `*Session`)؟
    - [ ] آیا هیچ `CommandParameter="True"/"False"` رشته‌ای به `RelayCommand<bool>` داده نشده است؟
    - [ ] آیا همهٔ فرم‌ها/Modalها از `<comp:FormField>` و تاریخ‌ها از `<comp:PersianDatePicker>` استفاده کرده‌اند؟
+   - [ ] آیا هر مودال و کشو در اجرای WPF باز شده و نمایش ورودی‌ها و دکمه‌های ذخیره، انصراف و بستن بررسی شده است؟
    - [ ] آیا هر ۴ وضعیت (`IsBusy`, `IsEmpty` با `EmptyStateView`, `HasError`, `Loaded`) در هر صفحه پیاده شده است؟
    - [ ] آیا در هر نما/Modal حداکثر ۱ `Button.Primary` وجود دارد و صفر کد `#Hex` خام و صفر فونت زیر `12px` داریم؟
    - [ ] آیا تمام مبالغ `Text.TabularNumber` دارند و هیچ محاسبهٔ تجاری در ViewModel انجام نشده است؟

@@ -18,25 +18,31 @@
             <shell:ModalDrawerFormShell.FormContent>
                 <StackPanel Style="{StaticResource WarehouseFormFields}">
                     <comp:FormField Label="کد انبار" Margin="{DynamicResource Space.Stack}">
-                        <TextBlock Text="{Binding DisplayCode}"
-                                   Style="{DynamicResource Text.TabularNumber}" />
+                        <comp:FormField.Field>
+                            <TextBlock Text="{Binding DisplayCode}"
+                                       Style="{DynamicResource Text.TabularNumber}" />
+                        </comp:FormField.Field>
                     </comp:FormField>
                     <comp:FormField Label="نام انبار"
                                     IsRequired="True"
                                     ErrorMessage="{Binding NameError}"
                                     ShowValidationErrors="{Binding ShowValidationErrors}"
                                     Margin="{DynamicResource Space.Stack}">
-                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="نام انبار"
-                                 Style="{DynamicResource Input.Text}" />
+                        <comp:FormField.Field>
+                            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="نام انبار"
+                                     Style="{DynamicResource Input.Text}" />
+                        </comp:FormField.Field>
                     </comp:FormField>
                     <comp:FormField Label="توضیحات">
-                        <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="توضیحات انبار"
-                                 AcceptsReturn="True"
-                                 TextWrapping="Wrap"
-                                 MinHeight="88"
-                                 Style="{DynamicResource Input.Text}" />
+                        <comp:FormField.Field>
+                            <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                                     AutomationProperties.Name="توضیحات انبار"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     MinHeight="88"
+                                     Style="{DynamicResource Input.Text}" />
+                        </comp:FormField.Field>
                     </comp:FormField>
                 </StackPanel>
             </shell:ModalDrawerFormShell.FormContent>
@@ -54,23 +60,27 @@
                                     ErrorMessage="{Binding GeneralError}"
                                     ShowValidationErrors="{Binding ShowValidationErrors}"
                                     Margin="{DynamicResource Space.Stack}">
-                        <ComboBox ItemsSource="{Binding ActiveWarehouses}"
-                                  SelectedValuePath="Id"
-                                  SelectedValue="{Binding GeneralId, Mode=TwoWay}"
-                                  DisplayMemberPath="Name"
-                                  AutomationProperties.Name="انبار عمومی"
-                                  Style="{DynamicResource Input.Combo}" />
+                        <comp:FormField.Field>
+                            <ComboBox ItemsSource="{Binding ActiveWarehouses}"
+                                      SelectedValuePath="Id"
+                                      SelectedValue="{Binding GeneralId, Mode=TwoWay}"
+                                      DisplayMemberPath="Name"
+                                      AutomationProperties.Name="انبار عمومی"
+                                      Style="{DynamicResource Input.Combo}" />
+                        </comp:FormField.Field>
                     </comp:FormField>
                     <comp:FormField Label="انبار خرید"
                                     IsRequired="True"
                                     ErrorMessage="{Binding PurchaseError}"
                                     ShowValidationErrors="{Binding ShowValidationErrors}">
-                        <ComboBox ItemsSource="{Binding ActiveWarehouses}"
-                                  SelectedValuePath="Id"
-                                  SelectedValue="{Binding PurchaseId, Mode=TwoWay}"
-                                  DisplayMemberPath="Name"
-                                  AutomationProperties.Name="انبار خرید"
-                                  Style="{DynamicResource Input.Combo}" />
+                        <comp:FormField.Field>
+                            <ComboBox ItemsSource="{Binding ActiveWarehouses}"
+                                      SelectedValuePath="Id"
+                                      SelectedValue="{Binding PurchaseId, Mode=TwoWay}"
+                                      DisplayMemberPath="Name"
+                                      AutomationProperties.Name="انبار خرید"
+                                      Style="{DynamicResource Input.Combo}" />
+                        </comp:FormField.Field>
                     </comp:FormField>
                 </StackPanel>
             </shell:ModalDrawerFormShell.FormContent>
