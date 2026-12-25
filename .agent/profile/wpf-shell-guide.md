@@ -2,6 +2,8 @@
 
 این سند، قوانین اختصاصی پروژهٔ `Chabokyaar.UI` را برای ساخت ماژول‌ها، صفحات، ViewModelها و کامپوننت‌ها مشخص می‌کند.
 
+پیش از نوشتن XAML در Stage 3B، [کاتالوگ الزامی مونتاژ ChabokUI](chabok-ui-catalog.md) را بخوان. فایل‌های فیچر در `Views/{ModuleName}/` و `ViewModels/{ModuleName}/` قرار می‌گیرند.
+
 ---
 
 ## ۱. مشخصات فنی پروژه

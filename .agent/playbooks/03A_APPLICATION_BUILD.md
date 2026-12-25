@@ -31,6 +31,7 @@
    - اگر هم در `Core` منبعی مثل `BankAccount` یا `CashBox` نیاز به زیرحساب معین (`ProvisionTreasurySubAccount`) یا سند افتتاحیه (`OpeningEntry`) دارد، دقیقاً طبق الگوی دامنه رعایت کن و `LedgerAccountId.New()` بی‌معنی نساز.
 3. **سازگاری کامل با درز ارتباطی UI (`CQRS Seam`) و رادار قراردادها:**
    - پیاده‌سازی دقیق `ICommandHandler<TCommand, TResult>` و `IQueryHandler<TQuery, TResult>` با پشتیبانی واقعی از `CancellationToken`.
+   - تمام Queryهای صفحه‌بندی‌شده یک `PageRequest` از فضای نام `Chabokyaar.Application.Common` می‌گیرند و از `PagedResult<TItem>` یا `PagedResult<TItem, TSummary>` همان لایه استفاده می‌کنند. فیلتر، مرتب‌سازی، شمارش و برش صفحه در Application انجام می‌شود؛ قرارداد موازی نساز. دامنهٔ تجمیع `Summary` را از spec بگیر و مستقل از برش صفحه اعمال کن.
    - نام‌گذاری استاندارد برای تشخیص خودکار توسط `sync-app-contracts.py`:
      - فرمان‌ها با پسوند `Command` (`public sealed record`)
      - کوئری‌ها با پسوند `Query` (`public sealed record`) — همراه با تمام پارامترهای فیلتر لازم برای صفحات مشخص‌شده در `spec.md` (مثلاً فیلتر بر اساس حساب/صندوق/کارتخوان/درگاه، نوع عملیات، بازهٔ تاریخ و `SearchTerm`)
@@ -38,6 +39,7 @@
 4. **صفر محاسبهٔ تجاری در UI و صفر نشت Entity:**
    - هرگز Entityهای `Core.*` را مستقیم در خروجی Handler برنگردان.
    - تمام جمع‌ها، ماندهٔ لحظه‌ای هر حساب/صندوق، مانده پس از هر ردیف کاردکس (`BalanceAfterRials`) و شاخص‌های KPI داشبورد را **همین‌جا در Application** محاسبه و آماده درون `DTO` قرار بده.
+   - هزینه، ارزش موجودی، مانده و جمع مقادیر مالی یا انبار باید آماده تحویل باشند؛ محاسبهٔ آن‌ها در XAML، Converter یا ViewModel ممنوع است.
 5. **ممنوعیت `NoOp` فریبنده + ساخت `InMemory` غنی:**
    - آداپتور `InMemory...Repository` باید به صورت **Singleton** با قفل ایمن (`lock`) در `AddChabokyaarInMemoryFakes()` ثبت شود و دارای **۵ تا ۸ دادهٔ نمونهٔ فارسی واقع‌گرایانه (`SeedData`)** باشد.
    - تمام Handlerهای جدید در `AddChabokyaarApplication()` ثبت شوند.

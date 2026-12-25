@@ -24,6 +24,7 @@
      - **Stage 3A (`Application + InMemory + UnitTests ONLY`)** ➔ `.agent/playbooks/03A_APPLICATION_BUILD.md`. Build clean, readable, atomic (immutable-state / rollback-safe) CQRS Handlers, Ports, DTOs, Singleton `InMemory` repositories with Persian seed data, and thorough `Application.UnitTests`. Sync `sync-app-contracts.py`, verify `0 Error, 0 Warning`, and finish the turn cleanly.
      - **Stage 3B (`WPF UI Views & ViewModels ONLY`)** ➔ `.agent/playbooks/03B_UI_BUILD.md`. In a dedicated turn with full token budget, build strictly **1 independent `PageViewModelBase` per `RouteKey`** (with direct `IQueryHandler`/`ICommandHandler` DI — **ZERO God-ViewModel, ZERO dummy subclassing, ZERO custom session/locator wrappers!**), `<PageName>ViewModel.DesignData.cs`, full formatted XAML using shell components (`<comp:FormField>`, `<comp:EmptyStateView>`, `<comp:PersianDatePicker>`, 4 states), and `IUIModule` registration.
      - **Stage 3 Feedback Loop:** Small field/DTO/UI tweaks can be fixed together in one turn. **HOWEVER, if user feedback requires splitting or restructuring pages/routes**, STOP, post the updated 1-to-1 Route ⇄ ViewModel table in chat, and build genuinely independent ViewModels (never subclass a shared page ViewModel!).
+     - **Mandatory ChabokUI assembly reference:** Read [chabok-ui-catalog.md](.agent/profile/chabok-ui-catalog.md) before writing any Stage 3B XAML. Use `Views/{ModuleName}/` and `ViewModels/{ModuleName}/`. Root pages at a documented page shell and host forms through `IInteractionService`.
      - **GATE 3:** User tests running UI with InMemory data and grants `UI Sign-Off`.
    - **Stage 4 (`Infrastructure`)** ➔ `.agent/playbooks/04_INFRASTRUCTURE.md`. **HARD GATE:** Locked until `UI Sign-Off` is `[x]` in `FEATURES.md` and the user explicitly requests real persistence/infrastructure for that scope.
 
@@ -36,7 +37,7 @@
    - `Chabokyaar.Application`: References `Core.*` only. Implements CQRS (`ICommandHandler`/`IQueryHandler`), flat immutable `DTO`s (all business totals pre-calculated here, never in UI!), Ports, and Singleton `InMemory` repositories.
    - **ATOMICITY & READABILITY HARD RULE:** Never mutate live `InMemory` dictionaries in-place before external ports (e.g., accounting/inventory) succeed! Follow the clean immutable snapshot/staging pattern (like `FinancialOnboardingWorkflows.cs`): validate all Core invariants & call cross-domain ports *before* committing the new state snapshot, so any failure leaves state 100% untouched. Separate command handlers cleanly by responsibility — **dense 80-line one-liner God-handlers are strictly forbidden**.
 2. **Strict 1-to-1 MVVM & WPF Shell Guardrails (`Chabokyaar.UI`):**
-   - **STRICT 1-TO-1 PAGE VIEWMODEL RULE:** Every `RouteKey` registered in `IPageRegistry` MUST have its own genuinely independent ViewModel inheriting directly from `PageViewModelBase` with only its own state and commands. **Inheriting multiple page ViewModels from a shared God-ViewModel (`class PageAViewModel : GodViewModel`) is STRICTLY FORBIDDEN.**
+   - **STRICT 1-TO-1 PAGE VIEWMODEL RULE:** Every `RouteKey` registered in `IPageRegistry` MUST have its own independent ViewModel, inheriting directly from `PageViewModelBase` or a documented framework `PagedPageViewModelBase` variant, with only its own state and commands. **Inheriting multiple page ViewModels from a shared God-ViewModel (`class PageAViewModel : GodViewModel`) is STRICTLY FORBIDDEN.**
    - **DIRECT CQRS DI ONLY:** Inject `IQueryHandler<TQuery, TResult>`, `ICommandHandler<TCommand, TResult>`, and shell services (`INavigationService`, `IToastService`, `IConfirmationService`, `IModuleEventBus`) directly into each ViewModel constructor (max 5–6 dependencies). **Inventing wrapper/service-locator facades like `*Session` to bypass handler DI is FORBIDDEN.**
    - **XAML Design System & Shell Components:** Zero raw `#Hex` colors (always `{DynamicResource ...}` from `resources-catalog.md`), zero `FontSize < 12` (base `14px`), **max 1 `Button.Primary` per active view/modal**, `Style="{StaticResource Text.TabularNumber}"` + Persian digits/thousands separator for all numbers/money, mandatory `<comp:FormField>`, `<comp:EmptyStateView>`, 4 mandatory states (`IsBusy`, `IsEmpty`, `HasError`, `Loaded`), `<PageName>ViewModel.DesignData.cs`, and formatted multi-line XAML (never minified single-line XAML!).
 
@@ -49,7 +50,7 @@
 2. **Targeted Verification:**
    - Stage 1: `dotnet test tests/Core.UnitTests/Core.UnitTests.csproj -nologo`
    - Stage 3A: `dotnet test tests/Chabokyaar.Application.UnitTests/Chabokyaar.Application.UnitTests.csproj -nologo`
-   - Stage 3B: `dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj -nologo`
+   - Stage 3B: `python .agent/scripts/verify-chabok-ui.py` and `dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj -nologo`
    - Always verify `0 Error(s), 0 Warning(s)` before handing off.
 3. **Sync Context Radars (When Changed):**
    - If `Chabokyaar.Application/**` contracts changed: `python .agent/scripts/sync-app-contracts.py` (use `PYTHONIOENCODING=utf-8` on Windows consoles if needed).

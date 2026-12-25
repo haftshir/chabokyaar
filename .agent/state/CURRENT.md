@@ -16,6 +16,6 @@
 
 ## ۳. مراجع سریع
 - **Stage فعال:** `Stage 3B — WPF UI Build` برای `TRS-01`؛ Application، مخزن Snapshot و UnitTests در Stage 3A تکمیل شده‌اند.
-- **ارتقای ChabokUI:** گام ۳ (چهار پوستهٔ صفحه و فرم مودال/کشو) تکمیل شد؛ Slotها در `.agent/profile/wpf-shell-guide.md`.
+- **ارتقای ChabokUI:** گام ۴ تکمیل شد؛ مرجع مونتاژ `.agent/profile/chabok-ui-catalog.md` و دروازهٔ Stage 3B اسکریپت `.agent/scripts/verify-chabok-ui.py` است.
 - جدول وضعیت فیچرها: `.agent/state/FEATURES.md` | ترتیب وابستگی‌ها: `.agent/state/ROADMAP.md`
 - مرز دامنه‌ها و `ADR-01..04`: `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` | رادار قراردادها: `.agent/context/application-contracts.md`

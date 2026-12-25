@@ -12,6 +12,7 @@
 1. فایل‌های `.agent/state/CURRENT.md`، `.agent/blueprint/cores/Core.<Domain>.md` و `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` را بخوان.
 2. فایل‌های **`.agent/architecture/UX_DECISION_ENGINE.md`**، `.agent/context/application-contracts.md` و `.agent/profile/resources-catalog.md` را مرور کن (اگر رادار قراردادها عقب بود، با `PYTHONIOENCODING=utf-8 python .agent/scripts/sync-app-contracts.py` سینک کن).
 3. کدهای واقعی موجود در `Chabokyaar.UI` (ثبت ماژول‌ها در `Modules/` یا `BuiltInModules.cs`، کامپوننت‌های آماده در `Views/Components`) و `Chabokyaar.Application/Modules/<Module>` را سریع ببین تا هیچ قرارداد یا الگوی تمیز موجود (مثل `FinancialOnboardingWorkflows.cs`) را نادیده نگیری.
+4. برای انتخاب پوسته و ظرف فرم، [جدول تصمیم ChabokUI](../profile/chabok-ui-catalog.md) را بخوان.
 
 ---
 
@@ -33,7 +34,8 @@
 فایل `spec.md` را دقیقاً بر اساس قالب **`.agent/blueprint/_templates/feature_spec.template.md`** بساز و این ۵ بخش را کامل و دقیق پر کن:
 
 1. **جدول اجباری نقشهٔ ۱به‌۱ صفحات، ViewModelها و Modalهای اختصاصی (`UI Topology & 1-to-1 MVVM Map`):**
-   - هر `RouteKey` **الزاماً** یک کلاس `ViewModel` مستقل خودش (ارث‌بردهٔ مستقیم از `PageViewModelBase`) و یک فایل `View.xaml` مستقل دارد.
+   - هر `RouteKey` **الزاماً** یک `ViewModel` مستقل مبتنی بر `PageViewModelBase` یا پایهٔ صفحه‌بندی استاندارد و یک `View.xaml` مستقل دارد.
+   - در هر ردیف نام دقیق پوستهٔ ChabokUI، ظرف هر فرم فرعی (`Modal` / `Drawer` / `Subpage`)، فیلدهای `Summary` و دامنهٔ تجمیع، `RiskLevel` هر اکشن و نوع و فیلدهای `Typed Intent` ورودی را بنویس. اگر موردی ندارد، «ندارد» ثبت کن. `Subpage` مسیر و ViewModel مستقل می‌گیرد.
    - اگر دو موجودیت فیلدهای متفاوتی دارند (مثل «تعریف صندوق» در برابر «تعریف حساب بانکی» یا «کارتخوان»)، برای هر کدام **Modal یا فرم اختصاصی با فیلدها و برچسب‌های دقیق خودش** تعریف کن (چپاندن فیلدهای بی‌ربط با `Visibility` شکننده در یک فرم واحد ممنوع است!).
 2. **سناریوهای Workflow، قواعد Core و تضمین اتمیک‌بودن (`ADR-04`):**
    - برای هر عملیات: پیش‌شرط‌ها، متدهای `Core.<Domain>` که صدا زده می‌شوند، پورت‌های بین‌دامنه‌ای (بدون `NoOp` دروغین!) و **استراتژی Rollback / Immutable Snapshot** (تغییر وضعیت حافظه فقط پس از موفقیت صددرصد Core و پورت‌های خارجی).
@@ -53,7 +55,7 @@
 > کاربر وقت باز کردن و خواندن ۲۰۰ خط فایل برای کشف تصمیم‌های پنهان تو را ندارد! **هرگز** در پیام چت فقط ننویس «فایل `spec.md` ساخته شد، آیا تأیید است؟»!
 
 هنگام تحویل `spec.md` برای اخذ **Gate 2**، **الزاماً این ۳ مورد را مستقیم داخل متن پیام چت نمایش بده**:
-1. **جدول کامل ۱به‌۱ صفحات و ViewModelها** (`RouteKey` | عنوان صفحه | نام دقیق کلاس `ViewModel` مستقل | Modalهای اختصاصی داخل آن).
+1. **جدول کامل ۱به‌۱ صفحات و ViewModelها** همراه با پوسته، ظرف فرم‌ها، `Summary`، `RiskLevel` اکشن‌ها و `Typed Intent`.
 2. **موکاپ بصری (ASCII) صفحات و Modalهای اصلی** (یا خلاصهٔ دقیق ستون‌ها و فیلدهای هر صفحه) تا کاربر در ۱۰ ثانیه در همان چت ببیند دقیقاً چه چیزی قرار است ساخته شود.
 3. هر تصمیم باز باقی‌مانده (در صورت وجود) + سؤال صریح: **«آیا این نقشهٔ صفحات و مشخصات برای شروع گام ۳A (ساخت لایهٔ Application و تست‌ها) مورد تأیید است؟»**
 

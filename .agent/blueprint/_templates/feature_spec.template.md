@@ -8,12 +8,11 @@
 
 ## ۱. نقشهٔ ۱به‌۱ صفحات، ViewModelها و دیالوگ‌ها (`1-to-1 UI Topology & MVVM Map`)
 
-> **قانون سخت معماری:** هر ردیف این جدول یک کلاس `ViewModel` کاملاً مستقل دارد که مستقیم از `PageViewModelBase` ارث می‌برد. اشتراک یک ViewModel بین چند View یا ارث‌بری صوری چند ViewModel از یک God-ViewModel اکیداً ممنوع است.
+> **قانون سخت معماری:** هر ردیف یک `ViewModel` مستقل بر پایهٔ `PageViewModelBase` یا یکی از پایه‌های استاندارد `PagedPageViewModelBase` دارد. اشتراک ViewModel بین چند View یا ارث‌بری از ViewModel صفحه‌ای دیگر ممنوع است. موارد نامرتبط را با «ندارد» مشخص کن.
 
-| کلید مسیر (`RouteKey`) | عنوان در UI | نمایش در سایدبار | کلاس `ViewModel` مستقل (`1-to-1`) | فایل `View` مستقل | دیالوگ‌ها / Modalهای اختصاصی این صفحه |
-|---|---|---|---|---|---|
-| `<module/route-1>` | `<عنوان ۱>` | `<بله / خیر>` | `<Page1ViewModel>` | `<Page1View.xaml>` | `<مثلاً: Modal اختصاصی تعریف صندوق؛ Modal اختصاصی تعریف بانک>` |
-| `<module/route-2>` | `<عنوان ۲>` | `<بله / خیر>` | `<Page2ViewModel>` | `<Page2View.xaml>` | `<...>` |
+| `RouteKey` | عنوان | سایدبار | `ViewModel` مستقل | `View` مستقل | ChabokUI Shell | فرم فرعی و ظرف | `Summary`: فیلدها و دامنه | `RiskLevel` به تفکیک اکشن | `Typed Intent` ورودی |
+|---|---|---|---|---|---|---|---|---|---|
+| `<module/route>` | <عنوان> | <بله / خیر> | `<PageViewModel>` | `Views/<Module>/<PageView.xaml>` | `<Shell>` | <نام فرم: Modal / Drawer / Subpage> | <فیلدها و دامنهٔ تجمیع> | <نام اکشن: Low / Medium / High> | <نوع و فیلدها> |
 
 ---
 

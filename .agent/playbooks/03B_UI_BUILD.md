@@ -7,6 +7,8 @@
 
 ## ۱. مطالعهٔ پیش‌نیاز پیش از نوشتن کد UI
 
+پیش از نوشتن هر خط XAML، [کاتالوگ الزامی مونتاژ ChabokUI](../profile/chabok-ui-catalog.md) را بخوان. فایل‌های فیچر در `Views/{ModuleName}/` و `ViewModels/{ModuleName}/` قرار می‌گیرند.
+
 فقط این منابع را بخوان (**هرگز فایل‌های خام `Chabokyaar.UI/Resources/**` را باز نکن!**):
 1. `.agent/blueprint/features/<feat>/spec.md` (به‌ویژه **جدول ۱به‌۱ صفحات ⇄ ViewModelها** و موکاپ‌های تأییدشده).
 2. `.agent/context/application-contracts.md` (امضای دقیق تمام `Commands`, `Queries` و `DTOs` ساخته‌شده در ۳A).
@@ -20,7 +22,7 @@
 > ریشهٔ XAML هر صفحهٔ جدید ماژول باید یکی از چهار پوستهٔ `PagedDataPageShell`، `DashboardPageShell`، `DocumentWorkspaceShell` یا `SplitMasterDetailShell` از `Chabokyaar.UI.Views.Shells` باشد. چیدمان محتوا در Slotهای پوسته قرار می‌گیرد؛ چیدمان سطح صفحه با `Grid` یا `StackPanel` جداگانه پذیرفته نیست. فرم‌های مودال و کشو از `ModalDrawerFormShell` در میزبان مرکزی استفاده می‌کنند.
 
 1. **قانون ۱به‌۱ واقعی View و ViewModel (`Zero God-ViewModel & Zero Dummy Subclassing`):**
-   - هر `RouteKey` در جدول `spec.md` **باید کلاس ViewModel کاملاً مستقل خودش را در فایل جداگانهٔ `<PageName>ViewModel.cs` داشته باشد** که مستقیم از `PageViewModelBase` ارث می‌برد و **فقط** پراپرتی‌ها، کوئری‌ها و فرمان‌های مربوط به همان صفحه را نگه می‌دارد!
+   - هر `RouteKey` در جدول `spec.md` **باید کلاس ViewModel کاملاً مستقل خودش را در فایل جداگانهٔ `<PageName>ViewModel.cs` داشته باشد** که از `PageViewModelBase` یا پایهٔ استاندارد `PagedPageViewModelBase` ارث می‌برد و **فقط** پراپرتی‌ها، کوئری‌ها و فرمان‌های مربوط به همان صفحه را نگه می‌دارد!
    - 🚫 **اکیداً ممنوع:** اشتراک یک ViewModel بین چند View (که باعث کرش `PageRegistry` می‌شود).
    - 🚫 **اکیداً ممنوع:** ساختن یک `GodViewModel` بزرگ و ایجاد کلاس‌های ۲ خطی خالی که از آن ارث‌بری کنند (`public sealed class LedgerViewModel : GodTreasuryViewModel` ➔ **تخلف بحرانی معماری!**).
 2. **تزریق مستقیم Handlerها در سازنده (`Zero Session / Service-Locator Wrapper`):**
@@ -37,6 +39,8 @@
 ## ۳. قوانین سیستم طراحی، کامپوننت‌های پوسته و ۴ وضعیت اجباری
 
 ### ۳.۱ رنگ، تایپوگرافی فارسی (`14px`) و اعداد مالی (`Tabular`)
+
+- `FontSize` عددی، Overlay/Modal دستی و بیش از یک اکشن اصلی در هر نما یا فرم ممنوع‌اند. فرمان اصلی پوسته خودش یک اکشن حساب می‌شود. از `IInteractionService` و `ModalDrawerFormShell` برای فرم‌های میزبانی‌شده استفاده کن.
 - **صفر رنگ `#Hex` خام:** تمام رنگ‌ها، سایز فونت‌ها و سایه‌ها الزاماً با `{DynamicResource <Key>}` از `resources-catalog.md` خوانده شوند (`Bg`, `Surface`, `Surface2`, `Border`, `BorderStrong`, `Text`, `Text2`, `Text3`, `Accent`, `Success/SuccessSoft`, `Warn/WarnSoft`, `Danger/DangerSoft`, `Info/InfoSoft`, `Shadow.Sm/Md`). کارت تودرتو (`Card` داخل `Card`) ممنوع است.
 - **تایپوگرافی:** سایز پایه `Font.Size.Base` (`14px`)؛ **هر سایز فونت زیر `12px` (`Font.Size.Xs`) اکیداً ممنوع است**. فیلدهای فنی لاتین (شماره کارت، شبا، شماره پایانه، کد) صریحاً `FlowDirection="LeftToRight"` بگیرند.
 - **اعداد مالی و ستون‌های عددی:** الزاماً استایل `Style="{StaticResource Text.TabularNumber}"` + نمایش ارقام فارسی و جداکنندهٔ هزارگان داشته باشند و واحد سنجش («ریال» / «تومان») با `Font.Size.Xs` و رنگ `Text3` تفکیک شود.
@@ -48,14 +52,11 @@
 2. **`<comp:PersianDatePicker>`:** برای تمام فیلدهای تاریخ شمسی.
 3. **پوشش کامل ۴ وضعیت اجباری در تک‌تک صفحات (`4 Mandatory States`):**
    - اجرای عملیات با `RunSafeAsync(ct => ..., errorWhat, errorActionHint, errorWhy)` از `PageViewModelBase`.
-   - در XAML هر صفحه:
-     1. `IsBusy`: نمایش بارگذاری / اسکلتون.
-     2. `IsEmpty`: نمایش `<comp:EmptyStateView Title="..." Message="..." ActionLabel="..." Action="{Binding ...}" />`.
-     3. `HasError`: نمایش بنر خطای سه‌بخشی (`Error.What`, `Error.Why`, `Error.ActionHint`) + دکمهٔ «تلاش مجدد».
-     4. `Loaded`: محتوای اصلی / `DataGrid` (`GridHost` + `GridBase`) و جستجوی متصل به `Debouncer` (`280ms`).
+   - پوسته‌های فهرست، داشبورد و دوپنل بارگذاری، خالی، خطای سه‌بخشی با Retry و نمایش داده را از وضعیت ViewModel کنترل می‌کنند؛ از Slotها، `EmptyTitle` و `RetryCommand` استفاده کن. در پوستهٔ سند، حالت محتوایی اختصاصی در Slot متناظر قرار می‌گیرد.
+   - از `SearchFilterBar` با `SearchCommand` و از جدول با `GridHost` و `GridBase` استفاده کن.
 4. **بخشش، تأیید ریسک و همگام‌سازی بین صفحات:**
    - پیاده‌سازی `IDirtyState` برای فرم‌های دارای تغییر ذخیره‌نشده؛ استفاده از `IToastService` برای بازخورد عملیات موفق و `IConfirmationService.ConfirmMediumRiskAsync(...)` پیش از عملیات مالی حساس (مثل پرداخت قطعی یا ثبت سند معکوس).
-   - استفاده از `IModuleEventBus` (با `TrackSubscription(...)`) در صورت نیاز به اطلاع‌رسانی تغییر موجودی بین صفحات.
+   - استفاده از `IModuleEventBus` در صورت نیاز به اطلاع‌رسانی بین صفحات: `SubscribeSmartRefresh<TEvent>` در پایهٔ صفحه‌بندی یا `TrackSubscription(...)` در پایهٔ عمومی.
 5. **فایل‌های `DesignData` و ثبت ماژولار:**
    - برای هر ViewModel فایل همراه `<PageName>ViewModel.DesignData.cs` بساز.
    - ثبت تمیز تمام صفحات و ViewModelها در کلاس `IUIModule` مربوطه (رعایت سقف ۵ ماژول اصلی سایدبار و حداکثر ۷ زیرصفحه در هر ماژول).
@@ -66,11 +67,13 @@
 
 1. **بیلد ترتیبی با صفر خطا و صفر هشدار (هرگز دو `dotnet build` را هم‌زمان اجرا نکن!):**
    ```bash
+   python .agent/scripts/verify-chabok-ui.py
    dotnet build Chabokyaar.UI/Chabokyaar.UI.csproj -nologo
    ```
+   هر دو باید سبز باشند. فایل تازه را به allowlist اضافه نکن. هنگام مهاجرت یک نمای قدیمی، استثنای دقیق آن را حذف کن و ممیزی را تکرار کن.
    *(اگر اصلاح کوچکی در Application هم لازم شد، بعد از اتمام بیلد اول، تست Application و `sync-app-contracts.py` را ترتیبی اجرا کن).*
 2. **ممیزی خودکار ۸ بندی قبل از تحویل به کاربر (تک‌تک را چک کن!):**
-   - [ ] آیا هر `RouteKey` کلاس ViewModel واقعاً مستقل خودش را از `PageViewModelBase` دارد (بدون ارث‌بری از ViewModel صفحهٔ دیگر و بدون کلاس `*Session`)؟
+   - [ ] آیا هر `RouteKey` یک ViewModel مستقل بر پایهٔ `PageViewModelBase` یا `PagedPageViewModelBase` دارد، بدون ارث‌بری از ViewModel صفحهٔ دیگر یا کلاس `*Session`؟
    - [ ] آیا هیچ `CommandParameter="True"/"False"` رشته‌ای به `RelayCommand<bool>` داده نشده است؟
    - [ ] آیا همهٔ فرم‌ها/Modalها از `<comp:FormField>` و تاریخ‌ها از `<comp:PersianDatePicker>` استفاده کرده‌اند؟
    - [ ] آیا هر مودال و کشو در اجرای WPF باز شده و نمایش ورودی‌ها و دکمه‌های ذخیره، انصراف و بستن بررسی شده است؟
