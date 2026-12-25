@@ -24,12 +24,14 @@ public sealed class InteractionService : ObservableObject, IInteractionService
     private InteractionEntry? Active => _entries.Count == 0 ? null : _entries[^1];
 
     public Task<InteractionResult<TResult>> ShowModalAsync<TViewModel, TResult>(
-        string title, Func<Action<TResult>, TViewModel> createViewModel) where TViewModel : class
-        => ShowAsync(title, false, createViewModel);
+        string title, Func<Action<TResult>, TViewModel> createViewModel,
+        InteractionContentLayout layout = InteractionContentLayout.Standard) where TViewModel : class
+        => ShowAsync(title, false, createViewModel, layout);
 
     public Task<InteractionResult<TResult>> ShowDrawerAsync<TViewModel, TResult>(
-        string title, Func<Action<TResult>, TViewModel> createViewModel) where TViewModel : class
-        => ShowAsync(title, true, createViewModel);
+        string title, Func<Action<TResult>, TViewModel> createViewModel,
+        InteractionContentLayout layout = InteractionContentLayout.Standard) where TViewModel : class
+        => ShowAsync(title, true, createViewModel, layout);
 
     public Task<bool> ConfirmMediumRiskAsync(string title, string summary)
         => ConfirmRiskAsync(title, summary, null);
@@ -78,12 +80,12 @@ public sealed class InteractionService : ObservableObject, IInteractionService
     internal Task DismissActiveAsync() => Active?.DismissCommand.ExecuteAsync(null) ?? Task.CompletedTask;
 
     private async Task<InteractionResult<TResult>> ShowAsync<TViewModel, TResult>(
-        string title, bool isDrawer, Func<Action<TResult>, TViewModel> createViewModel)
+        string title, bool isDrawer, Func<Action<TResult>, TViewModel> createViewModel, InteractionContentLayout layout)
         where TViewModel : class
     {
         var dispatcher = WpfApp.Current.Dispatcher;
         if (!dispatcher.CheckAccess())
-            return await (await dispatcher.InvokeAsync(() => ShowAsync(title, isDrawer, createViewModel)));
+            return await (await dispatcher.InvokeAsync(() => ShowAsync(title, isDrawer, createViewModel, layout)));
 
         if (WpfApp.Current.MainWindow is not MainWindow { IsVisible: true, DataContext: MainViewModel shell }
             || !ReferenceEquals(shell.Interactions, this))
@@ -129,7 +131,7 @@ public sealed class InteractionService : ObservableObject, IInteractionService
             }
 
             Finish(new InteractionResult<TResult>(false, default));
-        });
+        }, layout);
 
         if (Active is { } previous)
             previous.IsActive = false;
@@ -153,12 +155,14 @@ public sealed class InteractionService : ObservableObject, IInteractionService
 }
 
 public sealed partial class InteractionEntry(
-    string title, object viewModel, bool isDrawer, IInputElement? previousFocus, Func<Task> dismiss)
+    string title, object viewModel, bool isDrawer, IInputElement? previousFocus, Func<Task> dismiss,
+    InteractionContentLayout layout = InteractionContentLayout.Standard)
     : ObservableObject
 {
     public string Title { get; } = title;
     public object ViewModel { get; } = viewModel;
     public bool IsDrawer { get; } = isDrawer;
+    public InteractionContentLayout Layout { get; } = layout;
     internal IInputElement? PreviousFocus { get; } = previousFocus;
     public IAsyncRelayCommand DismissCommand { get; } = new AsyncRelayCommand(dismiss);
 

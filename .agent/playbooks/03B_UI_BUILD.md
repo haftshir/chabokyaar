@@ -17,6 +17,8 @@
 
 ## ۲. چهار خط قرمز مطلق معماری MVVM (تخلف = رد کامل کد!)
 
+> ریشهٔ XAML هر صفحهٔ جدید ماژول باید یکی از چهار پوستهٔ `PagedDataPageShell`، `DashboardPageShell`، `DocumentWorkspaceShell` یا `SplitMasterDetailShell` از `Chabokyaar.UI.Views.Shells` باشد. چیدمان محتوا در Slotهای پوسته قرار می‌گیرد؛ چیدمان سطح صفحه با `Grid` یا `StackPanel` جداگانه پذیرفته نیست. فرم‌های مودال و کشو از `ModalDrawerFormShell` در میزبان مرکزی استفاده می‌کنند.
+
 1. **قانون ۱به‌۱ واقعی View و ViewModel (`Zero God-ViewModel & Zero Dummy Subclassing`):**
    - هر `RouteKey` در جدول `spec.md` **باید کلاس ViewModel کاملاً مستقل خودش را در فایل جداگانهٔ `<PageName>ViewModel.cs` داشته باشد** که مستقیم از `PageViewModelBase` ارث می‌برد و **فقط** پراپرتی‌ها، کوئری‌ها و فرمان‌های مربوط به همان صفحه را نگه می‌دارد!
    - 🚫 **اکیداً ممنوع:** اشتراک یک ViewModel بین چند View (که باعث کرش `PageRegistry` می‌شود).

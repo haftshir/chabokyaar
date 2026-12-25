@@ -182,3 +182,15 @@ public partial class InvoicesListViewModel : PageViewModelBase
 - `NumericInputBox.Value` و `MoneyNumericBox.Value` را به مقدار `decimal?` متصل کن. `Unit` فقط برچسب نمایشی است؛ نمایش «تومان» تبدیل مبلغ انجام نمی‌دهد.
 - `LoadingSkeletonView.IsBusy`، `EmptyStateView.Visibility` و سه بخش `ErrorStateBanner` را به وضعیت صفحه متصل کن. برای شاخص‌ها، مقدار آمادهٔ Application را به `KpiStatCard` یا فهرست `SummaryMetricItem` بده؛ `ValueFormat` فقط شکل نمایش عدد را تعیین می‌کند.
 - `PaginationBar` به `PageNumber`، `PageSize`، `TotalCount`، `TotalPages`، `IsBusy` و فرمان‌های `FirstPageCommand`، `PreviousPageCommand`، `NextPageCommand`، `LastPageCommand` و `ChangePageSizeCommand` در `PagedPageViewModelBase` وصل می‌شود. اکشن اصلی صفحه را فقط در `PageHeaderBar.PrimaryActionCommand` قرار بده و برای `SecondaryActions` از استایل‌های ثانویه استفاده کن.
+
+## ۷. پوسته‌های آمادهٔ صفحه
+
+پوسته‌ها در `Chabokyaar.UI.Views.Shells` هستند و مستقیماً ریشهٔ XAML نما می‌شوند. کلاس code-behind از نوع همان ریشه ارث می‌برد. پراپرتی‌های هدر روی خود پوسته قرار دارند و Slot هدر برای اکشن ثانویه `SecondaryActionsContent` است.
+
+- `PagedDataPageShell`: `SummaryStripContent`، `FilterBarContent`، `DataContent`. صفحه‌بندی از DataContext خوانده می‌شود؛ برای فهرست بدون صفحه‌بندی `ShowPagination="False"` بگذار.
+- `DashboardPageShell`: `KpiCardsContent`، `QuickActionsContent`، `MainWidgetsContent`.
+- `DocumentWorkspaceShell`: `DocumentHeaderContent`، `DocumentLinesContent`، `StickyFooterSummaryContent`. جدول اقلام در Slot میانی اسکرول خودش را دارد. جمع‌های آماده را با `SummaryMetricStrip` در فوتر بگذار و دکمه‌ها را به `SaveDraftCommand` و `PrimaryActionCommand` وصل کن. فرمان بازگشت پیش‌فرض، فرمان ناوبری پوستهٔ اصلی است.
+- `SplitMasterDetailShell`: `MasterContent` و `DetailContent`.
+- `ModalDrawerFormShell`: `FormContent`، `Error` و `PrimaryActionCommand`. برای میزبانی از `InteractionContentLayout.FormShell` استفاده کن تا فرمان بستن و انصراف از میزبان و محافظ تغییرات عبور کند.
+
+برای پوسته‌های لیست، داشبورد و دوپنلی، `IsBusy`، `IsEmpty`، `HasError`، `Error`، `Loaded` و `RefreshCommand` از DataContext خوانده می‌شوند. `HasLoadedContent` نام پراپرتی نمایشی متناظر با `Loaded` است.

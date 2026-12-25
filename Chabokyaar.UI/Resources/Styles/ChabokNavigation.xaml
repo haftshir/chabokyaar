@@ -11,6 +11,7 @@
     <conv:PersianNumberConverter x:Key="Pager.PersianNumber" />
 
     <Style TargetType="comp:PageHeaderBar" BasedOn="{StaticResource ChabokUI.Component}">
+        <Setter Property="BackButtonStyle" Value="{DynamicResource Button.Subtle}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="comp:PageHeaderBar">
@@ -28,7 +29,7 @@
                                     Command="{TemplateBinding BackCommand}"
                                     Visibility="Collapsed"
                                     Margin="{DynamicResource Space.Inline}"
-                                    Style="{DynamicResource Button.Subtle}" />
+                                    Style="{TemplateBinding BackButtonStyle}" />
                             <StackPanel>
                                 <TextBlock Text="{TemplateBinding Breadcrumb}"
                                            TextWrapping="Wrap"

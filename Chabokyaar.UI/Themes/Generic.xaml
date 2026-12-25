@@ -1,0 +1,6 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Chabokyaar.UI;component/Resources/Styles/ChabokPageShells.xaml" />
+        <ResourceDictionary Source="/Chabokyaar.UI;component/Resources/Styles/ChabokInteractionShell.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

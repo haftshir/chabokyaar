@@ -7,6 +7,15 @@ namespace Chabokyaar.UI.Views.Components;
 
 public sealed class PageHeaderBar : Control
 {
+    public static readonly DependencyProperty BackButtonStyleProperty = DependencyProperty.Register(
+        nameof(BackButtonStyle), typeof(Style), typeof(PageHeaderBar));
+
+    public Style? BackButtonStyle
+    {
+        get => (Style?)GetValue(BackButtonStyleProperty);
+        set => SetValue(BackButtonStyleProperty, value);
+    }
+
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
         nameof(Title), typeof(string), typeof(PageHeaderBar));
 

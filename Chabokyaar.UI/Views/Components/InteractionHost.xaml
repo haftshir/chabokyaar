@@ -67,7 +67,8 @@
             <DataTemplate>
                 <Grid IsEnabled="{Binding IsActive}">
                     <Border Background="{DynamicResource Text}" Opacity="0.4" />
-                    <Border Padding="{DynamicResource Space.CardPadding}"
+                    <Border comp:InteractionHost.Entry="{Binding}"
+                            Padding="{DynamicResource Space.CardPadding}"
                             Background="{DynamicResource Surface}"
                             BorderBrush="{DynamicResource Border}"
                             BorderThickness="1"
@@ -92,26 +93,47 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <DockPanel>
-                            <DockPanel DockPanel.Dock="Top" Margin="{DynamicResource Space.Stack}">
-                                <Button DockPanel.Dock="Right"
-                                        Content="بستن"
-                                        TabIndex="1000"
-                                        Command="{Binding DismissCommand}"
-                                        Style="{DynamicResource Button.Subtle}" />
-                                <TextBlock Text="{Binding Title}"
-                                           TextWrapping="Wrap"
-                                           Style="{DynamicResource Text.SectionTitle}"
-                                           VerticalAlignment="Center" />
-                            </DockPanel>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto"
-                                          HorizontalScrollBarVisibility="Disabled"
-                                          Focusable="False">
-                                <ContentControl Content="{Binding ViewModel}"
-                                                HorizontalContentAlignment="Stretch"
-                                                Focusable="False" />
-                            </ScrollViewer>
-                        </DockPanel>
+                        <ContentControl Content="{Binding ViewModel}" Focusable="False">
+                            <ContentControl.Style>
+                                <Style TargetType="ContentControl">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ContentControl">
+                                                <DockPanel>
+                                                    <DockPanel DockPanel.Dock="Top" Margin="{DynamicResource Space.Stack}">
+                                                        <Button DockPanel.Dock="Right"
+                                                                Content="بستن"
+                                                                TabIndex="1000"
+                                                                Command="{Binding DismissCommand}"
+                                                                Style="{DynamicResource Button.Subtle}" />
+                                                        <TextBlock Text="{Binding Title}"
+                                                                   TextWrapping="Wrap"
+                                                                   Style="{DynamicResource Text.SectionTitle}"
+                                                                   VerticalAlignment="Center" />
+                                                    </DockPanel>
+                                                    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                                  HorizontalScrollBarVisibility="Disabled"
+                                                                  Focusable="False">
+                                                        <ContentPresenter />
+                                                    </ScrollViewer>
+                                                </DockPanel>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Layout}" Value="FormShell">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ContentControl">
+                                                        <ContentPresenter />
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ContentControl.Style>
+                        </ContentControl>
                     </Border>
                 </Grid>
             </DataTemplate>

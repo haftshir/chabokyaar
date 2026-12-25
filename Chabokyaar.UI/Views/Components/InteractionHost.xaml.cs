@@ -8,6 +8,16 @@ namespace Chabokyaar.UI.Views.Components;
 
 public partial class InteractionHost : UserControl
 {
+    public static readonly DependencyProperty EntryProperty = DependencyProperty.RegisterAttached(
+        "Entry", typeof(InteractionEntry), typeof(InteractionHost),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits));
+
+    public static InteractionEntry? GetEntry(DependencyObject element)
+        => (InteractionEntry?)element.GetValue(EntryProperty);
+
+    public static void SetEntry(DependencyObject element, InteractionEntry? entry)
+        => element.SetValue(EntryProperty, entry);
+
     public InteractionHost()
     {
         InitializeComponent();

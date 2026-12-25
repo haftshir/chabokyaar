@@ -129,7 +129,7 @@
 
 ---
 
-## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (77 کلید در `Resources/Styles/`)
+## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (80 کلید در `Resources/Styles/`)
 
 | کلید (`x:Key`) | نوع / `TargetType` | ارث‌بری (`BasedOn`) | فایل منبع | قانون کاربرد شناختی |
 |---|---|---|---|---|
@@ -165,6 +165,9 @@
 | `ChabokUI.PageRange` | `conv:PageRangeConverter` | `—` | `Styles/ChabokNavigation.xaml` | استایل استاندارد سیستم طراحی |
 | `Header.HasText` | `conv:StringToVisibilityConverter` | `—` | `Styles/ChabokNavigation.xaml` | استایل استاندارد سیستم طراحی |
 | `Pager.PersianNumber` | `conv:PersianNumberConverter` | `—` | `Styles/ChabokNavigation.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.PageShell` | `shell:PageShellBase` | `—` | `Styles/ChabokPageShells.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.StatePageShell` | `shell:StatePageShellBase` | `ChabokUI.PageShell` | `Styles/ChabokPageShells.xaml` | استایل استاندارد سیستم طراحی |
+| `ChabokUI.PageStateHost` | `ContentControl` | `—` | `Styles/ChabokPageShells.xaml` | استایل استاندارد سیستم طراحی |
 | `ChipToggle` | `ToggleButton` | `—` | `Styles/Chips.xaml` | چیپ فیلتر چندحالته (حداکثر ۵ تا ۷ چیپ هم‌زمان) |
 | `ToggleGroup` | `RadioButton` | `—` | `Styles/Controls.xaml` | دکمهٔ انتخاب گروهی (`Segmented Control` برای ۲ تا ۴ وضعیت) |
 | `FilterPill` | `RadioButton` | `—` | `Styles/Controls.xaml` | قرص فیلتر تک‌انتخابی (`RadioButton`) |
