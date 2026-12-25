@@ -12,6 +12,7 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
     <ProjectReference Include="../../Core.Inventory/Core.Inventory.csproj" />
     <ProjectReference Include="../../Core.Catalog/Core.Catalog.csproj" />
+    <ProjectReference Include="../../Core.Commerce/Core.Commerce.csproj" />
     <ProjectReference Include="../../Core.SharedKernel/Core.SharedKernel.csproj" />
     <ProjectReference Include="../../Core.Treasury/Core.Treasury.csproj" />
     <ProjectReference Include="../../Core.Accounting/Core.Accounting.csproj" />
