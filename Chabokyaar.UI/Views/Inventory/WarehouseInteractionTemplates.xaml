@@ -1,0 +1,79 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                    xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                    xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Inventory">
+    <Style x:Key="WarehouseFormFields" TargetType="{x:Type StackPanel}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                <Setter Property="IsEnabled" Value="False" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <DataTemplate DataType="{x:Type vm:WarehouseEditorViewModel}">
+        <shell:ModalDrawerFormShell Error="{Binding Error}"
+                                    IsBusy="{Binding IsBusy}"
+                                    PrimaryActionCommand="{Binding SaveCommand}">
+            <shell:ModalDrawerFormShell.FormContent>
+                <StackPanel Style="{StaticResource WarehouseFormFields}">
+                    <comp:FormField Label="کد انبار" Margin="{DynamicResource Space.Stack}">
+                        <TextBlock Text="{Binding DisplayCode}"
+                                   Style="{DynamicResource Text.TabularNumber}" />
+                    </comp:FormField>
+                    <comp:FormField Label="نام انبار"
+                                    IsRequired="True"
+                                    ErrorMessage="{Binding NameError}"
+                                    ShowValidationErrors="{Binding ShowValidationErrors}"
+                                    Margin="{DynamicResource Space.Stack}">
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="نام انبار"
+                                 Style="{DynamicResource Input.Text}" />
+                    </comp:FormField>
+                    <comp:FormField Label="توضیحات">
+                        <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                                 AutomationProperties.Name="توضیحات انبار"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 MinHeight="88"
+                                 Style="{DynamicResource Input.Text}" />
+                    </comp:FormField>
+                </StackPanel>
+            </shell:ModalDrawerFormShell.FormContent>
+        </shell:ModalDrawerFormShell>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:WarehouseDefaultsFormViewModel}">
+        <shell:ModalDrawerFormShell Error="{Binding Error}"
+                                    IsBusy="{Binding IsBusy}"
+                                    PrimaryActionCommand="{Binding SaveCommand}">
+            <shell:ModalDrawerFormShell.FormContent>
+                <StackPanel Style="{StaticResource WarehouseFormFields}">
+                    <comp:FormField Label="انبار عمومی"
+                                    IsRequired="True"
+                                    ErrorMessage="{Binding GeneralError}"
+                                    ShowValidationErrors="{Binding ShowValidationErrors}"
+                                    Margin="{DynamicResource Space.Stack}">
+                        <ComboBox ItemsSource="{Binding ActiveWarehouses}"
+                                  SelectedValuePath="Id"
+                                  SelectedValue="{Binding GeneralId, Mode=TwoWay}"
+                                  DisplayMemberPath="Name"
+                                  AutomationProperties.Name="انبار عمومی"
+                                  Style="{DynamicResource Input.Combo}" />
+                    </comp:FormField>
+                    <comp:FormField Label="انبار خرید"
+                                    IsRequired="True"
+                                    ErrorMessage="{Binding PurchaseError}"
+                                    ShowValidationErrors="{Binding ShowValidationErrors}">
+                        <ComboBox ItemsSource="{Binding ActiveWarehouses}"
+                                  SelectedValuePath="Id"
+                                  SelectedValue="{Binding PurchaseId, Mode=TwoWay}"
+                                  DisplayMemberPath="Name"
+                                  AutomationProperties.Name="انبار خرید"
+                                  Style="{DynamicResource Input.Combo}" />
+                    </comp:FormField>
+                </StackPanel>
+            </shell:ModalDrawerFormShell.FormContent>
+        </shell:ModalDrawerFormShell>
+    </DataTemplate>
+</ResourceDictionary>

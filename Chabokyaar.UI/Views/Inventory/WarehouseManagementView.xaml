@@ -1,11 +1,129 @@
-<UserControl x:Class="Chabokyaar.UI.Views.Inventory.WarehouseManagementView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:conv="clr-namespace:Chabokyaar.UI.Converters" FlowDirection="RightToLeft" Loaded="OnLoaded">
-<UserControl.Resources><conv:BoolToVisibilityConverter x:Key="BoolToVis"/></UserControl.Resources>
-<Grid Margin="24">
-<DockPanel>
-<StackPanel DockPanel.Dock="Top"><TextBlock Text="مدیریت انبارها" FontSize="{DynamicResource Font.Size.Lg}" FontWeight="SemiBold" Margin="4,8"/><TextBlock Text="در حال دریافت یا ثبت اطلاعات…" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" Margin="4"/><StackPanel Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" Background="{DynamicResource DangerSoft}" Margin="4"><TextBlock Text="{Binding Error.What}" TextWrapping="Wrap"/><TextBlock Text="{Binding Error.Why}" TextWrapping="Wrap"/><TextBlock Text="{Binding Error.ActionHint}" TextWrapping="Wrap"/><Button Content="تلاش مجدد" Command="{Binding ReloadCommand}" Style="{StaticResource Button.Secondary}" Margin="4" /></StackPanel><TextBlock Text="موردی برای نمایش وجود ندارد." Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}" Margin="8"/><WrapPanel><Button Content="تعریف انبار" Command="{Binding EditCommand}" Style="{StaticResource Button.Primary}" Margin="4" /><TextBox Width="220" Style="{StaticResource Input.Search}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" Margin="4"/><ComboBox Style="{StaticResource Input.Combo}" SelectedIndex="{Binding StatusFilter}" Width="160" Margin="4"><ComboBoxItem Content="همه وضعیت‌ها"/><ComboBoxItem Content="فعال"/><ComboBoxItem Content="غیرفعال"/></ComboBox><Button Content="تازه‌خوانی" Command="{Binding ReloadCommand}" Style="{StaticResource Button.Secondary}" Margin="4" /></WrapPanel>
-</StackPanel>
-<WrapPanel DockPanel.Dock="Bottom" Margin="0,8"><TextBlock Text="پیش‌فرض عمومی" VerticalAlignment="Center"/><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding ActiveWarehouses}" SelectedItem="{Binding General}" DisplayMemberPath="Name" MinWidth="180" Margin="4"/><TextBlock Text="پیش‌فرض خرید" VerticalAlignment="Center"/><ComboBox Style="{StaticResource Input.Combo}" ItemsSource="{Binding ActiveWarehouses}" SelectedItem="{Binding Purchase}" DisplayMemberPath="Name" MinWidth="180" Margin="4"/><Button Content="ذخیره پیش‌فرض‌ها" Command="{Binding SaveDefaultsCommand}" Style="{StaticResource Button.Secondary}" Margin="4" /></WrapPanel>
-<Border Style="{StaticResource GridHost}" Margin="0,8"><DataGrid Style="{StaticResource GridBase}" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"><DataGrid.Columns><DataGridTextColumn Header="کد" Binding="{Binding Source.Code}" Width="*" /><DataGridTextColumn Header="نام" Binding="{Binding Source.Name}" Width="*" /><DataGridTextColumn Header="توضیحات" Binding="{Binding Source.Description}" Width="*" /><DataGridTextColumn Header="پیش‌فرض" Binding="{Binding Roles}" Width="*" /><DataGridTextColumn Header="وضعیت" Binding="{Binding Status}" Width="*" /><DataGridTemplateColumn Header="عملیات" Width="Auto"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Button.Secondary}" Content="{Binding ToggleLabel}" Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Margin="4"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTemplateColumn Header="عملیات" Width="Auto"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Button.Secondary}" Content="ویرایش" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Margin="4"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn></DataGrid.Columns></DataGrid></Border>
-</DockPanel>
-<Border Visibility="{Binding Editing, Converter={StaticResource BoolToVis}}" Background="{DynamicResource Bg}" Padding="24"><Border Style="{StaticResource Card}" Width="440" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24"><StackPanel><TextBlock Text="تعریف / ویرایش انبار" FontSize="{DynamicResource Font.Size.Lg}" FontWeight="SemiBold" Margin="4,8"/><TextBlock Text="کد انبار"/><TextBox Text="{Binding Code}" IsReadOnly="True" Style="{StaticResource Input.Text}" Margin="4"/><TextBlock Text="نام انبار *"/><TextBox Style="{StaticResource Input.Text}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Margin="4"/><TextBlock Text="توضیحات"/><TextBox Style="{StaticResource Input.Text}" Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" Margin="4"/><TextBlock Text="{Binding Error.Why}" Foreground="{DynamicResource Danger}" TextWrapping="Wrap"/><WrapPanel><Button Content="ذخیره" Command="{Binding SaveCommand}" Style="{StaticResource Button.Secondary}" Margin="4" /><Button Content="انصراف" Command="{Binding CancelEditCommand}" Style="{StaticResource Button.Secondary}" Margin="4" /></WrapPanel></StackPanel></Border></Border>
-</Grid></UserControl>
+<shell:PagedDataPageShell x:Class="Chabokyaar.UI.Views.Inventory.WarehouseManagementView"
+                          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                          xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                          xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                          xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Inventory"
+                          mc:Ignorable="d"
+                          d:DataContext="{d:DesignInstance Type=vm:WarehouseManagementViewModel, IsDesignTimeCreatable=True}"
+                          FlowDirection="RightToLeft"
+                          Loaded="OnLoaded"
+                          Title="مدیریت انبارها"
+                          Breadcrumb="انبار"
+                          Subtitle="انبارها را تعریف کنید، وضعیتشان را تغییر دهید و پیش‌فرض‌های عمومی و خرید را تعیین کنید."
+                          PrimaryActionText="تعریف انبار"
+                          PrimaryActionIcon="{DynamicResource Icon.Plus}"
+                          PrimaryActionCommand="{Binding NewWarehouseCommand}"
+                          RetryCommand="{Binding ReloadCommand}"
+                          EmptyIcon="{DynamicResource Icon.Warehouse}"
+                          ShowPagination="False">
+    <shell:PagedDataPageShell.Style>
+        <Style TargetType="{x:Type shell:PagedDataPageShell}">
+            <Setter Property="EmptyTitle" Value="انبار ثبت‌شده‌ای وجود ندارد" />
+            <Setter Property="EmptyMessage" Value="برای شروع، اولین انبار را تعریف کنید." />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding HasFilters}" Value="True">
+                    <Setter Property="EmptyTitle" Value="انباری با این فیلترها پیدا نشد" />
+                    <Setter Property="EmptyMessage" Value="عبارت جستجو یا وضعیت را تغییر دهید." />
+                    <Setter Property="EmptyActionText" Value="پاک‌کردن فیلترها" />
+                    <Setter Property="EmptyActionCommand" Value="{Binding ClearFiltersCommand}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </shell:PagedDataPageShell.Style>
+
+    <shell:PagedDataPageShell.InputBindings>
+        <KeyBinding Key="F"
+                    Modifiers="Control"
+                    Command="{x:Static comp:SearchFilterBar.FocusSearchCommand}"
+                    CommandTarget="{Binding ElementName=WarehouseSearch}" />
+    </shell:PagedDataPageShell.InputBindings>
+
+    <shell:PagedDataPageShell.SecondaryActionsContent>
+        <WrapPanel>
+            <Button Content="انبارهای پیش‌فرض"
+                    Command="{Binding EditDefaultsCommand}"
+                    Margin="{DynamicResource Space.Inline}"
+                    Style="{DynamicResource Button.Secondary}" />
+            <Button Content="تازه‌خوانی"
+                    Command="{Binding ReloadCommand}"
+                    Style="{DynamicResource Button.Subtle}" />
+        </WrapPanel>
+    </shell:PagedDataPageShell.SecondaryActionsContent>
+
+    <shell:PagedDataPageShell.FilterBarContent>
+        <comp:SearchFilterBar x:Name="WarehouseSearch"
+                              Placeholder="جستجو با نام یا کد انبار"
+                              SearchText="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                              SearchCommand="{Binding ApplyFiltersCommand}">
+            <comp:SearchFilterBar.Filters>
+                <ComboBox AutomationProperties.Name="فیلتر وضعیت انبار"
+                          MinWidth="148"
+                          SelectedIndex="{Binding StatusFilter}"
+                          Style="{DynamicResource Input.Combo}">
+                    <ComboBoxItem Content="همهٔ وضعیت‌ها" />
+                    <ComboBoxItem Content="فعال" />
+                    <ComboBoxItem Content="غیرفعال" />
+                </ComboBox>
+            </comp:SearchFilterBar.Filters>
+        </comp:SearchFilterBar>
+    </shell:PagedDataPageShell.FilterBarContent>
+
+    <shell:PagedDataPageShell.DataContent>
+        <Border Style="{DynamicResource GridHost}">
+            <DataGrid AutomationProperties.Name="فهرست انبارها"
+                      ItemsSource="{Binding Rows}"
+                      Style="{DynamicResource GridBase}"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="False"
+                      IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="کد انبار" Width="Auto" MinWidth="104"
+                                            SortMemberPath="Source.Code">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding DisplayCode}"
+                                           FlowDirection="LeftToRight"
+                                           HorizontalAlignment="Right"
+                                           VerticalAlignment="Center"
+                                           Margin="{DynamicResource Space.RowPadding}"
+                                           Style="{DynamicResource Text.TabularNumber}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="نام انبار" Binding="{Binding Source.Name}" Width="*" MinWidth="132" />
+                    <DataGridTextColumn Header="توضیحات" Binding="{Binding Source.Description}" Width="2*" MinWidth="152" />
+                    <DataGridTextColumn Header="پیش‌فرض برای" Binding="{Binding Roles}" Width="Auto" MinWidth="112" />
+                    <DataGridTemplateColumn Header="وضعیت" Width="Auto" MinWidth="92" SortMemberPath="Source.IsActive">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <comp:StatusBadge Text="{Binding Status}"
+                                                  Tone="{Binding StatusTone}"
+                                                  HorizontalAlignment="Right"
+                                                  VerticalAlignment="Center" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="عملیات" Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="ویرایش"
+                                            Command="{Binding DataContext.EditWarehouseCommand, RelativeSource={RelativeSource AncestorType=shell:PagedDataPageShell}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{DynamicResource Button.Subtle}" />
+                                    <Button Content="{Binding ToggleLabel}"
+                                            Command="{Binding DataContext.ToggleCommand, RelativeSource={RelativeSource AncestorType=shell:PagedDataPageShell}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{DynamicResource Button.Subtle}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </shell:PagedDataPageShell.DataContent>
+</shell:PagedDataPageShell>

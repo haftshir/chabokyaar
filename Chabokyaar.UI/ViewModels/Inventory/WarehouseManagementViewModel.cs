@@ -1,6 +1,8 @@
+using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Modules.Inventory.Commands;
 using Chabokyaar.Application.Modules.Inventory.DTOs;
 using Chabokyaar.Application.Modules.Inventory.Queries;
+using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -8,76 +10,167 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace Chabokyaar.UI.ViewModels.Inventory;
 
-public partial class WarehouseManagementViewModel : PageViewModelBase, IDirtyState
+public partial class WarehouseManagementViewModel : PageViewModelBase
 {
-    private readonly InitialStockSession? _session;
-    private readonly IConfirmationService? _confirmation;
+    private readonly IQueryHandler<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>? _getWarehouses;
+    private readonly IQueryHandler<GetWarehouseDefaultsQuery, InventoryResult<WarehouseDefaultsDto>>? _getDefaults;
+    private readonly ICommandHandler<SaveWarehouseCommand, InventoryResult<WarehouseDto>>? _saveWarehouse;
+    private readonly ICommandHandler<SetWarehouseDefaultsCommand, InventoryResult<WarehouseDefaultsDto>>? _saveDefaults;
+    private readonly IInteractionService? _interaction;
     private WarehouseDefaultsDto _defaults = new(null, null);
-    private IReadOnlyList<WarehouseDto> _all = [];
+    private IReadOnlyList<WarehouseRow> _allRows = [];
+    private IReadOnlyList<WarehouseDto> _activeWarehouses = [];
+
     [ObservableProperty] private IReadOnlyList<WarehouseRow> rows = [];
-    [ObservableProperty] private IReadOnlyList<WarehouseDto> activeWarehouses = [];
-    [ObservableProperty] private WarehouseDto? general;
-    [ObservableProperty] private WarehouseDto? purchase;
     [ObservableProperty] private string search = "";
     [ObservableProperty] private int statusFilter;
-    [ObservableProperty] private bool editing;
-    [ObservableProperty] private string name = "";
-    [ObservableProperty] private string description = "";
-    [ObservableProperty] private string code = "";
-    private WarehouseDto? _edited;
-    public bool HasUnsavedChanges => Editing || General?.Id != _defaults.GeneralId || Purchase?.Id != _defaults.PurchaseId;
-    public string UnsavedChangesDescription => "تغییرات انبار ذخیره نشده است.";
-    public WarehouseManagementViewModel() { LoadDesignData(); }
-    partial void LoadDesignData();
-    public WarehouseManagementViewModel(InitialStockSession session, IConfirmationService confirmation) { _session = session; _confirmation = confirmation; }
-    partial void OnSearchChanged(string value) => Filter();
-    partial void OnStatusFilterChanged(int value) => Filter();
-    private void Filter()
+    [ObservableProperty] private bool hasFilters;
+
+    public WarehouseManagementViewModel()
     {
-        Rows = _all.Where(item => (StatusFilter == 0 || item.IsActive == (StatusFilter == 1)) && (item.Name.Contains(Search, StringComparison.OrdinalIgnoreCase) || item.Code.Contains(Search, StringComparison.OrdinalIgnoreCase))).Select(item => new WarehouseRow(item, _defaults)).ToArray();
+        LoadDesignData();
+    }
+
+    public WarehouseManagementViewModel(
+        IQueryHandler<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>> getWarehouses,
+        IQueryHandler<GetWarehouseDefaultsQuery, InventoryResult<WarehouseDefaultsDto>> getDefaults,
+        ICommandHandler<SaveWarehouseCommand, InventoryResult<WarehouseDto>> saveWarehouse,
+        ICommandHandler<SetWarehouseDefaultsCommand, InventoryResult<WarehouseDefaultsDto>> saveDefaults,
+        IInteractionService interaction)
+    {
+        _getWarehouses = getWarehouses;
+        _getDefaults = getDefaults;
+        _saveWarehouse = saveWarehouse;
+        _saveDefaults = saveDefaults;
+        _interaction = interaction;
+        PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName is nameof(IsBusy) or nameof(Loaded))
+                EditDefaultsCommand.NotifyCanExecuteChanged();
+        };
+    }
+
+    partial void LoadDesignData();
+
+    partial void OnStatusFilterChanged(int value) => ApplyFilters();
+
+    [RelayCommand]
+    private void ApplyFilters()
+    {
+        var term = Search.Trim();
+        var codeTerm = PersianDigits.ToEn(term);
+        HasFilters = term.Length > 0 || StatusFilter != 0;
+        Rows = _allRows.Where(row =>
+            (StatusFilter == 0 || row.Source.IsActive == (StatusFilter == 1)) &&
+            (row.Source.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+             row.Source.Code.Contains(codeTerm, StringComparison.OrdinalIgnoreCase))).ToArray();
         IsEmpty = Rows.Count == 0;
     }
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        Search = "";
+        StatusFilter = 0;
+        ApplyFilters();
+    }
+
+    [RelayCommand]
+    public Task ReloadAsync() => RunSafeAsync(
+        ReadAsync, "فهرست انبارها بارگذاری نشد.", "دوباره تلاش کنید.");
+
     private async Task ReadAsync(CancellationToken token)
     {
-        if (_session is null) return;
-        _all = Require(await _session.Query<GetWarehousesQuery, InventoryResult<IReadOnlyList<WarehouseDto>>>(new(), token));
-        _defaults = Require(await _session.Query<GetWarehouseDefaultsQuery, InventoryResult<WarehouseDefaultsDto>>(new(), token));
-        ActiveWarehouses = _all.Where(item => item.IsActive).ToArray();
-        General = ActiveWarehouses.FirstOrDefault(item => item.Id == _defaults.GeneralId);
-        Purchase = ActiveWarehouses.FirstOrDefault(item => item.Id == _defaults.PurchaseId);
-        Filter();
+        if (_getWarehouses is null || _getDefaults is null)
+            return;
+
+        var warehouses = await _getWarehouses.HandleAsync(new(), token);
+        token.ThrowIfCancellationRequested();
+        if (warehouses.Error is { } warehouseError)
+        {
+            Error = new("فهرست انبارها بارگذاری نشد.", warehouseError.Message, "دوباره تلاش کنید.");
+            return;
+        }
+
+        var defaults = await _getDefaults.HandleAsync(new(), token);
+        token.ThrowIfCancellationRequested();
+        if (defaults.Error is { } defaultsError)
+        {
+            Error = new("پیش‌فرض‌های انبار بارگذاری نشد.", defaultsError.Message, "دوباره تلاش کنید.");
+            return;
+        }
+
+        SetWarehouses(warehouses.Value!, defaults.Value!);
     }
-    private T Require<T>(InventoryResult<T> result) => result.Error is {} error ? throw new InvalidOperationException(error.Message) : result.Value!;
-    private Task Execute(Func<CancellationToken, Task> action) => RunSafeAsync(async token =>
+
+    private void SetWarehouses(IReadOnlyList<WarehouseDto> warehouses, WarehouseDefaultsDto defaults)
     {
-        try { await action(token); } catch (InvalidOperationException ex) { Error = new("عملیات انبار انجام نشد", ex.Message, "اطلاعات را بررسی و دوباره تلاش کنید."); }
-    }, "عملیات انبار ناموفق بود", "دوباره تلاش کنید.");
-    [RelayCommand] public Task ReloadAsync() => Execute(ReadAsync);
-    [RelayCommand] private void Edit(WarehouseRow? row)
-    {
-        _edited = row?.Source; Name = _edited?.Name ?? ""; Description = _edited?.Description ?? ""; Code = _edited?.Code ?? "تولید خودکار هنگام ثبت"; Editing = true; Error = null;
+        _defaults = defaults;
+        _allRows = warehouses.Select(warehouse => new WarehouseRow(warehouse, defaults)).ToArray();
+        _activeWarehouses = warehouses.Where(warehouse => warehouse.IsActive).ToArray();
+        ApplyFilters();
+        EditDefaultsCommand.NotifyCanExecuteChanged();
     }
-    [RelayCommand] private void CancelEdit() { Editing = false; Error = null; }
-    [RelayCommand] private Task SaveAsync() => Execute(async token =>
+
+    [RelayCommand]
+    private Task NewWarehouseAsync() => OpenEditorAsync(null);
+
+    [RelayCommand]
+    private Task EditWarehouseAsync(WarehouseRow row) => OpenEditorAsync(row.Source);
+
+    private async Task OpenEditorAsync(WarehouseDto? warehouse)
     {
-        if (_session is null) return;
-        Require(await _session.Command<SaveWarehouseCommand, InventoryResult<WarehouseDto>>(new(new(Name, Description), _edited?.Id), token));
-        Editing = false; await ReadAsync(token);
-    });
-    [RelayCommand] private async Task ToggleAsync(WarehouseRow row)
-    {
-        if (_session is null || _confirmation is null || !await _confirmation.ConfirmMediumRiskAsync("تغییر وضعیت انبار", $"{row.Source.Name}: {row.ToggleLabel}؟")) return;
-        await Execute(async token => { Require(await _session.Command<SaveWarehouseCommand, InventoryResult<WarehouseDto>>(new(new(row.Source.Name, row.Source.Description), row.Source.Id, !row.Source.IsActive), token)); await ReadAsync(token); });
+        if (_saveWarehouse is not { } save || _interaction is null)
+            return;
+
+        var title = warehouse is null ? "تعریف انبار" : "ویرایش انبار";
+        var result = await _interaction.ShowDrawerAsync<WarehouseEditorViewModel, WarehouseDto>(
+            title, complete => new WarehouseEditorViewModel(warehouse, save, complete),
+            InteractionContentLayout.FormShell);
+        if (result.IsAccepted)
+            await ReloadAsync();
     }
-    [RelayCommand] private Task SaveDefaultsAsync() => Execute(async token =>
+
+    private bool CanEditDefaults() => Loaded && !IsBusy && !HasError && _activeWarehouses.Count > 0;
+
+    [RelayCommand(CanExecute = nameof(CanEditDefaults))]
+    private async Task EditDefaultsAsync()
     {
-        if (_session is null || General is null || Purchase is null) return;
-        Require(await _session.Command<SetWarehouseDefaultsCommand, InventoryResult<WarehouseDefaultsDto>>(new(General.Id, Purchase.Id), token)); await ReadAsync(token);
-    });
-}
-public sealed record WarehouseRow(WarehouseDto Source, WarehouseDefaultsDto Defaults)
-{
-    public string Roles => string.Join("، ", new[] { Defaults.GeneralId == Source.Id ? "عمومی" : "", Defaults.PurchaseId == Source.Id ? "خرید" : "" }.Where(value => value.Length > 0));
-    public string Status => Source.IsActive ? "فعال" : "غیرفعال";
-    public string ToggleLabel => Source.IsActive ? "غیرفعال‌سازی" : "فعال‌سازی";
+        if (_saveDefaults is not { } save || _interaction is null)
+            return;
+
+        var result = await _interaction.ShowModalAsync<WarehouseDefaultsFormViewModel, WarehouseDefaultsDto>(
+            "انبارهای پیش‌فرض",
+            complete => new WarehouseDefaultsFormViewModel(_activeWarehouses, _defaults, save, complete),
+            InteractionContentLayout.FormShell);
+        if (result.IsAccepted)
+            await ReloadAsync();
+    }
+
+    [RelayCommand]
+    private async Task ToggleAsync(WarehouseRow row)
+    {
+        if (_saveWarehouse is not { } save || _interaction is null)
+            return;
+
+        var warehouse = row.Source;
+        if (!await _interaction.ConfirmMediumRiskAsync(
+            "تغییر وضعیت انبار", $"«{warehouse.Name}»: {row.ToggleLabel}؟"))
+            return;
+
+        await RunSafeAsync(async token =>
+        {
+            var command = new SaveWarehouseCommand(
+                new(warehouse.Name, warehouse.Description), warehouse.Id, !warehouse.IsActive);
+            var result = await save.HandleAsync(command, token);
+            token.ThrowIfCancellationRequested();
+            if (result.Error is { } error)
+            {
+                Error = new("وضعیت انبار تغییر نکرد.", error.Message, "فهرست را تازه کنید.");
+                return;
+            }
+
+            await ReadAsync(token);
+        }, "وضعیت انبار تغییر نکرد.", "دوباره تلاش کنید.");
+    }
 }
