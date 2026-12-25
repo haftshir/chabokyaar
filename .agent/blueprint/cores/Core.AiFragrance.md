@@ -6,13 +6,11 @@
 
 ## 1. Domain Ownership (Initial Boundary)
 
-This ledger is the sole source of truth for the future `Core.AiFragrance` domain. No business rule, model, dependency, or cross-domain policy has been decided yet.
-
-The domain name indicates a future fragrance intelligence capability, but the user has not supplied the intended behaviors. Scope must be captured before any Core code is written.
+This ledger is the source of truth for the future `Core.AiFragrance` domain. The proposal behavior is captured below; the recommendation method and Core model remain to be designed.
 
 ## 2. Confirmed Core Rules & Invariants
 
-No rules captured yet.
+- **`AIF-R01` (2026-12-26):** The offline assistant proposes blends of multiple bulk fragrances in specific quantities or proportions, with fixative according to the selected concentration. The proposal can be saved and reused as a formula in Catalog. Commerce coordinates availability checks when the saved formula is used for an order (`COM-R05`).
 
 ## 3. Open Decisions & Action Items
 
