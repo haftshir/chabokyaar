@@ -47,10 +47,18 @@ public sealed class TreasuryOperationsWorkflow(
 
     public async Task<TreasuryResult<TreasuryLedgerRowDto>> CreateTransferAsync(CreateTreasuryTransferCommand command, CancellationToken token)
     {
-        var input = command.Input;
+        var state = await repository.ReadAsync(token);
+        return await ApplyTransferAsync(state, command.Input, token);
+    }
+
+    private async Task<TreasuryResult<TreasuryLedgerRowDto>> ApplyTransferAsync(
+        TreasuryState state,
+        CreateTreasuryTransferInputDto input,
+        CancellationToken token,
+        Guid? originalEntryId = null)
+    {
         var validation = await ValidateOperationAsync(input.AmountRials, input.PartyId, token);
         if (validation is not null) return TreasuryResult<TreasuryLedgerRowDto>.Failure(validation);
-        var state = await repository.ReadAsync(token);
         if (!TryGetMonetaryResources(state, input.SourceResourceId, input.TargetResourceId, out var source, out var target, out var error))
             return TreasuryResult<TreasuryLedgerRowDto>.Failure(error!);
         try
@@ -67,7 +75,8 @@ public sealed class TreasuryOperationsWorkflow(
             };
             var journalId = await accounting.PostAsync(new(operation.Id, TreasuryEntryKind.Transfer, input.AmountRials, input.SourceResourceId, input.TargetResourceId, input.PartyId, null, operation.OccurredOnUtc, input.Description), token);
             var entry = new TreasuryLedgerEntrySnapshot(operation.Id, TreasuryEntryKind.Transfer, input.SourceResourceId, input.TargetResourceId, input.PartyId,
-                input.AmountRials, null, operation.OccurredOnUtc, BalanceOf(sourceCore), BalanceOf(targetCore), journalId, false, null, input.Description);
+                input.AmountRials, null, operation.OccurredOnUtc, BalanceOf(sourceCore), BalanceOf(targetCore),
+                journalId, originalEntryId.HasValue, originalEntryId, input.Description);
             var nextResources = state.Resources.SetItem(source!.Id, FromCore(source, sourceCore)).SetItem(target!.Id, FromCore(target, targetCore));
             var next = state with { Resources = nextResources, LedgerEntries = state.LedgerEntries.Add(entry) };
             if (!await repository.TryCommitAsync(state.Version, next, token))
@@ -80,13 +89,21 @@ public sealed class TreasuryOperationsWorkflow(
         }
     }
 
-    public Task<TreasuryResult<TreasuryLedgerRowDto>> CreateReceiptAsync(CreateTreasuryReceiptCommand command, CancellationToken token) =>
-        CreateSingleResourceOperationAsync(command.Input.ResourceId, command.Input.PartyId, command.Input.AmountRials,
-            TreasuryEntryKind.Receipt, command.Input.ReferenceDocumentId, command.Input.Description, token);
+    public async Task<TreasuryResult<TreasuryLedgerRowDto>> CreateReceiptAsync(CreateTreasuryReceiptCommand command, CancellationToken token)
+    {
+        var state = await repository.ReadAsync(token);
+        var input = command.Input;
+        return await ApplySingleResourceOperationAsync(state, input.ResourceId, input.PartyId, input.AmountRials,
+            TreasuryEntryKind.Receipt, input.ReferenceDocumentId, input.Description, token);
+    }
 
-    public Task<TreasuryResult<TreasuryLedgerRowDto>> CreatePaymentAsync(CreateTreasuryPaymentCommand command, CancellationToken token) =>
-        CreateSingleResourceOperationAsync(command.Input.ResourceId, command.Input.PartyId, command.Input.AmountRials,
-            TreasuryEntryKind.Payment, command.Input.ReferenceDocumentId, command.Input.Description, token);
+    public async Task<TreasuryResult<TreasuryLedgerRowDto>> CreatePaymentAsync(CreateTreasuryPaymentCommand command, CancellationToken token)
+    {
+        var state = await repository.ReadAsync(token);
+        var input = command.Input;
+        return await ApplySingleResourceOperationAsync(state, input.ResourceId, input.PartyId, input.AmountRials,
+            TreasuryEntryKind.Payment, input.ReferenceDocumentId, input.Description, token);
+    }
 
     public async Task<TreasuryResult<TreasuryLedgerRowDto>> ReverseAsync(ReverseTreasuryDocumentCommand command, CancellationToken token)
     {
@@ -94,29 +111,40 @@ public sealed class TreasuryOperationsWorkflow(
             return TreasuryResult<TreasuryLedgerRowDto>.Failure(new("TREASURY.REVERSAL_REASON_REQUIRED", "دلیل سند معکوس اجباری است."));
         var state = await repository.ReadAsync(token);
         var original = state.LedgerEntries.FirstOrDefault(item => item.Id == command.OriginalDocumentId);
-        if (original is null || original.IsReversal)
+        if (original is null || original.IsReversal ||
+            state.LedgerEntries.Any(item => item.OriginalEntryId == original.Id))
             return TreasuryResult<TreasuryLedgerRowDto>.Failure(new("TREASURY.REVERSAL_SOURCE_INVALID", "سند قابل معکوس‌سازی پیدا نشد."));
-        if (original.Kind == TreasuryEntryKind.Transfer)
-            return await CreateTransferAsync(new(new(original.TargetResourceId!.Value, original.SourceResourceId!.Value, original.AmountRials, original.PartyId, command.Reason)), token);
-        var resourceId = original.Kind == TreasuryEntryKind.Payment ? original.SourceResourceId : original.TargetResourceId;
-        var result = original.Kind == TreasuryEntryKind.Payment
-            ? await CreateReceiptAsync(new(new(resourceId!.Value, original.PartyId, original.AmountRials, original.ReferenceDocumentId, command.Reason)), token)
-            : await CreatePaymentAsync(new(new(resourceId!.Value, original.PartyId, original.AmountRials, original.ReferenceDocumentId, command.Reason)), token);
-        if (!result.Succeeded || result.Value is null) return result;
-        var current = await repository.ReadAsync(token);
-        var reversal = current.LedgerEntries[^1] with { IsReversal = true, OriginalEntryId = original.Id };
-        var replaced = current with { LedgerEntries = current.LedgerEntries.SetItem(current.LedgerEntries.Length - 1, reversal) };
-        if (!await repository.TryCommitAsync(current.Version, replaced, token))
-            return TreasuryResult<TreasuryLedgerRowDto>.Failure(new("TREASURY.CONCURRENT_UPDATE", "وضعیت خزانه هم‌زمان تغییر کرده است."));
-        return TreasuryResult<TreasuryLedgerRowDto>.Success(ToDto(reversal));
+
+        var reason = command.Reason.Trim();
+        return (original.Kind, original.SourceResourceId, original.TargetResourceId) switch
+        {
+            (TreasuryEntryKind.Transfer, Guid source, Guid target) =>
+                await ApplyTransferAsync(state, new(target, source, original.AmountRials, original.PartyId, reason),
+                    token, original.Id),
+            (TreasuryEntryKind.Payment, Guid source, _) =>
+                await ApplySingleResourceOperationAsync(state, source, original.PartyId, original.AmountRials,
+                    TreasuryEntryKind.Receipt, original.ReferenceDocumentId, reason, token, original.Id),
+            (TreasuryEntryKind.Receipt, _, Guid target) =>
+                await ApplySingleResourceOperationAsync(state, target, original.PartyId, original.AmountRials,
+                    TreasuryEntryKind.Payment, original.ReferenceDocumentId, reason, token, original.Id),
+            _ => TreasuryResult<TreasuryLedgerRowDto>.Failure(
+                new("TREASURY.REVERSAL_SOURCE_INVALID", "سند قابل معکوس‌سازی پیدا نشد."))
+        };
     }
 
-    private async Task<TreasuryResult<TreasuryLedgerRowDto>> CreateSingleResourceOperationAsync(Guid resourceId, Guid partyId, decimal amount,
-        TreasuryEntryKind kind, Guid? referenceDocumentId, string description, CancellationToken token)
+    private async Task<TreasuryResult<TreasuryLedgerRowDto>> ApplySingleResourceOperationAsync(
+        TreasuryState state,
+        Guid resourceId,
+        Guid partyId,
+        decimal amount,
+        TreasuryEntryKind kind,
+        Guid? referenceDocumentId,
+        string description,
+        CancellationToken token,
+        Guid? originalEntryId = null)
     {
         var validation = await ValidateOperationAsync(amount, partyId, token);
         if (validation is not null) return TreasuryResult<TreasuryLedgerRowDto>.Failure(validation);
-        var state = await repository.ReadAsync(token);
         if (!state.Resources.TryGetValue(resourceId, out var resource) || resource.Kind is TreasuryResourceKind.PosTerminal or TreasuryResourceKind.PaymentGateway)
             return TreasuryResult<TreasuryLedgerRowDto>.Failure(new("TREASURY.RESOURCE_NOT_FOUND", "منبع نقدی یا بانکی پیدا نشد."));
         try
@@ -128,7 +156,7 @@ public sealed class TreasuryOperationsWorkflow(
             var journalId = await accounting.PostAsync(new(operation.Id, kind, amount, kind == TreasuryEntryKind.Payment ? resourceId : null, kind == TreasuryEntryKind.Receipt ? resourceId : null, partyId, referenceDocumentId, operation.OccurredOnUtc, description), token);
             var entry = new TreasuryLedgerEntrySnapshot(operation.Id, kind, kind == TreasuryEntryKind.Payment ? resourceId : null, kind == TreasuryEntryKind.Receipt ? resourceId : null,
                 partyId, amount, referenceDocumentId, operation.OccurredOnUtc, kind == TreasuryEntryKind.Payment ? BalanceOf(core) : null, kind == TreasuryEntryKind.Receipt ? BalanceOf(core) : null,
-                journalId, false, null, description);
+                journalId, originalEntryId.HasValue, originalEntryId, description);
             var next = state with { Resources = state.Resources.SetItem(resourceId, FromCore(resource, core)), LedgerEntries = state.LedgerEntries.Add(entry) };
             if (!await repository.TryCommitAsync(state.Version, next, token))
                 return TreasuryResult<TreasuryLedgerRowDto>.Failure(new("TREASURY.CONCURRENT_UPDATE", "وضعیت خزانه هم‌زمان تغییر کرده است."));
@@ -150,22 +178,29 @@ public sealed class TreasuryOperationsWorkflow(
     private async Task<TreasuryResult<TreasuryResourceDto>> SaveResourceAsync(Guid? id, string title, TreasuryResourceKind kind, decimal opening,
         string? bankName, string? card, string? account, string? iban, bool isDefault, CancellationToken token)
     {
-        if (string.IsNullOrWhiteSpace(title) || opening < 0) return TreasuryResult<TreasuryResourceDto>.Failure(new("TREASURY.RESOURCE_INPUT_INVALID", "اطلاعات منبع معتبر نیست."));
+        if (string.IsNullOrWhiteSpace(title) || (!id.HasValue && opening < 0))
+            return TreasuryResult<TreasuryResourceDto>.Failure(new("TREASURY.RESOURCE_INPUT_INVALID", "اطلاعات منبع معتبر نیست."));
         var state = await repository.ReadAsync(token);
         TreasuryResourceSnapshot? existing = null;
-        if (id.HasValue && (!state.Resources.TryGetValue(id.Value, out existing) || existing is null)) return TreasuryResult<TreasuryResourceDto>.Failure(new("TREASURY.RESOURCE_NOT_FOUND", "منبع خزانه پیدا نشد."));
+        if (id.HasValue && (!state.Resources.TryGetValue(id.Value, out existing) || existing.Kind != kind))
+            return TreasuryResult<TreasuryResourceDto>.Failure(new("TREASURY.RESOURCE_NOT_FOUND", "منبع خزانه پیدا نشد."));
         var resourceId = id ?? Guid.NewGuid();
         var ledgerId = existing?.LedgerAccountId ?? Guid.NewGuid();
+        var balance = existing?.BalanceRials ?? opening;
         try
         {
-            if (kind == TreasuryResourceKind.CashBox) CashBox.Create(title, Money.FromRials(opening), new LedgerAccountId(ledgerId), isDefault);
-            else BankAccount.Create(bankName!, title, card!, new LedgerAccountId(ledgerId), Money.FromRials(opening), account, iban);
+            if (kind == TreasuryResourceKind.CashBox)
+                CashBox.Create(title, Money.FromRials(balance), new LedgerAccountId(ledgerId), isDefault);
+            else
+                BankAccount.Create(bankName!, title, card!, new LedgerAccountId(ledgerId), Money.FromRials(balance), account, iban);
         }
         catch (Exception exception) when (exception is Core.Treasury.Exceptions.TreasuryDomainException)
         {
             return TreasuryResult<TreasuryResourceDto>.Failure(new("TREASURY.RESOURCE_INPUT_INVALID", exception.Message));
         }
-        var snapshot = new TreasuryResourceSnapshot(resourceId, kind, title.Trim(), bankName, card, account, iban, opening, ledgerId, true, isDefault, null, existing?.HasOperationalHistory ?? false);
+        var snapshot = new TreasuryResourceSnapshot(
+            resourceId, kind, title.Trim(), bankName, card, account, iban, balance, ledgerId,
+            existing?.IsActive ?? true, isDefault, null, existing?.HasOperationalHistory ?? false);
         var next = state with { Resources = state.Resources.SetItem(resourceId, snapshot) };
         if (!await repository.TryCommitAsync(state.Version, next, token)) return TreasuryResult<TreasuryResourceDto>.Failure(new("TREASURY.CONCURRENT_UPDATE", "وضعیت خزانه هم‌زمان تغییر کرده است."));
         return TreasuryResult<TreasuryResourceDto>.Success(ToDto(snapshot));

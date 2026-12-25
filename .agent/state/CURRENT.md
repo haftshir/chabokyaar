@@ -8,14 +8,12 @@
   - `Core.SharedKernel`، `Core.Treasury` (`TRS-D01..08` بسته) و `Core.Accounting` (`ACC-D01..09` بسته) در Stage 1 کامل‌اند و برش Onboarding آن‌ها در `Application` پیاده شده است.
   - تنها دو هستهٔ دارای تصمیم باز / نیازمند تکمیل Core: **`Core.Commerce`** (`COM-D01..03` باز) و **`Core.AiFragrance`** (در ابتدای Thought Intake).
 
-## ۲. گام پیشنهادی بعدی (به انتخاب کاربر — رجوع به `ROADMAP.md`)
-1. **تأیید سریع برش‌های آمادهٔ UI (`Quick Sign-Off`):** بستن پروندهٔ اجرایی `INV-01` یا `PLT-01` و ثبت تیک `UI Sign-Off`.
-2. **شروع فیچر جدید با دقت و سرعت v2.1:**
-   - **مسیر الف (مالیِ آمادهٔ Core):** ورود به **`Stage 2 (02_FEATURE_SPEC.md)`** برای **`TRS-01`** (اول هم‌ترازی ۵–۱۰ خطی فهرست صفحات و Modalهای خزانه در چت، سپس تدوین `spec.md` با جدول ۱به‌۱ ViewModelها، سپس ساخت دوگامی ۳A و ۳B) یا **`ACC-01`**.
-   - **مسیر ب (بازرگانی و فروش):** ورود به **`Stage 1 (01_CORE.md)`** برای **`Core.Commerce`** جهت بستن ۳ تصمیم باز `COM-D01..03` و سپس ساخت `COM-01` و `COM-02`.
+## ۲. گام بعدی
+- **بازرگانی و فروش:** ورود به `Stage 1 (01_CORE.md)` برای `Core.Commerce`، بررسی تصمیم‌های باز `COM-D01..03` و سپس پیشبرد `COM-01` و `COM-02`. مرز Port مالی در جریان کار Commerce تعیین تکلیف می‌شود.
 
 ## ۳. مراجع سریع
-- **Stage فعال:** `Stage 3B — WPF UI Build` برای `TRS-01`؛ Application، مخزن Snapshot و UnitTests در Stage 3A تکمیل شده‌اند.
+- **فیچر فعال:** `TRS-01` — اصلاح محدود Stage 3A برای عبور به Commerce انجام شد: ویرایش منبع مانده را حفظ می‌کند و سند معکوس با یک ثبت به سند اصلی پیوند می‌خورد. مرجع: `.agent/blueprint/features/TRS-01/spec.md`.
+- **موارد موکول‌شدهٔ خزانه:** مهاجرت UI قدیمی، تکمیل فهرست کارت‌خوان و درگاه، و تعیین تکلیف Port حسابداری. `UI Sign-Off` باز است.
 - **ارتقای ChabokUI:** گام ۴ تکمیل شد؛ مرجع مونتاژ `.agent/profile/chabok-ui-catalog.md` و دروازهٔ Stage 3B اسکریپت `.agent/scripts/verify-chabok-ui.py` است.
 - جدول وضعیت فیچرها: `.agent/state/FEATURES.md` | ترتیب وابستگی‌ها: `.agent/state/ROADMAP.md`
 - مرز دامنه‌ها و `ADR-01..04`: `.agent/blueprint/SYSTEM_DOMAINS_MAP.md` | رادار قراردادها: `.agent/context/application-contracts.md`
