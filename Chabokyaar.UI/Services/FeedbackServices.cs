@@ -82,7 +82,7 @@ public interface IConfirmationService
     Task<bool> ConfirmHighRiskAsync(string title, string consequence, string confirmationPhrase);
 }
 
-public sealed class ConfirmationService : IConfirmationService
+public sealed class ConfirmationService(InteractionService interactions) : IConfirmationService
 {
     public Task<bool> ConfirmMediumRiskAsync(string title, string summary)
         => ShowAsync(title, summary, null);
@@ -93,14 +93,27 @@ public sealed class ConfirmationService : IConfirmationService
         return ShowAsync(title, consequence, confirmationPhrase);
     }
 
-    private static async Task<bool> ShowAsync(string title, string message, string? phrase)
+    private async Task<bool> ShowAsync(string title, string message, string? phrase)
     {
         var app = System.Windows.Application.Current;
-        return await app.Dispatcher.InvokeAsync(() =>
+        if (!app.Dispatcher.CheckAccess())
+            return await (await app.Dispatcher.InvokeAsync(() => ShowAsync(title, message, phrase)));
+
+        if (app.MainWindow is MainWindow { IsVisible: true, DataContext: ViewModels.MainViewModel shell }
+            && ReferenceEquals(shell.Interactions, interactions)
+            && ReferenceEquals(System.Windows.Input.Keyboard.FocusedElement is DependencyObject focused
+                ? Window.GetWindow(focused) : app.MainWindow, app.MainWindow))
         {
-            var dialog = new RiskConfirmDialog(title, message, phrase);
-            if (app.MainWindow is { IsVisible: true } owner) dialog.Owner = owner;
-            return dialog.ShowDialog() == true;
-        });
+            return phrase is null
+                ? await interactions.ConfirmMediumRiskAsync(title, message)
+                : await interactions.ConfirmHighRiskAsync(title, message, phrase);
+        }
+
+        var dialog = new RiskConfirmDialog(title, message, phrase);
+        var owner = app.Windows.OfType<Window>().FirstOrDefault(window => window.IsActive)
+            ?? app.MainWindow;
+        if (owner is { IsVisible: true })
+            dialog.Owner = owner;
+        return dialog.ShowDialog() == true;
     }
 }

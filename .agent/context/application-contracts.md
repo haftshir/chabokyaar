@@ -86,11 +86,13 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (81 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (84 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
-| `PagedResult<T>` | `( IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize)` | `—` | `Common/Results.cs` |
+| `PagedResult<T>` | `( IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize)` | `—` | `Common/Pagination/PagedResult.cs` |
+| `PagedResult<TItem, TSummary>` | `( IReadOnlyList<TItem> Items, int TotalCount, int PageNumber, int PageSize, TSummary Summary) : PagedResult<TItem>(Items, TotalCount, PageNumber, PageSize)` | `—` | `Common/Pagination/PagedResult.cs` |
+| `PageRequest` | `( int PageNumber = 1, int PageSize = 25, string? SearchTerm = null, string? SortBy = null, bool SortDescending = false)` | `—` | `Common/Pagination/PageRequest.cs` |
 | `CatalogItemActiveInputDto` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `ReferenceFragranceDto` | `(long Id, string Name, string Brand, string? ImageKey)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `ReferenceFragranceDetailsDto` | `(ReferenceFragranceDto Summary, FragranceSource Source, FragranceDetails Details, ImmutableArray<FragranceNote> Notes, ImmutableArray<FragranceAccord> Accords, ImmutableArray<SimilarFragrance> Similar)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
@@ -171,6 +173,7 @@
 | `CreateTreasuryReceiptInputDto` | `( Guid ResourceId, Guid PartyId, decimal AmountRials, Guid? ReferenceDocumentId = null, string Description = "")` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
 | `CreateTreasuryPaymentInputDto` | `( Guid ResourceId, Guid PartyId, decimal AmountRials, Guid? ReferenceDocumentId = null, string Description = "")` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
 | `TreasuryResult<T>` | `(T? Value, ImmutableArray<Common.AppError> Errors)` | `—` | `Modules/Treasury/DTOs/TreasuryDtos.cs` |
+| `TreasuryPostingRequest` | `( Guid OperationId, TreasuryEntryKind Kind, decimal AmountRials, Guid? SourceResourceId, Guid? TargetResourceId, Guid PartyId, Guid? ReferenceDocumentId, DateTimeOffset OccurredOnUtc, string Description)` | `—` | `Modules/Treasury/Ports/TreasuryPorts.cs` |
 
 ---
 

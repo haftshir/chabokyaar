@@ -20,7 +20,8 @@ from typing import Dict, List
 
 RECORD_RE = re.compile(
     r"\bpublic\s+(?:sealed\s+|abstract\s+)?record(?:\s+class|\s+struct)?\s+"
-    r"(?P<name>[A-Za-z_][A-Za-z0-9_<>]*)\s*(?P<params>\([^;\{]*\))?(?:\s*:\s*(?P<bases>[^\{;]+))?",
+    r"(?P<name>[A-Za-z_]\w*(?:<\s*\w+(?:\s*,\s*\w+)*\s*>)?)"
+    r"\s*(?P<params>\([^;\{]*\))?(?:\s*:\s*(?P<bases>[^\{;]+))?",
     re.MULTILINE,
 )
 
@@ -68,7 +69,7 @@ def classify_type(name: str, bases: str) -> str | None:
         return "Commands"
     if clean_name.endswith("Query") or "IQuery" in bases:
         return "Queries"
-    if clean_name.endswith(("Dto", "DTO", "Result", "Response", "Summary", "ReadModel", "View")):
+    if clean_name.endswith(("Dto", "DTO", "Request", "Result", "Response", "Summary", "ReadModel", "View")):
         return "DTOs"
     return None
 

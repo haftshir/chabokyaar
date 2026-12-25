@@ -87,7 +87,7 @@
 
 ---
 
-## ۴. توکن‌های ساختار، فاصله، اندازه و سایه (28 کلید)
+## ۴. توکن‌های ساختار، فاصله، اندازه و سایه (31 کلید)
 
 | کلید (`x:Key`) | نوع | مقدار | یادداشت |
 |---|---|---|---|
@@ -103,11 +103,14 @@
 | `Space.PagePadding` | `Thickness` | `24,8,24,28` | توکن ساختاری شبکهٔ فضایی |
 | `Space.RowPadding` | `Thickness` | `12,8,12,8` | توکن ساختاری شبکهٔ فضایی |
 | `Space.Stack` | `Thickness` | `0,0,0,12` | توکن ساختاری شبکهٔ فضایی |
+| `Space.Inline` | `Thickness` | `0,0,8,0` | توکن ساختاری شبکهٔ فضایی |
 | `Space.Section` | `Thickness` | `0,0,0,20` | توکن ساختاری شبکهٔ فضایی |
 | `Control.Height` | `sys:Double` | `40` | حداقل هدف کلیکی قانون فیتس |
 | `Control.Height.Sm` | `sys:Double` | `32` | حداقل هدف کلیکی قانون فیتس |
 | `Control.Height.Lg` | `sys:Double` | `44` | حداقل هدف کلیکی قانون فیتس |
 | `Control.Height.Input` | `sys:Double` | `40` | حداقل هدف کلیکی قانون فیتس |
+| `Interaction.Modal.Width` | `sys:Double` | `520` | توکن ساختاری شبکهٔ فضایی |
+| `Interaction.Drawer.Width` | `sys:Double` | `480` | توکن ساختاری شبکهٔ فضایی |
 | `Sidebar.Width.Collapsed` | `sys:Double` | `68` | توکن ساختاری شبکهٔ فضایی |
 | `Sidebar.Width.Expanded` | `sys:Double` | `248` | توکن ساختاری شبکهٔ فضایی |
 | `Sidebar.IconSize` | `sys:Double` | `40` | توکن ساختاری شبکهٔ فضایی |
@@ -122,7 +125,7 @@
 
 ---
 
-## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (61 کلید در `Resources/Styles/`)
+## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (66 کلید در `Resources/Styles/`)
 
 | کلید (`x:Key`) | نوع / `TargetType` | ارث‌بری (`BasedOn`) | فایل منبع | قانون کاربرد شناختی |
 |---|---|---|---|---|
@@ -142,6 +145,7 @@
 | `Button.Icon.Small` | `Button` | `Button.Icon` | `Styles/Buttons.xaml` | دکمهٔ آیکونی کوچک برای کنترل‌های هدر و جدول |
 | `Button.QuickAction` | `Button` | `—` | `Styles/Buttons.xaml` | کارت-دکمهٔ دسترسی سریع در صفحهٔ خانه/پیشخوان |
 | `Button.QuickAction.Primary` | `Button` | `Button.QuickAction` | `Styles/Buttons.xaml` | کارت-دکمهٔ دسترسی سریع برجسته |
+| `Button.Subtle` | `Button` | `Button.Ghost` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
 | `Card` | `Border` | `—` | `Styles/Cards.xaml` | کارت سطح اول محتوا روی `Bg` (`Surface` + `Border` + `Shadow.Sm`؛ کارت تودرتو ممنوع) |
 | `Card.Surface` | `Border` | `Card` | `Styles/Cards.xaml` | نام استاندارد یکپارچه برای کارت سطح اول |
 | `GlassPanel` | `Border` | `—` | `Styles/Cards.xaml` | پنل شیشه‌ای مخصوص اورلی‌ها (`Ctrl+K` و دیالوگ‌ها) |
@@ -187,6 +191,10 @@
 | `Text.TabularNumber` | `TextBlock` | `—` | `Styles/Numbers.xaml` | ★ الزامی برای تمام اعداد مالی، مبالغ، درصدها و ستون‌های عددی (`Tabular` بدون لرزش) |
 | `ScrollBar.Thumb` | `Thumb` | `—` | `Styles/ScrollBars.xaml` | استایل استاندارد سیستم طراحی |
 | `PageScrollViewer` | `ScrollViewer` | `—` | `Styles/ScrollBars.xaml` | اسکرول‌ویوئر استاندارد صفحات محتوایی |
+| `Text.Body` | `TextBlock` | `—` | `Styles/Typography.xaml` | استایل استاندارد سیستم طراحی |
+| `Text.PageTitle` | `TextBlock` | `Text.Body` | `Styles/Typography.xaml` | استایل استاندارد سیستم طراحی |
+| `Text.SectionTitle` | `TextBlock` | `Text.Body` | `Styles/Typography.xaml` | استایل استاندارد سیستم طراحی |
+| `Text.Caption` | `TextBlock` | `Text.Body` | `Styles/Typography.xaml` | استایل استاندارد سیستم طراحی |
 
 ---
 

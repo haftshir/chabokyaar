@@ -4,26 +4,16 @@ using Chabokyaar.UI.Services;
 
 namespace Chabokyaar.UI.ViewModels;
 
-public partial class UnsavedChangesViewModel : ObservableObject
+public partial class UnsavedChangesViewModel(
+    string description, bool canSave, Action<UnsavedChangesResult> complete) : ObservableObject
 {
-    private readonly TaskCompletionSource<UnsavedChangesResult> _tcs = new();
+    public string Description { get; } = description;
+    public bool CanSave { get; } = canSave;
 
-    public string PageName { get; }
-    public string Description { get; }
+    [RelayCommand(CanExecute = nameof(CanSave))]
+    private void Save() => complete(UnsavedChangesResult.Save);
 
-    public Task<UnsavedChangesResult> Result => _tcs.Task;
-
-    // برای Design-Time
-    public UnsavedChangesViewModel() : this("Page", "Description") { }
-
-    public UnsavedChangesViewModel(string pageName, string description)
-    {
-        PageName = pageName;
-        Description = description;
-    }
-
-    [RelayCommand] private void Save() => _tcs.TrySetResult(UnsavedChangesResult.Save);
-    [RelayCommand] private void Discard() => _tcs.TrySetResult(UnsavedChangesResult.Discard);
-    [RelayCommand] private void Cancel() => _tcs.TrySetResult(UnsavedChangesResult.Cancel);
+    [RelayCommand]
+    private void Discard() => complete(UnsavedChangesResult.Discard);
 }
 

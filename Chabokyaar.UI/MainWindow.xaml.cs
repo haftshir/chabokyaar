@@ -15,6 +15,16 @@ public partial class MainWindow : Window
     {
         if (DataContext is not MainViewModel vm) return;
 
+        if (vm.Interactions.IsOpen)
+        {
+            if (e.Key == Key.Escape)
+            {
+                e.Handled = true;
+                await vm.Interactions.DismissActiveAsync();
+            }
+            return;
+        }
+
         // Ctrl+K یا F2 → باز کردن پالت فرمان و جستجوی سریع
         if ((e.Key == Key.K && Keyboard.Modifiers.HasFlag(ModifierKeys.Control)) || e.Key == Key.F2)
         {
@@ -24,28 +34,19 @@ public partial class MainWindow : Window
         }
 
         // Alt+Left (یا Alt+Right در RTL) → بازگشت به صفحهٔ قبل
-        if (e.Key == Key.Back && Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+        if ((e.Key is Key.Left or Key.Right or Key.Back ||
+             e.Key == Key.System && e.SystemKey is Key.Left or Key.Right or Key.Back)
+            && Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
         {
             e.Handled = true;
             await vm.GoBackAsync();
             return;
         }
 
-        // Esc → بستن اورلی‌ها (اولویت با Command Palette و سپس دیالوگ تغییرات ذخیره‌نشده)
-        if (e.Key == Key.Escape)
+        if (e.Key == Key.Escape && vm.IsCommandPaletteOpen)
         {
-            if (vm.IsCommandPaletteOpen)
-            {
-                vm.CloseCommandPalette();
-                e.Handled = true;
-                return;
-            }
-
-            if (vm.PendingUnsavedChanges is { } dialog)
-            {
-                dialog.CancelCommand.Execute(null);
-                e.Handled = true;
-            }
+            vm.CloseCommandPalette();
+            e.Handled = true;
         }
     }
 

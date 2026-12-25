@@ -29,11 +29,9 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
     private readonly IModuleEventBus _eventBus;
     private readonly CommandPaletteService _palette;
     private readonly IPageRegistry _registry;
-    private readonly LinkedList<(string ModuleKey, string PageKey, string Title, ObservableObject ViewModel)> _history = new();
-
-    private bool _pendingNavigation;
     private readonly List<IDisposable> _subscriptions = [];
     public ToastService Toasts { get; }
+    public InteractionService Interactions { get; }
 
     [ObservableProperty] private ObservableObject? currentViewModel;
     [ObservableProperty] private string currentModuleKey = "hub";
@@ -48,11 +46,6 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
     [ObservableProperty] private bool isCommandPaletteOpen;
     [ObservableProperty] private CommandPaletteViewModel? commandPalette;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPendingUnsavedChanges))]
-    private UnsavedChangesViewModel? pendingUnsavedChanges;
-
-    public bool HasPendingUnsavedChanges => PendingUnsavedChanges is not null;
 
 
     // ─── Sidebar Navigation Tree (حداکثر ۵ گروه اصلی طبق قانون طلایی سایدبار ۶.۱) ───
@@ -73,13 +66,15 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
         IModuleEventBus eventBus,
         CommandPaletteService palette,
         IPageRegistry registry,
-        ToastService? toasts = null)
+        ToastService? toasts = null,
+        InteractionService? interactions = null)
     {
         _services = services;
         _eventBus = eventBus;
         _palette = palette;
         _registry = registry;
         Toasts = toasts ?? new ToastService();
+        Interactions = interactions ?? new InteractionService();
 
         PersianDate = BuildPersianDate();
 
@@ -104,119 +99,6 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
 
         // صفحهٔ آغازین: HubView
     }
-    public void Initialize()
-    {
-        if (CurrentViewModel is null && _registry.Find("hub/hub") is { } page)
-            ApplyNavigationState(page.ModuleKey, page.PageKey, ResolveViewModel(page), page.Title, page.Subtitle);
-    }
-
-    // ═══════════════════════════════════════════════════════════════
-    // INavigationService Implementation
-    // ═══════════════════════════════════════════════════════════════
-
-    public void NavigateToHub() => NavigateToPage("hub", "hub");
-
-    public void NavigateToSettings() => NavigateToPage("system", "settings");
-    public void NavigateToModule(string moduleKey)
-    {
-        if (string.IsNullOrWhiteSpace(moduleKey) || moduleKey == "hub")
-        {
-            NavigateToHub();
-            return;
-        }
-
-        if (moduleKey == "system" || moduleKey == "settings")
-        {
-            NavigateToSettings();
-            return;
-        }
-
-        var module = _registry.Modules.FirstOrDefault(item =>
-            string.Equals(item.Key, moduleKey, StringComparison.OrdinalIgnoreCase));
-        var key = module?.DefaultPageKey ?? _registry.Pages.FirstOrDefault(item =>
-            string.Equals(item.ModuleKey, moduleKey, StringComparison.OrdinalIgnoreCase) && item.ShowInSidebar)?.PageKey;
-        if (key is not null) NavigateToPage(moduleKey, key);
-    }
-
-    public void NavigateToPage(string moduleKey, string pageKey, object? parameter = null)
-    {
-        if (_pendingNavigation || PendingUnsavedChanges is not null ||
-            _registry.Find($"{moduleKey}/{pageKey}") is not { } page)
-            return;
-        _ = NavigateInternalAsync(page.ModuleKey, page.PageKey, () => ResolveViewModel(page, parameter),
-            page.Title, page.Subtitle);
-    }
-    void INavigationService.GoBack() => _ = GoBackAsync();
-
-    [RelayCommand]
-    public async Task GoBackAsync()
-    {
-        if (_history.Last is not { } lastNode) return;
-        var entry = lastNode.Value;
-        if (await NavigateWithoutPushAsync(entry.ModuleKey, entry.PageKey, entry.ViewModel, entry.Title))
-            _history.Remove(lastNode);
-    }
-
-    // ═══════════════════════════════════════════════════════════════
-    // Core Navigation & Unsaved Changes Guard (Forgiveness Pillar)
-    // ═══════════════════════════════════════════════════════════════
-
-    private async Task<bool> NavigateInternalAsync(
-        string moduleKey,
-        string pageKey,
-        Func<ObservableObject> createTarget,
-        string title,
-        string? subtitle = null)
-    {
-        if (_pendingNavigation || PendingUnsavedChanges is not null)
-            return false;
-
-        _pendingNavigation = true;
-        try
-        {
-            if (!await CanNavigateAwayAsync())
-                return false;
-
-            var targetVm = createTarget();
-            if (CurrentViewModel is not null && !ReferenceEquals(CurrentViewModel, targetVm))
-            {
-                PushBounded(CurrentModuleKey, CurrentPageKey, PageTitle, CurrentViewModel);
-            }
-
-            ApplyNavigationState(moduleKey, pageKey, targetVm, title, subtitle);
-            return true;
-        }
-        finally
-        {
-            _pendingNavigation = false;
-        }
-    }
-
-    private async Task<bool> NavigateWithoutPushAsync(
-        string moduleKey,
-        string pageKey,
-        ObservableObject targetVm,
-        string title)
-    {
-        if (_pendingNavigation || PendingUnsavedChanges is not null)
-            return false;
-
-        _pendingNavigation = true;
-        try
-        {
-            if (!await CanNavigateAwayAsync())
-                return false;
-
-            var previous = CurrentViewModel;
-            ApplyNavigationState(moduleKey, pageKey, targetVm, title, _registry.Find($"{moduleKey}/{pageKey}")?.Subtitle);
-            if (!ReferenceEquals(previous, targetVm)) (previous as IDisposable)?.Dispose();
-            return true;
-        }
-        finally
-        {
-            _pendingNavigation = false;
-        }
-    }
 
     private void ApplyNavigationState(
         string moduleKey,
@@ -236,52 +118,6 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
             IsSidebarExpanded = false;
     }
 
-    private async Task<bool> CanNavigateAwayAsync()
-    {
-        if (CurrentViewModel is not IDirtyState dirty || !dirty.HasUnsavedChanges)
-            return true;
-
-        var dialog = new UnsavedChangesViewModel(PageTitle, dirty.UnsavedChangesDescription);
-        PendingUnsavedChanges = dialog;
-        var result = await dialog.Result;
-        PendingUnsavedChanges = null;
-
-        switch (result)
-        {
-            case UnsavedChangesResult.Save:
-                if (CurrentViewModel is IDraftable draftable)
-                {
-                    var outcome = await draftable.SaveAsync();
-                    if (!outcome.Success)
-                    {
-                        Toasts.Show(outcome.ErrorMessage ?? "ذخیرهٔ تغییرات انجام نشد.", "danger");
-                        return false;
-                    }
-                }
-                return true;
-
-            case UnsavedChangesResult.Discard:
-                if (CurrentViewModel is IDraftable discardable)
-                {
-                    discardable.DiscardChanges();
-                }
-                return true;
-
-            default:
-                return false;
-        }
-    }
-
-    private void PushBounded(string moduleKey, string pageKey, string title, ObservableObject vm)
-    {
-        _history.AddLast((moduleKey, pageKey, title, vm));
-        while (_history.Count > MaxHistoryDepth)
-        {
-            var evicted = _history.First!.Value.ViewModel;
-            _history.RemoveFirst();
-            (evicted as IDisposable)?.Dispose();
-        }
-    }
 
     private ObservableObject ResolveViewModel(PageDescriptor page, object? parameter = null)
     {
@@ -413,7 +249,7 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
             Description = $"{page.Subtitle} {page.SearchKeywords}",
             Category = _registry.Modules.First(module => module.Key == page.ModuleKey).Title,
             Icon = G(page.IconResourceKey),
-            Execute = () => { NavigateToPage(page.ModuleKey, page.PageKey); return Task.CompletedTask; }
+            Execute = () => NavigateToAsync(page.RouteKey)
         }));
         _palette.Register(new CommandItem
         {
@@ -447,7 +283,7 @@ public partial class MainViewModel : ObservableObject, INavigationService, IDisp
     public void Dispose()
     {
         foreach (var subscription in _subscriptions) subscription.Dispose();
-        foreach (var entry in _history) (entry.ViewModel as IDisposable)?.Dispose();
+        foreach (var entry in _history) (entry.Instance as IDisposable)?.Dispose();
         (CurrentViewModel as IDisposable)?.Dispose();
         if (_services is null) Toasts.Dispose();
     }

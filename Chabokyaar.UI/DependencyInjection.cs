@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddSingleton<CommandPaletteService>();
         services.AddSingleton<ToastService>();
         services.AddSingleton<IToastService>(sp => sp.GetRequiredService<ToastService>());
+        services.AddSingleton<InteractionService>();
+        services.AddSingleton<IInteractionService>(sp => sp.GetRequiredService<InteractionService>());
         services.AddSingleton<IConfirmationService, ConfirmationService>();
         return services;
     }

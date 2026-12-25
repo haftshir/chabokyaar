@@ -94,6 +94,15 @@
 
         <!-- ═══════ Shell ═══════ -->
         <Grid>
+            <Grid.Style>
+                <Style TargetType="Grid">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Interactions.IsOpen}" Value="True">
+                            <Setter Property="IsEnabled" Value="False" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Style>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -573,7 +582,11 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0">
+                    <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <Button Content="بازگشت"
+                                Command="{Binding GoBackCommand}"
+                                Style="{DynamicResource Button.Subtle}"
+                                Margin="{DynamicResource Space.Inline}" />
                         <TextBlock Text="{Binding Breadcrumb}" FontSize="{DynamicResource Font.Size.Xs}"
                                    Foreground="{DynamicResource Text3}"
                                    Typography.NumeralAlignment="Tabular"/>
@@ -662,10 +675,7 @@
             Panel.ZIndex="100"
             Visibility="{Binding DataContext.IsCommandPaletteOpen, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
 
-        <!-- ═══════ UNSAVED CHANGES DIALOG ═══════ -->
-        <views:UnsavedChangesDialog
-            DataContext="{Binding PendingUnsavedChanges}"
-            Panel.ZIndex="200"
-            Visibility="{Binding DataContext.HasPendingUnsavedChanges, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"/>
+        <comp:InteractionHost DataContext="{Binding Interactions}"
+                              Panel.ZIndex="200" />
     </Grid>
 </Window>

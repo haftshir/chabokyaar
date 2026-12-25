@@ -17,6 +17,7 @@
     <Thickness x:Key="Space.PagePadding">24,8,24,28</Thickness>
     <Thickness x:Key="Space.RowPadding">12,8,12,8</Thickness>
     <Thickness x:Key="Space.Stack">0,0,0,12</Thickness>
+    <Thickness x:Key="Space.Inline">0,0,8,0</Thickness>
     <Thickness x:Key="Space.Section">0,0,0,20</Thickness>
 
     <!-- ═══ Sizing ═══ -->
@@ -24,6 +25,8 @@
     <sys:Double x:Key="Control.Height.Sm">32</sys:Double>
     <sys:Double x:Key="Control.Height.Lg">44</sys:Double>
     <sys:Double x:Key="Control.Height.Input">40</sys:Double>
+    <sys:Double x:Key="Interaction.Modal.Width">520</sys:Double>
+    <sys:Double x:Key="Interaction.Drawer.Width">480</sys:Double>
 
     <sys:Double x:Key="Sidebar.Width.Collapsed">68</sys:Double>
     <sys:Double x:Key="Sidebar.Width.Expanded">248</sys:Double>

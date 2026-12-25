@@ -24,7 +24,7 @@ public partial class PageViewModelBase : ObservableObject, IDisposable
     }
 
     protected async Task RunSafeAsync(Func<CancellationToken, Task> operation, string errorWhat,
-        string errorActionHint, string errorWhy = "درخواست کامل نشد.")
+        string errorActionHint, string errorWhy = "درخواست کامل نشد.", bool emptyIsLoaded = true)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         var current = new CancellationTokenSource();
@@ -40,7 +40,7 @@ public partial class PageViewModelBase : ObservableObject, IDisposable
         {
             await operation(current.Token);
             if (_operation == current && !current.IsCancellationRequested)
-                Loaded = true;
+                Loaded = emptyIsLoaded || !IsEmpty;
         }
         catch (OperationCanceledException) when (current.IsCancellationRequested) { }
         catch (Exception ex)
