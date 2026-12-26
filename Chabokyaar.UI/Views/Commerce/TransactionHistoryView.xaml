@@ -1,0 +1,223 @@
+<shell:PagedDataPageShell x:Class="Chabokyaar.UI.Views.Commerce.TransactionHistoryView"
+                          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                          xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                          xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                          xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
+                          mc:Ignorable="d"
+                          d:DataContext="{d:DesignInstance Type=vm:TransactionHistoryViewModel, IsDesignTimeCreatable=True}"
+                          FlowDirection="RightToLeft"
+                          Title="تاریخچهٔ خرید و فروش"
+                          Breadcrumb="عملیات"
+                          Subtitle="سوابق خرید و فروش را در یک فهرست مرور کنید."
+                          ShowPagination="False"
+                          IsBusy="{Binding IsBusy}"
+                          IsEmpty="{Binding IsEmpty}"
+                          HasError="{Binding HasError}"
+                          HasLoadedContent="{Binding Loaded}"
+                          Error="{Binding Error}"
+                          RetryCommand="{Binding RefreshCommand}"
+                          EmptyTitle="معامله‌ای پیدا نشد"
+                          EmptyMessage="بازهٔ تاریخ یا فیلترهای دیگر را تغییر دهید."
+                          EmptyIcon="{DynamicResource Icon.Clock}"
+                          EmptyActionText="پاک‌کردن فیلترها"
+                          EmptyActionCommand="{Binding ClearFiltersCommand}">
+    <shell:PagedDataPageShell.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+    </shell:PagedDataPageShell.Resources>
+
+    <shell:PagedDataPageShell.FilterBarContent>
+        <WrapPanel>
+            <comp:FormField Label="از تاریخ" Margin="0,0,8,8">
+                <comp:FormField.Field>
+                    <comp:PersianDatePicker AutomationProperties.Name="از تاریخ"
+                                            SelectedDate="{Binding FromDate, Mode=TwoWay}"
+                                            MinWidth="140"
+                                            MinHeight="40" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="تا تاریخ" ErrorText="{Binding DateRangeError}" Margin="0,0,8,8">
+                <comp:FormField.Field>
+                    <comp:PersianDatePicker AutomationProperties.Name="تا تاریخ"
+                                            SelectedDate="{Binding ToDate, Mode=TwoWay}"
+                                            MinWidth="140"
+                                            MinHeight="40" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="نوع معامله" Margin="0,0,8,8">
+                <comp:FormField.Field>
+                    <ComboBox AutomationProperties.Name="نوع معامله"
+                              ItemsSource="{Binding KindOptions}"
+                              DisplayMemberPath="Label"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding KindFilter, Mode=TwoWay}"
+                              MinWidth="112"
+                              MinHeight="40"
+                              Style="{DynamicResource Input.Combo}" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="وضعیت معامله" Margin="0,0,8,8">
+                <comp:FormField.Field>
+                    <ComboBox AutomationProperties.Name="وضعیت معامله"
+                              ItemsSource="{Binding StatusOptions}"
+                              DisplayMemberPath="Label"
+                              SelectedValuePath="Value"
+                              SelectedValue="{Binding StatusFilter, Mode=TwoWay}"
+                              MinWidth="124"
+                              MinHeight="40"
+                              Style="{DynamicResource Input.Combo}" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:FormField Label="شخص" Margin="0,0,8,8">
+                <comp:FormField.Field>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="{Binding PersonFilterLabel}"
+                                Command="{Binding SelectPersonCommand}"
+                                AutomationProperties.Name="انتخاب شخص"
+                                MinHeight="40"
+                                Style="{DynamicResource Button.Primary}" />
+                        <Button Content="پاک‌کردن"
+                                Command="{Binding ClearPersonCommand}"
+                                Visibility="{Binding HasPersonFilter, Converter={StaticResource ShowWhenTrue}}"
+                                AutomationProperties.Name="پاک‌کردن فیلتر شخص"
+                                MinHeight="40"
+                                Margin="8,0,0,0"
+                                Style="{DynamicResource Button.Ghost}" />
+                    </StackPanel>
+                </comp:FormField.Field>
+            </comp:FormField>
+        </WrapPanel>
+    </shell:PagedDataPageShell.FilterBarContent>
+
+    <shell:PagedDataPageShell.DataContent>
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                <Button DockPanel.Dock="Left"
+                        Content="تهیه گزارش"
+                        IsEnabled="False"
+                        ToolTip="این قابلیت در دست ساخت است"
+                        ToolTipService.ShowOnDisabled="True"
+                        AutomationProperties.HelpText="این قابلیت در دست ساخت است"
+                        VerticalAlignment="Center"
+                        MinHeight="40"
+                        Margin="8,0,0,0"
+                        Style="{DynamicResource Button.Secondary}" />
+                <WrapPanel IsEnabled="{Binding HasValidDateRange}">
+                    <comp:PaginationBar PageNumber="{Binding PageNumber}"
+                                        PageSize="{Binding PageSize}"
+                                        TotalCount="{Binding TotalCount}"
+                                        TotalPages="{Binding TotalPages}"
+                                        PageSizes="{Binding HistoryPageSizes}"
+                                        IsBusy="{Binding IsBusy}"
+                                        FirstPageCommand="{Binding FirstPageCommand}"
+                                        PreviousPageCommand="{Binding PreviousPageCommand}"
+                                        NextPageCommand="{Binding NextPageCommand}"
+                                        LastPageCommand="{Binding LastPageCommand}"
+                                        ChangePageSizeCommand="{Binding ChangePageSizeCommand}" />
+                    <comp:FormField Label="رفتن به صفحه" ErrorText="{Binding PageNumberError}" Margin="8,0,0,0">
+                        <comp:FormField.Field>
+                            <TextBox AutomationProperties.Name="شمارهٔ صفحه"
+                                     Text="{Binding PageNumberInput, UpdateSourceTrigger=PropertyChanged}"
+                                     TextAlignment="Center"
+                                     FlowDirection="LeftToRight"
+                                     MinWidth="72"
+                                     MinHeight="40"
+                                     Style="{DynamicResource Input.Text}">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding JumpToPageCommand}" />
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                    <Button Content="برو"
+                            Command="{Binding JumpToPageCommand}"
+                            AutomationProperties.Name="بارگیری شمارهٔ صفحه"
+                            VerticalAlignment="Bottom"
+                            MinHeight="40"
+                            Margin="8,0,0,0"
+                            Style="{DynamicResource Button.Ghost}" />
+                </WrapPanel>
+            </DockPanel>
+
+            <Border Style="{DynamicResource GridHost}">
+                <DataGrid AutomationProperties.Name="سوابق خرید و فروش"
+                          ItemsSource="{Binding Items}"
+                          Style="{DynamicResource GridBase}"
+                          AutoGenerateColumns="False"
+                          CanUserSortColumns="False"
+                          CanUserAddRows="False"
+                          IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="نام شخص" Binding="{Binding Source.PersonNameSnapshot}" Width="*" MinWidth="144" />
+                        <DataGridTemplateColumn Header="نوع معامله" Width="Auto" MinWidth="96">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <comp:StatusBadge Text="{Binding KindText}" Tone="{Binding KindTone}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="تاریخ" Width="Auto" MinWidth="112">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DateText}"
+                                               Style="{StaticResource Text.TabularNumber}"
+                                               FlowDirection="LeftToRight"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="مبلغ کل (ریال)" Width="Auto" MinWidth="144">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding TotalText}"
+                                               Style="{StaticResource Text.TabularNumber}"
+                                               VerticalAlignment="Center" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="وضعیت معامله" Width="Auto" MinWidth="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <comp:StatusBadge Text="{Binding StatusText}" Tone="{Binding StatusTone}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="اقدامات" Width="Auto">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="جزئیات"
+                                                Command="{Binding DataContext.OpenDetailsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                MinHeight="40"
+                                                Style="{DynamicResource Button.Ghost}" />
+                                        <Button Content="مرجوعی جزئی"
+                                                Command="{Binding DataContext.OpenPartialReturnCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                MinHeight="40"
+                                                Style="{DynamicResource Button.Ghost}" />
+                                        <Button Content="مرجوعی کل"
+                                                IsEnabled="False"
+                                                ToolTip="این قابلیت در دست ساخت است"
+                                                ToolTipService.ShowOnDisabled="True"
+                                                MinHeight="40"
+                                                Style="{DynamicResource Button.Ghost}" />
+                                        <Button Content="دفتر معین"
+                                                IsEnabled="False"
+                                                ToolTip="این قابلیت در دست ساخت است"
+                                                ToolTipService.ShowOnDisabled="True"
+                                                MinHeight="40"
+                                                Style="{DynamicResource Button.Ghost}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </DockPanel>
+    </shell:PagedDataPageShell.DataContent>
+</shell:PagedDataPageShell>

@@ -36,9 +36,9 @@ public sealed class PageRegistry : IPageRegistry
     {
         EnsureOpen();
         if (!_modules.ContainsKey(page.ModuleKey) || string.IsNullOrWhiteSpace(page.PageKey) ||
-            page.PageKey.Contains('/') ||
+            page.PageKey.Split('/').Any(string.IsNullOrWhiteSpace) ||
             !string.Equals(page.RouteKey, $"{page.ModuleKey}/{page.PageKey}", StringComparison.OrdinalIgnoreCase))
-            throw new ArgumentException("Register the module first and use a module/page route.", nameof(page));
+            throw new ArgumentException("Register the module first and use a route with nonempty page segments.", nameof(page));
         if (!typeof(ObservableObject).IsAssignableFrom(page.ViewModelType) || page.ViewModelType.IsAbstract ||
             !typeof(FrameworkElement).IsAssignableFrom(page.ViewType) || page.ViewType.IsAbstract ||
             page.ViewType.GetConstructor(Type.EmptyTypes) is null)

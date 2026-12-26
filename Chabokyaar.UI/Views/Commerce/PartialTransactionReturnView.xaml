@@ -1,0 +1,20 @@
+<shell:DocumentWorkspaceShell x:Class="Chabokyaar.UI.Views.Commerce.PartialTransactionReturnView"
+                              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                              xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                              xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                              xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
+                              mc:Ignorable="d"
+                              d:DataContext="{d:DesignInstance Type=vm:PartialTransactionReturnViewModel, IsDesignTimeCreatable=True}"
+                              FlowDirection="RightToLeft"
+                              Title="مرجوعی جزئی خرید یا فروش"
+                              Breadcrumb="تاریخچهٔ خرید و فروش"
+                              ShowBackButton="True"
+                              BackCommand="{Binding BackCommand}">
+    <shell:DocumentWorkspaceShell.DocumentLinesContent>
+        <comp:EmptyStateView Title="این قابلیت در دست ساخت است"
+                             Icon="{DynamicResource Icon.Info}" />
+    </shell:DocumentWorkspaceShell.DocumentLinesContent>
+</shell:DocumentWorkspaceShell>

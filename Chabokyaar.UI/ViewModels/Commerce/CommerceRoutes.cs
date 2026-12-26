@@ -1,0 +1,16 @@
+using Core.Commerce.ValueObjects;
+
+namespace Chabokyaar.UI.ViewModels.Commerce;
+
+internal static class CommerceRoutes
+{
+    public const string Module = "commerce";
+    public const string HistoryPage = "transactions/history";
+    public const string History = Module + "/" + HistoryPage;
+    public const string Details = Module + "/transactions/details";
+    public const string PartialReturn = Module + "/transactions/partial-return";
+}
+
+public sealed record TransactionDetailsIntent(InvoiceId InvoiceId);
+
+public sealed record PartialTransactionReturnIntent(InvoiceId InvoiceId);

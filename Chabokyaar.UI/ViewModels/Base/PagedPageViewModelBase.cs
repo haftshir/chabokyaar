@@ -50,6 +50,9 @@ public abstract partial class PagedPageViewModelBase<TItem> : PageViewModelBase,
     protected Task ApplySortAsync(string? sortBy, bool descending)
         => LoadAsync(_request with { PageNumber = 1, SortBy = sortBy, SortDescending = descending });
 
+    protected Task LoadPageNumberAsync(int pageNumber)
+        => LoadAsync(_request with { PageNumber = pageNumber });
+
     [RelayCommand(CanExecute = nameof(CanGoNext))]
     private Task NextPageAsync()
         => LoadAsync(_request with { PageNumber = PageNumber + 1 });

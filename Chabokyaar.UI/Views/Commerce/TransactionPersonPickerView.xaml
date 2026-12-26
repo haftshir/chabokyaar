@@ -1,0 +1,77 @@
+<shell:ModalDrawerFormShell x:Class="Chabokyaar.UI.Views.Commerce.TransactionPersonPickerView"
+                            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                            xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                            xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                            xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
+                            mc:Ignorable="d"
+                            d:DataContext="{d:DesignInstance Type=vm:TransactionPersonPickerViewModel, IsDesignTimeCreatable=True}"
+                            FlowDirection="RightToLeft">
+    <shell:ModalDrawerFormShell.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+    </shell:ModalDrawerFormShell.Resources>
+
+    <shell:ModalDrawerFormShell.FormContent>
+        <StackPanel>
+            <comp:FormField Label="نام و نام خانوادگی" Margin="0,0,0,16">
+                <comp:FormField.Field>
+                    <TextBox AutomationProperties.Name="نام و نام خانوادگی"
+                             Loaded="OnSearchLoaded"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             MinHeight="40"
+                             Style="{DynamicResource Input.Text}" />
+                </comp:FormField.Field>
+            </comp:FormField>
+            <comp:LoadingSkeletonView IsBusy="{Binding IsBusy}"
+                                      Layout="Cards"
+                                      Visibility="{Binding IsBusy, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:EmptyStateView Title="شخصی با این نام پیدا نشد"
+                                 Visibility="{Binding IsEmpty, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:ErrorStateBanner What="{Binding Error.What}"
+                                   Why="{Binding Error.Why}"
+                                   ActionHint="{Binding Error.ActionHint}"
+                                   RetryCommand="{Binding RetryCommand}"
+                                   Visibility="{Binding HasError, Converter={StaticResource ShowWhenTrue}}" />
+            <ItemsControl ItemsSource="{Binding People}"
+                          Visibility="{Binding Loaded, Converter={StaticResource ShowWhenTrue}}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{Binding DataContext.SelectPersonCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding DisplayName}"
+                                Padding="12,8"
+                                HorizontalContentAlignment="Stretch"
+                                MinHeight="48"
+                                Margin="0,0,0,8"
+                                Style="{DynamicResource Button.Secondary}">
+                            <DockPanel LastChildFill="True">
+                                <WrapPanel DockPanel.Dock="Left" Margin="8,0,0,0">
+                                    <comp:StatusBadge Text="رهگذر"
+                                                      Visibility="{Binding IsWalkIn, Converter={StaticResource ShowWhenTrue}}" />
+                                    <StackPanel Orientation="Horizontal">
+                                        <StackPanel.Style>
+                                            <Style TargetType="{x:Type StackPanel}">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsWalkIn}" Value="True">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </StackPanel.Style>
+                                        <comp:StatusBadge Text="مشتری" Tone="Info" Margin="0,0,8,0"
+                                                          Visibility="{Binding HasSales, Converter={StaticResource ShowWhenTrue}}" />
+                                        <comp:StatusBadge Text="تأمین‌کننده" Tone="Success"
+                                                          Visibility="{Binding HasPurchases, Converter={StaticResource ShowWhenTrue}}" />
+                                    </StackPanel>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding DisplayName}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </shell:ModalDrawerFormShell.FormContent>
+</shell:ModalDrawerFormShell>
