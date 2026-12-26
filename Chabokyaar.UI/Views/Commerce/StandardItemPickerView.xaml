@@ -1,0 +1,95 @@
+<shell:ModalDrawerFormShell x:Class="Chabokyaar.UI.Views.Commerce.StandardItemPickerView"
+                            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                            xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                            xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                            xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
+                            mc:Ignorable="d"
+                            d:DataContext="{d:DesignInstance Type=vm:StandardItemPickerViewModel, IsDesignTimeCreatable=True}"
+                            FlowDirection="RightToLeft"
+                            MinWidth="580"
+                            Error="{Binding Error}"
+                            IsBusy="{Binding IsBusy}"
+                            PrimaryActionText="افزودن به فاکتور"
+                            PrimaryActionCommand="{Binding ConfirmSelectionCommand}"
+                            Loaded="OnViewLoaded">
+    <shell:ModalDrawerFormShell.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+    </shell:ModalDrawerFormShell.Resources>
+
+    <shell:ModalDrawerFormShell.FormContent>
+        <StackPanel>
+            <comp:FormField Label="جست‌وجوی قلم" Margin="{DynamicResource Space.Stack}">
+                <comp:FormField.Field>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{DynamicResource Input.Search}"
+                             AutomationProperties.Name="جست‌وجوی قلم عددی" />
+                </comp:FormField.Field>
+            </comp:FormField>
+
+            <comp:LoadingSkeletonView IsBusy="{Binding IsBusy}"
+                                      Layout="Cards"
+                                      Visibility="{Binding IsBusy, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:EmptyStateView Title="قلمی یافت نشد"
+                                 Visibility="{Binding IsEmpty, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:ErrorStateBanner What="{Binding Error.What}"
+                                   Why="{Binding Error.Why}"
+                                   ActionHint="{Binding Error.ActionHint}"
+                                   RetryCommand="{Binding RetryCommand}"
+                                   Visibility="{Binding HasError, Converter={StaticResource ShowWhenTrue}}" />
+
+            <ScrollViewer MaxHeight="300"
+                          Style="{DynamicResource PageScrollViewer}"
+                          Visibility="{Binding Loaded, Converter={StaticResource ShowWhenTrue}}"
+                          Margin="{DynamicResource Space.Stack}">
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.SelectItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"
+                                    Style="{DynamicResource Button.Secondary}"
+                                    HorizontalContentAlignment="Stretch"
+                                    Padding="12,10"
+                                    Margin="0,0,0,8">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Left" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding PriceTomansText}"
+                                                   Style="{DynamicResource Text.TabularNumber}"
+                                                   Foreground="{DynamicResource Accent}" />
+                                        <TextBlock Text="{Binding StockText}"
+                                                   Style="{DynamicResource Text.Caption}"
+                                                   Foreground="{DynamicResource Text3}" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.SectionTitle}" />
+                                        <TextBlock Text="{Binding Brand}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text2}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <Border Background="{DynamicResource Surface2}"
+                    CornerRadius="{DynamicResource Radius.Sm}"
+                    Padding="12">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="تعداد:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Content="+" Command="{Binding IncreaseQuantityCommand}" Style="{DynamicResource Button.Secondary.Small}" MinWidth="34" />
+                        <TextBlock Text="{Binding QuantityText}" Style="{DynamicResource Text.TabularNumber}" VerticalAlignment="Center" Margin="10,0" />
+                        <Button Content="-" Command="{Binding DecreaseQuantityCommand}" Style="{DynamicResource Button.Secondary.Small}" MinWidth="34" />
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="{Binding TotalTomansText}"
+                               Style="{DynamicResource Text.TabularNumber}"
+                               Foreground="{DynamicResource Accent}"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </shell:ModalDrawerFormShell.FormContent>
+</shell:ModalDrawerFormShell>

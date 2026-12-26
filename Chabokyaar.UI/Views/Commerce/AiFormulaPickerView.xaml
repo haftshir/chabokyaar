@@ -1,0 +1,77 @@
+<shell:ModalDrawerFormShell x:Class="Chabokyaar.UI.Views.Commerce.AiFormulaPickerView"
+                            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                            xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                            xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                            xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
+                            mc:Ignorable="d"
+                            d:DataContext="{d:DesignInstance Type=vm:AiFormulaPickerViewModel, IsDesignTimeCreatable=True}"
+                            FlowDirection="RightToLeft"
+                            MinWidth="480"
+                            Error="{Binding Error}"
+                            IsBusy="{Binding IsBusy}"
+                            PrimaryActionText="اعمال فرمول"
+                            PrimaryActionCommand="{Binding ConfirmSelectionCommand}"
+                            Loaded="OnViewLoaded">
+    <shell:ModalDrawerFormShell.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+    </shell:ModalDrawerFormShell.Resources>
+
+    <shell:ModalDrawerFormShell.FormContent>
+        <StackPanel>
+            <comp:FormField Label="جست‌وجوی فرمول هوشمند" Margin="{DynamicResource Space.Stack}">
+                <comp:FormField.Field>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{DynamicResource Input.Search}"
+                             AutomationProperties.Name="جست‌وجوی فرمول هوشمند" />
+                </comp:FormField.Field>
+            </comp:FormField>
+
+            <comp:LoadingSkeletonView IsBusy="{Binding IsBusy}"
+                                      Layout="Cards"
+                                      Visibility="{Binding IsBusy, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:EmptyStateView Title="فرمولی یافت نشد"
+                                 Visibility="{Binding IsEmpty, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:ErrorStateBanner What="{Binding Error.What}"
+                                   Why="{Binding Error.Why}"
+                                   ActionHint="{Binding Error.ActionHint}"
+                                   RetryCommand="{Binding RetryCommand}"
+                                   Visibility="{Binding HasError, Converter={StaticResource ShowWhenTrue}}" />
+
+            <ItemsControl ItemsSource="{Binding Formulas}"
+                          Visibility="{Binding Loaded, Converter={StaticResource ShowWhenTrue}}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{Binding DataContext.SelectFormulaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}"
+                                IsEnabled="{Binding IsAvailable}"
+                                Style="{DynamicResource Button.Secondary}"
+                                HorizontalContentAlignment="Stretch"
+                                Padding="12"
+                                Margin="0,0,0,8">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,4">
+                                    <comp:StatusBadge DockPanel.Dock="Left"
+                                                      Text="{Binding AvailabilityText}"
+                                                      Tone="Success" />
+                                    <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.SectionTitle}" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding Description}"
+                                           Style="{DynamicResource Text.Caption}"
+                                           Foreground="{DynamicResource Text2}"
+                                           TextWrapping="Wrap"
+                                           Margin="0,0,0,4" />
+                                <TextBlock Text="{Binding IngredientsSummary}"
+                                           Style="{DynamicResource Text.Caption}"
+                                           Foreground="{DynamicResource Text3}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </shell:ModalDrawerFormShell.FormContent>
+</shell:ModalDrawerFormShell>

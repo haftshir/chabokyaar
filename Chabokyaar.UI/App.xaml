@@ -12,6 +12,24 @@
             <DataTemplate DataType="{x:Type commerceVm:TransactionPersonPickerViewModel}">
                 <commerceView:TransactionPersonPickerView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:SalesCatalogPickerViewModel}">
+                <commerceView:SalesCatalogPickerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:EssenceQualityPickerViewModel}">
+                <commerceView:EssenceQualityPickerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:CustomBlendBuilderViewModel}">
+                <commerceView:CustomBlendBuilderView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:AiFormulaPickerViewModel}">
+                <commerceView:AiFormulaPickerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:StandardItemPickerViewModel}">
+                <commerceView:StandardItemPickerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:SalesCustomerPickerViewModel}">
+                <commerceView:SalesCustomerPickerView />
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

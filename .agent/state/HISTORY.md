@@ -29,3 +29,5 @@
 2026-12-26 — Commerce: تأیید برش تاریخچهٔ COM-02 ثبت شد؛ Stage 3A با ۵۰ تست موفق تکمیل و Stage 3B آماده شد.
 2026-12-26 — Commerce: رابط WPF تاریخچهٔ COM-02 و مودال انتخاب شخص ساخته و آزموده شدند؛ در انتظار UI Sign-Off.
 - [2026-12-26] COM-02 Sales POS Stage 3A completed (atomic Commerce-Inventory-Treasury-Accounting orchestrator, 55 Application tests & 97 Core tests passing).
+
+- `2026-12-27`: پیاده‌سازی Stage 3B برش ثبت فاکتور فروش (`COM-02 Sales POS`: صفحهٔ `SalesInvoiceView` + ۶ مودال مستقل + DI در `CommerceModule`) با موفقیت `verify-chabok-ui.py` و بیلد `0 Error, 0 Warning`.
