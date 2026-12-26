@@ -7,6 +7,10 @@ using Chabokyaar.Application.Modules.Catalog.Commands;
 using Chabokyaar.Application.Modules.Catalog.Fakes;
 using Chabokyaar.Application.Modules.Catalog.Ports;
 using Chabokyaar.Application.Modules.Catalog.Queries;
+using Chabokyaar.Application.Modules.Commerce.DTOs;
+using Chabokyaar.Application.Modules.Commerce.Fakes;
+using Chabokyaar.Application.Modules.Commerce.Ports;
+using Chabokyaar.Application.Modules.Commerce.Queries;
 using Chabokyaar.Application.Modules.Inventory.Commands;
 using Chabokyaar.Application.Modules.Inventory.DTOs;
 using Chabokyaar.Application.Modules.Inventory.Fakes;
@@ -43,6 +47,8 @@ public static class DependencyInjection
         services.AddTransient<IQueryHandler<GetCatalogImageQuery, byte[]?>, CatalogQueryHandlers>();
         services.AddTransient<IQueryHandler<GetCatalogCategoriesQuery, IReadOnlyList<CatalogCategoryDto>>, CatalogQueryHandlers>();
         services.AddTransient<IQueryHandler<GetStoreCatalogItemsQuery, PagedResult<CatalogItemDto>>, CatalogQueryHandlers>();
+        services.AddTransient<IQueryHandler<GetTransactionHistoryQuery, PagedResult<TransactionHistoryRowDto>>, GetTransactionHistoryQueryHandler>();
+        services.AddTransient<IQueryHandler<SearchTransactionPeopleQuery, IReadOnlyList<TransactionPersonCardDto>>, SearchTransactionPeopleQueryHandler>();
         services.AddTransient<ICommandHandler<SaveInitialStockCardCommand, InventoryResult<InitialStockDraftDto>>, InitialStockWorkflows>();
         services.AddTransient<ICommandHandler<RemoveInitialStockCardCommand, InitialStockDraftDto>, InitialStockWorkflows>();
         services.AddTransient<ICommandHandler<CommitInitialStockBatchCommand, InitialStockBatchResult>, InitialStockWorkflows>();
@@ -134,6 +140,7 @@ public static class DependencyInjection
         services.TryAddSingleton<ICatalogInventoryTransaction>(provider => provider.GetRequiredService<InMemoryCatalogRepository>());
         services.TryAddSingleton<IReferenceFragranceReader, InMemoryReferenceFragranceReader>();
         services.TryAddSingleton<ICatalogImageReader, InMemoryReferenceFragranceReader>();
+        services.TryAddSingleton<ITransactionHistoryReadRepository, InMemoryTransactionHistoryReadRepository>();
         services.TryAddSingleton<IInitialStockDraftStore, InMemoryInitialStockDraftStore>();
         services.TryAddSingleton<CatalogInventoryReader>();
         services.TryAddSingleton<IInventoryCatalogReader>(provider => provider.GetRequiredService<CatalogInventoryReader>());

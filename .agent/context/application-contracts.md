@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (31 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (33 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -14,6 +14,8 @@
 | `GetCatalogImageQuery` | `(string ImageKey)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
 | `GetCatalogCategoriesQuery` | `(record properties)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
 | `GetStoreCatalogItemsQuery` | `(string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
+| `GetTransactionHistoryQuery` | `( PageRequest Page, DateOnly? From = null, DateOnly? To = null, InvoiceKind? Kind = null, PartyId? PersonId = null, InvoiceStatus? Status = null)` | `—` | `Modules/Commerce/Queries/GetTransactionHistoryQuery.cs` |
+| `SearchTransactionPeopleQuery` | `(string SearchText, int Limit = 25)` | `—` | `Modules/Commerce/Queries/SearchTransactionPeopleQuery.cs` |
 | `GetInitialStockDraftQuery` | `(Guid BatchId)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
 | `CheckInitialStockCardQuery` | `(InitialStockCardDto Card)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
 | `GetStoreInventoryProductsQuery` | `(string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, ImmutableArray<Guid> WarehouseIds = default, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
@@ -86,7 +88,7 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (84 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (87 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -100,6 +102,9 @@
 | `CatalogCategoryDto` | `(Guid Id, string Name, Guid? ParentId)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `CatalogProfileInputDto` | `(long? ReferenceId, string Name, string Brand, string? Model = null)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `CatalogVariantInputDto` | `(Guid Id, string Title, Guid CategoryId, CatalogItemKind Kind, decimal? VolumeMl = null, PerfumeEdition? Edition = null, string? Quality = null, string? Scent = null, string? PackageType = null, string? FixativeType = null, string? Barcode = null)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `TransactionHistoryRowDto` | `( InvoiceId InvoiceId, PartyId PersonId, string PersonNameSnapshot, InvoiceKind Kind, DateOnly TransactionDate, decimal TotalRials, InvoiceStatus Status)` | `—` | `Modules/Commerce/DTOs/TransactionHistoryRowDto.cs` |
+| `TransactionPersonCardDto` | `( PartyId PersonId, string DisplayName, bool HasSales, bool HasPurchases, bool IsWalkIn)` | `—` | `Modules/Commerce/DTOs/TransactionPersonCardDto.cs` |
+| `TransactionHistoryReadModel` | `( InvoiceId InvoiceId, PartyId PersonId, string PersonNameSnapshot, InvoiceKind Kind, DateOnly TransactionDate, decimal TotalRials, InvoiceStatus Status, bool IsWalkIn = false)` | `—` | `Modules/Commerce/Ports/ITransactionHistoryReadRepository.cs` |
 | `OpeningAllocationDto` | `(Guid WarehouseId, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
 | `InitialStockVariantDto` | `(CatalogVariantInputDto Item, decimal? PurchasePriceRials, decimal? ReplacementPriceRials, ImmutableArray<OpeningAllocationDto> Allocations)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |
 | `InitialStockCardDto` | `(Guid Id, CatalogProfileInputDto Profile, ImmutableArray<InitialStockVariantDto> Variants)` | `—` | `Modules/Inventory/DTOs/InitialStockDtos.cs` |

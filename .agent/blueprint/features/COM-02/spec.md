@@ -1,6 +1,6 @@
 # مشخصات یکپارچهٔ COM-02 — برش تاریخچهٔ خرید و فروش
 
-> **وضعیت طرح:** `DRAFT — AWAITING USER APPROVAL`؛ نقشهٔ تاریخچه تأیید شده، تأیید مشخصات این برش باز است.
+> **وضعیت طرح:** `APPROVED — 2026-12-26`؛ محدود به برش تاریخچهٔ خرید و فروش.
 > **هسته:** [Core.Commerce](../../cores/Core.Commerce.md) | **سایدبار:** عملیات (`operations`)
 
 ## ۱. نقشهٔ صفحات، ViewModelها و مودال
@@ -28,7 +28,7 @@
 
 ## ۴. قراردادهای Application و دادهٔ نمونه
 
-- `GetTransactionHistoryQuery(DateOnly? From, DateOnly? To, InvoiceKind? Kind, PartyId? PersonId, InvoiceStatus? Status, int PageNumber = 1, int PageSize = 25)` → `PagedResult<TransactionHistoryRowDto>`.
+- `GetTransactionHistoryQuery(PageRequest Page, DateOnly? From, DateOnly? To, InvoiceKind? Kind, PartyId? PersonId, InvoiceStatus? Status)` → `PagedResult<TransactionHistoryRowDto>`. طبق پلی‌بوک Stage 3A از قرارداد مشترک `PageRequest` استفاده می‌شود؛ پیش‌فرض آن صفحهٔ ۱ با اندازهٔ ۲۵ است.
 - `TransactionHistoryRowDto(InvoiceId InvoiceId, PartyId PersonId, string PersonNameSnapshot, InvoiceKind Kind, DateOnly TransactionDate, decimal TotalRials, InvoiceStatus Status)`. تاریخ نمایشی از تاریخ سند در دادهٔ تاریخچه می‌آید؛ تاریخ‌های فیلتر شامل هر دو سر بازه‌اند. نمایش شمسی در UI و مبلغ پایه به ریال است.
 - `SearchTransactionPeopleQuery(string SearchText, int Limit = 25)` → `IReadOnlyList<TransactionPersonCardDto>`. فیلدها: `PartyId PersonId`، `string DisplayName`، `bool HasSales`، `bool HasPurchases` و `bool IsWalkIn`. نقش‌ها از کل سوابق و نام کارت از آخرین اسنپ‌شات همان شناسه استخراج می‌شوند؛ نام ردیف تاریخچه همان نام ثبت‌شدهٔ سند است.
 - **Command:** ندارد. **پورت:** `ITransactionHistoryReadRepository` برای خواندن Snapshot تاریخچه و فهرست اشخاص؛ یک آداپتور `InMemory` از نوع Singleton با دادهٔ نمونه که فقط در ساخت نمونهٔ این برش ثبت می‌شود. برای توسعهٔ فهرست اشخاص به مدیریت مشترک، قرارداد `COM-01` در این مرحله تغییر نمی‌کند.
