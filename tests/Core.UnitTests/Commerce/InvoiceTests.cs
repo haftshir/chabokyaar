@@ -21,8 +21,8 @@ public sealed class InvoiceTests
         invoice.Confirm(Confirmation, new Money(100m));
 
         Assert.Equal(new Money(300m), invoice.Subtotal);
-        Assert.Equal(new Money(37.5m), invoice.DiscountAmount);
-        Assert.Equal(new Money(26.25m), invoice.TaxAmount);
+        Assert.Equal(new Money(30m), invoice.TaxAmount);
+        Assert.Equal(new Money(41.25m), invoice.DiscountAmount);
         Assert.Equal(new Money(288.75m), invoice.TotalPayable);
         Assert.Equal(new Money(100m), invoice.CreditAtConfirmation);
         Assert.Equal(10m, invoice.TaxRate.Percentage);

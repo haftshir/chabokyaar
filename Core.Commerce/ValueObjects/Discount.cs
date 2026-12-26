@@ -32,11 +32,11 @@ public sealed record Discount
         return new Discount(null, percentage);
     }
 
-    internal Money Calculate(Money subtotal)
+    internal Money Calculate(Money grossAmount)
     {
-        var amount = FixedAmount ?? subtotal * (Percentage.GetValueOrDefault() / 100m);
-        if (amount.Rials > subtotal.Rials)
-            throw new CommerceDomainException("مبلغ تخفیف نمی‌تواند از جمع ردیف‌ها بیشتر باشد.");
+        var amount = FixedAmount ?? grossAmount * (Percentage.GetValueOrDefault() / 100m);
+        if (amount.Rials > grossAmount.Rials)
+            throw new CommerceDomainException("مبلغ تخفیف نمی‌تواند از جمع کل پس از مالیات بیشتر باشد.");
 
         return amount;
     }

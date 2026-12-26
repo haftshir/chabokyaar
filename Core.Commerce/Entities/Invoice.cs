@@ -167,10 +167,10 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
     private void ApplyDraft(List<InvoiceLine> lines, Discount discount, InvoiceTaxRate taxRate)
     {
         var subtotal = Money.FromRials(lines.Sum(line => line.Total.Rials));
-        var discountAmount = discount.Calculate(subtotal);
-        var taxableAmount = subtotal - discountAmount;
-        var taxAmount = taxableAmount * (taxRate.Percentage / 100m);
-        var total = taxableAmount + taxAmount;
+        var taxAmount = subtotal * (taxRate.Percentage / 100m);
+        var grossTotal = subtotal + taxAmount;
+        var discountAmount = discount.Calculate(grossTotal);
+        var total = grossTotal - discountAmount;
 
         _lines = lines;
         Discount = discount;
