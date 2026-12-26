@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (33 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (40 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -15,6 +15,13 @@
 | `GetCatalogCategoriesQuery` | `(record properties)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
 | `GetStoreCatalogItemsQuery` | `(string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
 | `GetTransactionHistoryQuery` | `( PageRequest Page, DateOnly? From = null, DateOnly? To = null, InvoiceKind? Kind = null, PartyId? PersonId = null, InvoiceStatus? Status = null)` | `—` | `Modules/Commerce/Queries/GetTransactionHistoryQuery.cs` |
+| `GetSalesBootstrapQuery` | `()` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
+| `SearchSalesCatalogQuery` | `( SalesCatalogGroup Group, PageRequest Page, string? SearchTerm = null, string? Brand = null, string? FragranceFamily = null)` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
+| `GetSalesBottlesQuery` | `()` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
+| `CalculatePerfumeSalePreviewQuery` | `( Guid EssenceCatalogItemId, Guid BottleCatalogItemId, int Quantity = 1)` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
+| `CalculateCustomBlendPreviewQuery` | `( Guid BottleCatalogItemId, IReadOnlyList<CustomBlendIngredientInputDto> Ingredients, bool FillWithFixative, int Quantity = 1)` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
+| `SearchAiFormulasQuery` | `( Guid BottleCatalogItemId, string? SearchTerm = null)` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
+| `SearchSalesCustomersQuery` | `( string? SearchTerm = null, int Limit = 25)` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
 | `SearchTransactionPeopleQuery` | `(string SearchText, int Limit = 25)` | `—` | `Modules/Commerce/Queries/SearchTransactionPeopleQuery.cs` |
 | `GetInitialStockDraftQuery` | `(Guid BatchId)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
 | `CheckInitialStockCardQuery` | `(InitialStockCardDto Card)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
@@ -45,12 +52,15 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (36 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (39 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `SetCatalogItemActiveCommand` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
 | `SetGroupCatalogItemsActiveCommand` | `(ImmutableArray<CatalogItemActiveInputDto> Lines)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
+| `QuickCreateCustomerCommand` | `( string FullName, string? PhoneNumber = null)` | `—` | `Modules/Commerce/Commands/SalesCommands.cs` |
+| `SaveSalesDraftCommand` | `( Guid? DraftId, string InvoiceNumber, DateOnly InvoiceDate, Guid CustomerPartyId, IReadOnlyList<SalesInvoiceLineInputDto> Lines, Guid? TaxRateId = null, decimal? DiscountFixedRials = null, decimal? DiscountPercent = null)` | `—` | `Modules/Commerce/Commands/SalesCommands.cs` |
+| `FinalizeSalesInvoiceCommand` | `( Guid OperationId, string InvoiceNumber, DateOnly InvoiceDate, Guid CustomerPartyId, IReadOnlyList<SalesInvoiceLineInputDto> Lines, Guid TaxRateId, decimal? DiscountFixedRials, decimal? DiscountPercent, IReadOnlyList<SalesPaymentAllocationInputDto> Payments)` | `—` | `Modules/Commerce/Commands/SalesCommands.cs` |
 | `SaveInitialStockCardCommand` | `(Guid BatchId, InitialStockCardDto Card)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `RemoveInitialStockCardCommand` | `(Guid BatchId, Guid CardId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
 | `CommitInitialStockBatchCommand` | `(Guid BatchId)` | `—` | `Modules/Inventory/Commands/InitialStockCommands.cs` |
@@ -88,7 +98,7 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (87 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (107 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -102,6 +112,26 @@
 | `CatalogCategoryDto` | `(Guid Id, string Name, Guid? ParentId)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `CatalogProfileInputDto` | `(long? ReferenceId, string Name, string Brand, string? Model = null)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `CatalogVariantInputDto` | `(Guid Id, string Title, Guid CategoryId, CatalogItemKind Kind, decimal? VolumeMl = null, PerfumeEdition? Edition = null, string? Quality = null, string? Scent = null, string? PackageType = null, string? FixativeType = null, string? Barcode = null)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `SalesResult<T>` | `(T? Value, AppError? Error = null)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `TaxRateOptionDto` | `(Guid Id, string Title, decimal Percentage, bool IsDefault)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesPaymentChannelDto` | `( SalesPaymentMethodKind Kind, string Title, Guid? DefaultResourceId, string? ResourceTitle, bool IsEnabled, string? DisabledReason)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesCustomerCardDto` | `( Guid PartyId, string FullName, string? PhoneNumber, decimal AccountBalanceRials, bool IsWalkIn)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesBootstrapDto` | `( string NextInvoiceNumber, DateOnly Today, Guid DefaultSaleWarehouseId, string DefaultSaleWarehouseName, decimal DefaultProfitMarginPercent, IReadOnlyList<TaxRateOptionDto> TaxRates, IReadOnlyList<SalesPaymentChannelDto> PaymentChannels, SalesCustomerCardDto WalkInCustomer)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesEssenceQualityDto` | `( Guid CatalogItemId, string Quality, decimal AvailableGrams, decimal ReplacementPriceRials, decimal SalePricePerGramRials)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesCatalogCardDto` | `( Guid PrimaryCatalogItemId, long? ProfileId, string Title, string Brand, string FragranceFamily, SalesCatalogGroup Group, string? ImageKey, bool HasImage, decimal MinPriceRials, decimal TotalAvailableQuantity, IReadOnlyList<SalesEssenceQualityDto> Qualities, decimal? VolumeMl)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesBottleOptionDto` | `( Guid CatalogItemId, string Title, decimal VolumeMl, decimal ReplacementPriceRials, decimal AvailableCount)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesConcentrationPriceDto` | `( string Id, string Title, decimal Percentage, decimal RequiredEssenceGrams, decimal RequiredFixativeMl, decimal UnitPriceRials, bool IsAvailable, string? UnavailableReason)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesPerfumePreviewDto` | `( Guid EssenceItemId, Guid BottleItemId, string EssenceTitle, string Quality, decimal BottleVolumeMl, IReadOnlyList<SalesConcentrationPriceDto> Concentrations)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `CustomBlendIngredientInputDto` | `( Guid CatalogItemId, string Quality, decimal Grams)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `CustomBlendIngredientPreviewDto` | `( Guid CatalogItemId, string Title, string Quality, decimal Grams, decimal AvailableGrams, decimal UnitSalePriceRials, decimal LineSalePriceRials, bool HasSufficientStock)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `CustomBlendPreviewDto` | `( Guid BottleItemId, string BottleTitle, decimal BottleVolumeMl, decimal TotalEssenceGrams, decimal FixativeMl, decimal UnitPriceRials, bool IsAvailable, IReadOnlyList<string> Warnings, IReadOnlyList<CustomBlendIngredientPreviewDto> Ingredients)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `AiFormulaIngredientDto` | `( Guid CatalogItemId, string EssenceTitle, string Quality, decimal WeightPercent, decimal SuggestedGrams, decimal AvailableGrams, bool HasSufficientStock)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `AiFormulaDto` | `( Guid Id, string Title, string Description, IReadOnlyList<AiFormulaIngredientDto> Ingredients, bool IsAvailable)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesInvoiceLineInputDto` | `( Guid CatalogItemId, string Title, string UnitTitle, decimal Quantity, decimal UnitPriceRials, SalesLineKind Kind, Guid? BottleCatalogItemId = null, decimal BottleCount = 0m, Guid? FixativeCatalogItemId = null, decimal FixativeMl = 0m, IReadOnlyList<CustomBlendIngredientInputDto>? BlendIngredients = null)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesPaymentAllocationInputDto` | `( SalesPaymentMethodKind Kind, Guid? ResourceId, decimal AmountRials)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesInvoiceSummaryDto` | `( decimal SubtotalRials, decimal TaxPercentage, decimal TaxAmountRials, decimal DiscountAmountRials, decimal TotalPayableRials, decimal PaidRials, decimal CreditRials)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `FinalizedSaleDto` | `( Guid InvoiceId, string InvoiceNumber, string CustomerName, SalesInvoiceSummaryDto Summary, ImmutableArray<Guid> InventoryMovementIds, ImmutableArray<Guid> TreasuryEntryIds, Guid AccountingJournalId, DateTimeOffset ConfirmedAt)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesDraftDto` | `( Guid DraftId, string InvoiceNumber, DateOnly InvoiceDate, Guid CustomerPartyId, string CustomerName, ImmutableArray<SalesInvoiceLineInputDto> Lines, Guid? TaxRateId, decimal? DiscountFixedRials, decimal? DiscountPercent, DateTimeOffset SavedAt)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
 | `TransactionHistoryRowDto` | `( InvoiceId InvoiceId, PartyId PersonId, string PersonNameSnapshot, InvoiceKind Kind, DateOnly TransactionDate, decimal TotalRials, InvoiceStatus Status)` | `—` | `Modules/Commerce/DTOs/TransactionHistoryRowDto.cs` |
 | `TransactionPersonCardDto` | `( PartyId PersonId, string DisplayName, bool HasSales, bool HasPurchases, bool IsWalkIn)` | `—` | `Modules/Commerce/DTOs/TransactionPersonCardDto.cs` |
 | `TransactionHistoryReadModel` | `( InvoiceId InvoiceId, PartyId PersonId, string PersonNameSnapshot, InvoiceKind Kind, DateOnly TransactionDate, decimal TotalRials, InvoiceStatus Status, bool IsWalkIn = false)` | `—` | `Modules/Commerce/Ports/ITransactionHistoryReadRepository.cs` |
@@ -182,10 +212,13 @@
 
 ---
 
-## ۴. شمارش‌ها (`Enums`) (9 مورد)
+## ۴. شمارش‌ها (`Enums`) (12 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
+| `SalesCatalogGroup` | `Essence \| Cologne \| StandardItem \| Bottle \| Fixative` | `enum` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesPaymentMethodKind` | `Pos \| Cash \| CardToCard \| Cheque \| Transfer` | `enum` | `Modules/Commerce/DTOs/SalesDtos.cs` |
+| `SalesLineKind` | `PerfumeSingle \| PerfumeCustomBlend \| Cologne \| StandardItem \| BottleAndSupply` | `enum` | `Modules/Commerce/DTOs/SalesDtos.cs` |
 | `StockOperation` | `Opening \| Purchase \| Sale \| Transfer \| Loss \| Reverse` | `enum` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `InventoryAlertKind` | `LowStock \| OutOfStock` | `enum` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `ThresholdSource` | `None \| Unit \| Category \| Custom` | `enum` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
