@@ -29,7 +29,7 @@
     </shell:PagedDataPageShell.Resources>
 
     <shell:PagedDataPageShell.FilterBarContent>
-        <WrapPanel>
+        <WrapPanel  HorizontalAlignment="Right">
             <comp:FormField Label="از تاریخ" Margin="0,0,8,8">
                 <comp:FormField.Field>
                     <comp:PersianDatePicker AutomationProperties.Name="از تاریخ"

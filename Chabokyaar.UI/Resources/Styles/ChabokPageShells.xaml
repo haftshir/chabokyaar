@@ -92,7 +92,7 @@
                             <ContentPresenter x:Name="Filters"
                                               DockPanel.Dock="Top"
                                               Content="{TemplateBinding FilterBarContent}"
-                                              Margin="{DynamicResource Space.Stack}" />
+                                              Margin="{DynamicResource Space.Stack}"   />
                             <ContentControl Style="{StaticResource ChabokUI.PageStateHost}">
                                 <DockPanel>
                                     <ContentPresenter x:Name="Summary"
