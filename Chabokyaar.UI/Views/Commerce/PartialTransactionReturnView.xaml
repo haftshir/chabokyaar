@@ -4,17 +4,134 @@
                               xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                               xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                               xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                              xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
                               xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
                               xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
                               mc:Ignorable="d"
                               d:DataContext="{d:DesignInstance Type=vm:PartialTransactionReturnViewModel, IsDesignTimeCreatable=True}"
                               FlowDirection="RightToLeft"
-                              Title="مرجوعی جزئی خرید یا فروش"
-                              Breadcrumb="تاریخچهٔ خرید و فروش"
+                              Title="مرجوعی جزئی معامله"
+                              Breadcrumb="عملیات / مرجوعی جزئی"
+                              Subtitle="{Binding InvoiceNumber}"
                               ShowBackButton="True"
-                              BackCommand="{Binding BackCommand}">
+                              BackCommand="{Binding BackCommand}"
+                              PrimaryActionText="ثبت مرجوعی جزئی"
+                              PrimaryActionCommand="{Binding SubmitReturnCommand}"
+                              IsBusy="{Binding IsBusy}"
+                              Error="{Binding Error}">
+    <shell:DocumentWorkspaceShell.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+        <conv:StringToVisibilityConverter x:Key="NullToVis" />
+    </shell:DocumentWorkspaceShell.Resources>
+
+    <shell:DocumentWorkspaceShell.DocumentHeaderContent>
+        <StackPanel>
+            <Border Style="{DynamicResource Card}" Margin="{DynamicResource Space.Stack}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="طرف حساب" Foreground="{DynamicResource Text3}" FontSize="{DynamicResource Font.Size.Xs}" />
+                        <TextBlock Text="{Binding PartyName}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="نوع سند" Foreground="{DynamicResource Text3}" FontSize="{DynamicResource Font.Size.Xs}" />
+                        <TextBlock Text="{Binding InvoiceKindText}" FontWeight="SemiBold" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="مبلغ کل فاکتور مبدأ" Foreground="{DynamicResource Text3}" FontSize="{DynamicResource Font.Size.Xs}" />
+                        <TextBlock Text="{Binding TotalPayableFormatted}" Style="{StaticResource Text.TabularNumber}" FontWeight="Bold" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Background="{DynamicResource DangerSoft}"
+                    BorderBrush="{DynamicResource Danger}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource Radius.Md}"
+                    Padding="12,8"
+                    Margin="0,0,0,12"
+                    Visibility="{Binding ValidationBanner, Converter={StaticResource NullToVis}}">
+                <TextBlock Text="{Binding ValidationBanner}" Foreground="{DynamicResource Danger}" FontWeight="SemiBold" />
+            </Border>
+        </StackPanel>
+    </shell:DocumentWorkspaceShell.DocumentHeaderContent>
+
     <shell:DocumentWorkspaceShell.DocumentLinesContent>
-        <comp:EmptyStateView Title="این قابلیت در دست ساخت است"
-                             Icon="{DynamicResource Icon.Info}" />
+        <StackPanel>
+            <comp:EmptyStateView Title="قلمی برای مرجوعی یافت نشد"
+                                 Visibility="{Binding IsEmpty, Converter={StaticResource ShowWhenTrue}}" />
+
+            <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:ReturnLineItemViewModel">
+                        <Border Background="{DynamicResource Surface}"
+                                BorderBrush="{DynamicResource Border}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource Radius.Md}"
+                                Padding="14,10"
+                                Margin="0,0,0,8">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding ItemTitle}" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding UnitTitle}" FontSize="{DynamicResource Font.Size.Xs}" Foreground="{DynamicResource Text3}" />
+                                </StackPanel>
+                                <TextBox Grid.Column="3"
+                                         Text="{Binding ReturnedQuantity, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsSelected}"
+                                         FlowDirection="LeftToRight"
+                                         MinHeight="36" />
+                                <TextBlock Grid.Column="5"
+                                           Text="{Binding Disposition}"
+                                           VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Text2}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
     </shell:DocumentWorkspaceShell.DocumentLinesContent>
+
+    <shell:DocumentWorkspaceShell.StickyFooterSummaryContent>
+        <Border Style="{DynamicResource Card}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <comp:FormField Grid.Column="0" Label="نحوهٔ تسویه مرجوعی">
+                    <comp:FormField.Field>
+                        <ComboBox ItemsSource="{Binding SettlementOptions}"
+                                  SelectedValue="{Binding SelectedSettlementMode}"
+                                  SelectedValuePath="Mode"
+                                  DisplayMemberPath="Title"
+                                  MinHeight="40" />
+                    </comp:FormField.Field>
+                </comp:FormField>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                    <TextBlock Text="جمع برگشتی تقریبی" Foreground="{DynamicResource Text3}" FontSize="{DynamicResource Font.Size.Xs}" />
+                    <TextBlock Text="{Binding EstimatedReturnFormatted}"
+                               Style="{StaticResource Text.TabularNumber}"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource Accent}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </shell:DocumentWorkspaceShell.StickyFooterSummaryContent>
 </shell:DocumentWorkspaceShell>

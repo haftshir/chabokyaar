@@ -1,0 +1,60 @@
+<shell:ModalDrawerFormShell x:Class="Chabokyaar.UI.Views.Commerce.QuickCreateCatalogItemView"
+                            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                            xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                            FlowDirection="RightToLeft"
+                            Title="ساخت سریع کالای جدید"
+                            PrimaryActionText="ساخت و افزودن"
+                            PrimaryActionCommand="{Binding CreateAndAddCommand}"
+                            Width="640">
+    <shell:ModalDrawerFormShell.FormContent>
+    <StackPanel>
+        <comp:FormField Label="نام کالا" IsRequired="True" Margin="0,0,0,10">
+            <comp:FormField.Field>
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MinHeight="40" />
+            </comp:FormField.Field>
+        </comp:FormField>
+
+        <comp:FormField Label="برند" IsRequired="True" Margin="0,0,0,10">
+            <comp:FormField.Field>
+                <TextBox Text="{Binding BrandName, UpdateSourceTrigger=PropertyChanged}" MinHeight="40" />
+            </comp:FormField.Field>
+        </comp:FormField>
+
+        <comp:FormField Label="کیفیت (برای عطر)" Margin="0,0,0,10">
+            <comp:FormField.Field>
+                <TextBox Text="{Binding QualityGrade, UpdateSourceTrigger=PropertyChanged}" MinHeight="40" />
+            </comp:FormField.Field>
+        </comp:FormField>
+
+        <comp:FormField Label="مقدار ورودی اولیه" IsRequired="True" Margin="0,0,0,10">
+            <comp:FormField.Field>
+                <TextBox Text="{Binding InitialQuantity, UpdateSourceTrigger=PropertyChanged}"
+                         FlowDirection="LeftToRight"
+                         MinHeight="40" />
+            </comp:FormField.Field>
+        </comp:FormField>
+
+        <comp:FormField Label="قیمت خرید واحد (ریال)" IsRequired="True" Margin="0,0,0,10">
+            <comp:FormField.Field>
+                <TextBox Text="{Binding UnitPurchasePriceRials, UpdateSourceTrigger=PropertyChanged}"
+                         FlowDirection="LeftToRight"
+                         MinHeight="40" />
+            </comp:FormField.Field>
+        </comp:FormField>
+
+        <comp:FormField Label="قیمت جایگزینی (اختیاری - ریال)" Margin="0,0,0,10">
+            <comp:FormField.Field>
+                <TextBox Text="{Binding OptionalReplacementPriceRials, UpdateSourceTrigger=PropertyChanged}"
+                         FlowDirection="LeftToRight"
+                         MinHeight="40" />
+            </comp:FormField.Field>
+        </comp:FormField>
+
+        <TextBlock Text="{Binding ErrorText}"
+                   Foreground="{DynamicResource Danger}"
+                   FontWeight="SemiBold" />
+    </StackPanel>
+    </shell:ModalDrawerFormShell.FormContent>
+</shell:ModalDrawerFormShell>

@@ -16,7 +16,7 @@ namespace Chabokyaar.UI.ViewModels.Commerce;
 
 public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavigationAware, IDirtyState
 {
-    private readonly IQueryHandler<GetPurchaseBootstrapQuery, SalesResult<PurchaseBootstrapDto>>? _bootstrap;
+    private readonly IQueryHandler<GetPurchaseBootstrapQuery, PurchaseBootstrapDto>? _bootstrap;
     private readonly ICommandHandler<SavePurchaseDraftCommand, SalesResult<PurchaseDraftDto>>? _saveDraft;
     private readonly ICommandHandler<FinalizePurchaseInvoiceCommand, SalesResult<FinalizedPurchaseDto>>? _finalize;
     private readonly IInteractionService? _interactions;
@@ -51,7 +51,7 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
 
     [ActivatorUtilitiesConstructor]
     public PurchaseInvoiceViewModel(
-        IQueryHandler<GetPurchaseBootstrapQuery, SalesResult<PurchaseBootstrapDto>> bootstrap,
+        IQueryHandler<GetPurchaseBootstrapQuery, PurchaseBootstrapDto> bootstrap,
         ICommandHandler<SavePurchaseDraftCommand, SalesResult<PurchaseDraftDto>> saveDraft,
         ICommandHandler<FinalizePurchaseInvoiceCommand, SalesResult<FinalizedPurchaseDto>> finalize,
         IInteractionService interactions,
@@ -81,12 +81,12 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
     }
 
     public bool IsCartStep => !IsSettlementStep;
-    public bool IsEmpty => Lines.Count == 0;
+    public new bool IsEmpty => Lines.Count == 0;
     public string StepSubtitle => IsSettlementStep
         ? "مرحلهٔ ۲ از ۲ — تأمین‌کننده و تسویهٔ دو قسمتی خرید"
         : "مرحلهٔ ۱ از ۲ — انتخاب اقلام خرید، مقدار ورودی و قیمت خرید";
     public string DocumentStatusText => _draftId.HasValue ? "پیش‌نویس" : "سند جدید";
-    public StatusTone DocumentStatusTone => _draftId.HasValue ? StatusTone.Warning : StatusTone.Info;
+    public string DocumentStatusTone => _draftId.HasValue ? "Warning" : "Info";
     public string PrimaryActionText => IsSettlementStep ? "ثبت نهایی فاکتور خرید" : "ادامه به پرداخت ←";
     public IRelayCommand ActivePrimaryCommand => IsSettlementStep ? FinalizePurchaseCommand : GoToSettlementCommand;
 
@@ -101,12 +101,12 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
     public decimal NewSupplierDebtRials => PreviousSupplierDebtRials + TotalPurchaseRials - TotalPaidRials;
     public bool HasExcessBeyondPreviousDebt => TotalPaidRials > (TotalPurchaseRials + PreviousSupplierDebtRials);
 
-    public string TotalPurchaseFormatted => PersianFormat.ToTomanText(TotalPurchaseRials);
-    public string PreviousDebtFormatted => PersianFormat.ToTomanText(PreviousSupplierDebtRials);
-    public string TotalPaidFormatted => PersianFormat.ToTomanText(TotalPaidRials);
-    public string RemainingCreditFormatted => PersianFormat.ToTomanText(RemainingCreditRials);
-    public string ExcessPaymentFormatted => PersianFormat.ToTomanText(ExcessPaymentRials);
-    public string NewSupplierDebtFormatted => PersianFormat.ToTomanText(NewSupplierDebtRials);
+    public string TotalPurchaseFormatted => $"{TotalPurchaseRials / 10m:N0} ت";
+    public string PreviousDebtFormatted => $"{PreviousSupplierDebtRials / 10m:N0} ت";
+    public string TotalPaidFormatted => $"{TotalPaidRials / 10m:N0} ت";
+    public string RemainingCreditFormatted => $"{RemainingCreditRials / 10m:N0} ت";
+    public string ExcessPaymentFormatted => $"{ExcessPaymentRials / 10m:N0} ت";
+    public string NewSupplierDebtFormatted => $"{NewSupplierDebtRials / 10m:N0} ت";
     public string SupplierTitle => SelectedSupplier?.FullName ?? "انتخاب تأمین‌کننده (الزامی)";
     public string SupplierMeta => SelectedSupplier is null
         ? "برای ثبت خرید باید تأمین‌کننده مشخص شود"
@@ -114,7 +114,8 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
             ? $"مانده بدهی قبلی: {PreviousDebtFormatted}"
             : $"{SelectedSupplier.PhoneNumber} · بدهی قبلی: {PreviousDebtFormatted}";
 
-    public bool HasDirtyChanges => _isDirty;
+    public bool HasUnsavedChanges => _isDirty;
+    public string UnsavedChangesDescription => "تغییرات فاکتور خرید هنوز ذخیره نشده است.";
 
     public async Task OnNavigatedToAsync(object? parameter)
     {
@@ -131,9 +132,7 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
 
         return _confirm.ConfirmMediumRiskAsync(
             "تغییرات ذخیره‌نشده",
-            "اطلاعات فاکتور خرید هنوز ثبت نهایی نشده است. آیا خارج می‌شوید؟",
-            "خروج از صفحه",
-            "ماندن در صفحه");
+            "اطلاعات فاکتور خرید هنوز ثبت نهایی نشده است. آیا خارج می‌شوید؟");
     }
 
     [RelayCommand]
@@ -144,11 +143,7 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
         if (_bootstrap is null)
             return;
 
-        var result = await _bootstrap.HandleAsync(new GetPurchaseBootstrapQuery(), ct);
-        if (!result.IsSuccess || result.Value is null)
-            throw new InvalidOperationException(result.Error?.Message ?? "بارگذاری اطلاعات اولیهٔ خرید ناموفق بود.");
-
-        var dto = result.Value;
+        var dto = await _bootstrap.HandleAsync(new GetPurchaseBootstrapQuery(), ct);
         InvoiceNumber = dto.SuggestedInvoiceNumber;
         InvoiceDate = dto.InvoiceDate.ToDateTime(TimeOnly.MinValue);
         Warehouses = dto.Warehouses;
@@ -205,7 +200,7 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
     private async Task OpenColognePickerAsync() => await OpenCatalogPickerAsync(CatalogItemKind.Perfume);
 
     [RelayCommand]
-    private async Task OpenDeodorantPickerAsync() => await OpenStandardPickerAsync(CatalogItemKind.Deodorant);
+    private async Task OpenDeodorantPickerAsync() => await OpenStandardPickerAsync(CatalogItemKind.Other);
 
     [RelayCommand]
     private async Task OpenSupplyPickerAsync() => await OpenStandardPickerAsync(CatalogItemKind.Bottle);
@@ -215,8 +210,11 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
         if (_interactions is null || _catalogPickerFactory is null)
             return;
 
-        var modal = _catalogPickerFactory(kind, SelectedDefaultWarehouse?.WarehouseId, AddPurchaseLine);
-        await _interactions.ShowModalAsync(modal);
+        var res = await _interactions.ShowModalAsync<PurchaseCatalogPickerViewModel, PurchaseLineInputDto>(
+            kind == CatalogItemKind.Essence ? "انتخاب عطر گرمی" : "انتخاب ادکلن و پرفیوم",
+            accept => _catalogPickerFactory(kind, SelectedDefaultWarehouse?.WarehouseId, accept));
+        if (res.Value is not null)
+            AddPurchaseLine(res.Value);
     }
 
     private async Task OpenStandardPickerAsync(CatalogItemKind kind)
@@ -224,8 +222,11 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
         if (_interactions is null || _standardPickerFactory is null)
             return;
 
-        var modal = _standardPickerFactory(kind, SelectedDefaultWarehouse?.WarehouseId, AddPurchaseLine);
-        await _interactions.ShowModalAsync(modal);
+        var res = await _interactions.ShowModalAsync<PurchaseStandardItemPickerViewModel, PurchaseLineInputDto>(
+            kind == CatalogItemKind.Other ? "انتخاب دئودورانت و مام" : "انتخاب شیشه و ملزومات",
+            accept => _standardPickerFactory(kind, SelectedDefaultWarehouse?.WarehouseId, accept));
+        if (res.Value is not null)
+            AddPurchaseLine(res.Value);
     }
 
     private void AddPurchaseLine(PurchaseLineInputDto line)
@@ -249,13 +250,15 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
         if (_interactions is null || _supplierPickerFactory is null)
             return;
 
-        var modal = _supplierPickerFactory(supplier =>
+        var res = await _interactions.ShowModalAsync<PurchaseSupplierPickerViewModel, PurchaseSupplierCardDto>(
+            "انتخاب یا تعریف تأمین‌کننده",
+            accept => _supplierPickerFactory(accept));
+        if (res.Value is not null)
         {
-            SelectedSupplier = supplier;
+            SelectedSupplier = res.Value;
             _isDirty = true;
             ValidationBanner = null;
-        });
-        await _interactions.ShowModalAsync(modal);
+        }
     }
 
     [RelayCommand]
@@ -264,8 +267,9 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
         if (SelectedSupplier is null || _interactions is null || _balancePlaceholderFactory is null)
             return;
 
-        var modal = _balancePlaceholderFactory(SelectedSupplier);
-        await _interactions.ShowModalAsync(modal);
+        await _interactions.ShowModalAsync<SupplierBalancePlaceholderViewModel, bool>(
+            "خلاصهٔ تراز مالی تأمین‌کننده",
+            _ => _balancePlaceholderFactory(SelectedSupplier));
     }
 
     [RelayCommand]
@@ -333,9 +337,7 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
         {
             var confirmed = await _confirm.ConfirmMediumRiskAsync(
                 "پرداخت مازاد (پیش‌پرداخت)",
-                $"مبلغ پرداختی ({TotalPaidFormatted}) از جمع فاکتور و بدهی قبلی تأمین‌کننده بیشتر است. به‌عنوان پیش‌پرداخت ثبت شود؟",
-                "تأیید پیش‌پرداخت",
-                "اصلاح مبلغ");
+                $"مبلغ پرداختی ({TotalPaidFormatted}) از جمع فاکتور و بدهی قبلی تأمین‌کننده بیشتر است. به‌عنوان پیش‌پرداخت ثبت شود؟");
             if (!confirmed)
                 return;
             AllowAdvancePrepayment = true;
@@ -371,7 +373,8 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
             _isDirty = false;
             _toast?.ShowSuccess($"فاکتور خرید {result.Value.InvoiceNumber} با موفقیت ثبت شد.");
             _events?.Publish(new CommerceSalesChangedEvent(result.Value.InvoiceId, result.Value.InvoiceNumber));
-            _navigation?.NavigateTo(CommerceRoutes.History);
+            if (_navigation is not null)
+                await _navigation.NavigateToAsync(CommerceRoutes.History);
         }, "خطا در ثبت نهایی خرید", "مقادیر و تسویه را بررسی کنید.", "تراکنش اتمیک خرید انجام نشد.");
     }
 
@@ -443,9 +446,9 @@ public sealed partial class PurchaseCartLineItem : ObservableObject
     [ObservableProperty] private decimal? optionalReplacementPriceRials;
 
     public decimal LineTotalRials => Quantity * UnitPurchasePriceRials;
-    public string QuantityFormatted => $"{PersianFormat.ToPersianDigits(Quantity.ToString("0.##"))} {UnitTitle}";
-    public string UnitPriceFormatted => PersianFormat.ToTomanText(UnitPurchasePriceRials);
-    public string LineTotalFormatted => PersianFormat.ToTomanText(LineTotalRials);
+    public string QuantityFormatted => $"{Quantity:0.##} {UnitTitle}";
+    public string UnitPriceFormatted => $"{UnitPurchasePriceRials / 10m:N0} ت";
+    public string LineTotalFormatted => $"{LineTotalRials / 10m:N0} ت";
 
     partial void OnQuantityChanged(decimal value)
     {

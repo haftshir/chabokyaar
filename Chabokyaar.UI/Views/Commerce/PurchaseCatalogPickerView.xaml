@@ -1,0 +1,63 @@
+<shell:ModalDrawerFormShell x:Class="Chabokyaar.UI.Views.Commerce.PurchaseCatalogPickerView"
+                            xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                            xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                            xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                            FlowDirection="RightToLeft"
+                            Title="{Binding Title}"
+                            Width="960">
+    <shell:ModalDrawerFormShell.FormContent>
+    <StackPanel>
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0"
+                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                     MinHeight="40" />
+            <Button Grid.Column="2"
+                    Content="جستجو"
+                    Command="{Binding LoadCommand}"
+                    Style="{DynamicResource Button.Secondary}"
+                    MinHeight="40" />
+            <Button Grid.Column="4"
+                    Content="+ ساخت جدید"
+                    Command="{Binding OpenQuickCreateCommand}"
+                    Style="{DynamicResource Button.Primary}"
+                    MinHeight="40" />
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Background="{DynamicResource Surface2}"
+                            BorderBrush="{DynamicResource Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Radius.Md}"
+                            Padding="12,8"
+                            Margin="0,0,0,8">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Left"
+                                    Content="انتخاب"
+                                    Command="{Binding DataContext.SelectItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"
+                                    Style="{DynamicResource Button.Secondary}"
+                                    MinHeight="36" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding BrandName}"
+                                           FontSize="{DynamicResource Font.Size.Xs}"
+                                           Foreground="{DynamicResource Text3}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+    </shell:ModalDrawerFormShell.FormContent>
+</shell:ModalDrawerFormShell>

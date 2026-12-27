@@ -6,6 +6,7 @@ using Chabokyaar.Application.Modules.Commerce.Queries;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Commerce;
 using Chabokyaar.UI.Views.Commerce;
+using Core.Catalog.ValueObjects;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Chabokyaar.UI.Modules;
@@ -51,6 +52,45 @@ internal sealed class CommerceModule : Chabokyaar.UI.Abstractions.IUIModule
                 sp.GetRequiredService<IQueryHandler<SearchSalesCustomersQuery, IReadOnlyList<SalesCustomerCardDto>>>(),
                 sp.GetRequiredService<ICommandHandler<QuickCreateCustomerCommand, SalesResult<SalesCustomerCardDto>>>(),
                 accept));
+
+        services.AddTransient<Func<PurchaseCatalogItemDto, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(sp =>
+            (item, warehouseId, accept) => new PurchaseLineEntryViewModel(item, warehouseId, accept));
+
+        services.AddTransient<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(sp =>
+            (kind, warehouseId, accept) => new QuickCreateCatalogItemViewModel(
+                kind,
+                warehouseId,
+                sp.GetRequiredService<ICommandHandler<QuickCreateCatalogItemForPurchaseCommand, SalesResult<PurchaseCatalogItemDto>>>(),
+                accept));
+
+        services.AddTransient<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, PurchaseCatalogPickerViewModel>>(sp =>
+            (kind, warehouseId, accept) => new PurchaseCatalogPickerViewModel(
+                kind,
+                warehouseId,
+                sp.GetRequiredService<IQueryHandler<SearchPurchaseCatalogQuery, IReadOnlyList<PurchaseCatalogItemDto>>>(),
+                sp.GetRequiredService<IInteractionService>(),
+                sp.GetRequiredService<Func<PurchaseCatalogItemDto, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(),
+                sp.GetRequiredService<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(),
+                accept));
+
+        services.AddTransient<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, PurchaseStandardItemPickerViewModel>>(sp =>
+            (kind, warehouseId, accept) => new PurchaseStandardItemPickerViewModel(
+                kind,
+                warehouseId,
+                sp.GetRequiredService<IQueryHandler<SearchPurchaseCatalogQuery, IReadOnlyList<PurchaseCatalogItemDto>>>(),
+                sp.GetRequiredService<IInteractionService>(),
+                sp.GetRequiredService<Func<PurchaseCatalogItemDto, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(),
+                sp.GetRequiredService<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(),
+                accept));
+
+        services.AddTransient<Func<Action<PurchaseSupplierCardDto>, PurchaseSupplierPickerViewModel>>(sp =>
+            accept => new PurchaseSupplierPickerViewModel(
+                sp.GetRequiredService<IQueryHandler<SearchPurchaseSuppliersQuery, IReadOnlyList<PurchaseSupplierCardDto>>>(),
+                sp.GetRequiredService<ICommandHandler<QuickCreateSupplierCommand, SalesResult<PurchaseSupplierCardDto>>>(),
+                accept));
+
+        services.AddTransient<Func<PurchaseSupplierCardDto, SupplierBalancePlaceholderViewModel>>(_ =>
+            supplier => new SupplierBalancePlaceholderViewModel(supplier));
     }
 
     public void RegisterPages(IPageRegistry registry)
@@ -61,6 +101,10 @@ internal sealed class CommerceModule : Chabokyaar.UI.Abstractions.IUIModule
             "Icon.Sales", typeof(SalesInvoiceViewModel), typeof(SalesInvoiceView),
             SearchKeywords: "فروش فاکتور پوز عطر دست ساز ادکلن"));
         registry.RegisterPage(new(
+            CommerceRoutes.PurchasesNew, ModuleKey, "ثبت فاکتور خرید", "خرید عطر، ادکلن، دئودورانت و ملزومات",
+            "Icon.Sales", typeof(PurchaseInvoiceViewModel), typeof(PurchaseInvoiceView),
+            SearchKeywords: "خرید فاکتور تامین کننده چک"));
+        registry.RegisterPage(new(
             CommerceRoutes.History, ModuleKey, "تاریخچهٔ خرید و فروش", "سوابق معاملات فروشگاه",
             "Icon.Clock", typeof(TransactionHistoryViewModel), typeof(TransactionHistoryView),
             SearchKeywords: "سوابق خرید فروش معامله تاریخچه"));
@@ -70,5 +114,8 @@ internal sealed class CommerceModule : Chabokyaar.UI.Abstractions.IUIModule
         registry.RegisterPage(new(
             CommerceRoutes.PartialReturn, ModuleKey, "مرجوعی جزئی خرید یا فروش", "مرجوعی بخشی از سند",
             "Icon.Info", typeof(PartialTransactionReturnViewModel), typeof(PartialTransactionReturnView), ShowInSidebar: false));
+        registry.RegisterPage(new(
+            CommerceRoutes.FullReturn, ModuleKey, "مرجوعی کامل خرید یا فروش", "مرجوعی کامل سند",
+            "Icon.Info", typeof(FullTransactionReturnViewModel), typeof(FullTransactionReturnView), ShowInSidebar: false));
     }
 }
