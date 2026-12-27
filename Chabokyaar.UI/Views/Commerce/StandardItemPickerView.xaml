@@ -17,6 +17,15 @@
                             Loaded="OnViewLoaded">
     <shell:ModalDrawerFormShell.Resources>
         <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+        <Style x:Key="SelectableStandardCard" TargetType="Button" BasedOn="{StaticResource Button.Card}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </shell:ModalDrawerFormShell.Resources>
 
     <shell:ModalDrawerFormShell.FormContent>
@@ -49,7 +58,7 @@
                         <DataTemplate>
                             <Button Command="{Binding DataContext.SelectItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}"
-                                    Style="{DynamicResource Button.Secondary}"
+                                    Style="{StaticResource SelectableStandardCard}"
                                     HorizontalContentAlignment="Stretch"
                                     Padding="12,10"
                                     Margin="0,0,0,8">
@@ -77,11 +86,11 @@
                     CornerRadius="{DynamicResource Radius.Sm}"
                     Padding="12">
                 <DockPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="تعداد:" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <Button Content="+" Command="{Binding IncreaseQuantityCommand}" Style="{DynamicResource Button.Secondary.Small}" MinWidth="34" />
-                        <TextBlock Text="{Binding QuantityText}" Style="{DynamicResource Text.TabularNumber}" VerticalAlignment="Center" Margin="10,0" />
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="تعداد:" Style="{DynamicResource Text.Body}" VerticalAlignment="Center" Margin="0,0,10,0" />
                         <Button Content="-" Command="{Binding DecreaseQuantityCommand}" Style="{DynamicResource Button.Secondary.Small}" MinWidth="34" />
+                        <TextBlock Text="{Binding QuantityText}" Style="{DynamicResource Text.TabularNumber}" VerticalAlignment="Center" Margin="12,0" />
+                        <Button Content="+" Command="{Binding IncreaseQuantityCommand}" Style="{DynamicResource Button.Secondary.Small}" MinWidth="34" />
                     </StackPanel>
                     <TextBlock DockPanel.Dock="Left"
                                Text="{Binding TotalTomansText}"

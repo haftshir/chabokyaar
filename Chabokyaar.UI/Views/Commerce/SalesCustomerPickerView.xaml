@@ -89,7 +89,7 @@
                         <DataTemplate>
                             <Button Command="{Binding DataContext.SelectCustomerCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}"
-                                    Style="{DynamicResource Button.Secondary}"
+                                    Style="{DynamicResource Button.Card}"
                                     HorizontalContentAlignment="Stretch"
                                     Padding="12,10"
                                     Margin="0,0,0,8">

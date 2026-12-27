@@ -6,6 +6,7 @@ public sealed record InMemoryPlatformOptions
 {
     public const string ExampleFragranceDatabasePath = @"C:\ChabokyaarDemo\fragrance.db";
     public bool RegisteredBusiness { get; init; }
+    public bool RichDemoData { get; init; }
     public bool CatalogAvailable { get; init; } = true;
     public DependencyHealth PocketBaseHealth { get; init; } = DependencyHealth.Available;
     public ImmutableDictionary<string, DependencyHealth> FragranceDatabases { get; init; } =

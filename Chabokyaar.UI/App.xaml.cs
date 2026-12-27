@@ -89,7 +89,7 @@ public partial class App : WpfApp
 #if DEBUG
         useDemoData = !arguments.Contains("--empty", StringComparer.OrdinalIgnoreCase);
 #endif
-        services.AddChabokyaarInMemoryFakes(new InMemoryPlatformOptions { RegisteredBusiness = useDemoData });
+        services.AddChabokyaarInMemoryFakes(new InMemoryPlatformOptions { RegisteredBusiness = useDemoData, RichDemoData = useDemoData });
         services.AddAppShellViewModels();
 
         _provider = services.BuildServiceProvider();

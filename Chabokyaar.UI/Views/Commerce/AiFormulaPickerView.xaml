@@ -47,8 +47,8 @@
                         <Button Command="{Binding DataContext.SelectFormulaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding}"
                                 IsEnabled="{Binding IsAvailable}"
-                                
-                                HorizontalContentAlignment="Stretch"
+                                Style="{DynamicResource Button.Card}"
+                                HorizontalContentAlignment="Stretch" 
                                 Padding="12"
                                 Margin="0,0,0,8">
                             <StackPanel>

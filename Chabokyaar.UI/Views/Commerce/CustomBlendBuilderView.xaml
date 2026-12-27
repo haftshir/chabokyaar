@@ -19,7 +19,7 @@
     <shell:ModalDrawerFormShell.Resources>
         <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
         <conv:StringToVisibilityConverter x:Key="NullToVis" />
-        <Style x:Key="SelectablePillButton" TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+        <Style x:Key="SelectablePillButton" TargetType="Button" BasedOn="{StaticResource Button.Card}">
             <Setter Property="Background" Value="{DynamicResource Surface}" />
             <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
             <Setter Property="BorderThickness" Value="1" />
@@ -43,7 +43,7 @@
                     Padding="12"
                     Margin="{DynamicResource Space.Stack}">
                 <DockPanel>
-                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Content="➕ افزودن اسانس"
                                 Command="{Binding ToggleEssencePickerCommand}"
                                 Style="{DynamicResource Button.Secondary}"
@@ -66,7 +66,7 @@
                         </Button>
                     </StackPanel>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                         <TextBlock Text="ظرفیت شیشه:"
                                    Style="{DynamicResource Text.Caption}"
                                    Foreground="{DynamicResource Text2}"
@@ -257,9 +257,9 @@
                                                         Style="{DynamicResource Button.Secondary.Small}"
                                                         MinWidth="26" />
                                             </StackPanel>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.Body}" TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{Binding Quality}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                                            <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Margin="8,0,0,0">
+                                                <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.Body}"  TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Quality}" Style="{DynamicResource Text.Caption}" Padding="8,0,0,0" Foreground="{DynamicResource Text3}" />
                                             </StackPanel>
                                         </DockPanel>
                                     </Border>
@@ -313,7 +313,7 @@
                         <Button Content="+" Command="{Binding IncreaseQuantityCommand}" Style="{DynamicResource Button.Secondary.Small}" MinWidth="32" />
                     </StackPanel>
 
-                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
                         <TextBlock Text="قیمت نهایی ترکیب:" Style="{DynamicResource Text.Body}" VerticalAlignment="Center" Margin="0,0,8,0" />
                         <TextBlock Text="{Binding UnitPriceTomansText}"
                                    Style="{DynamicResource Text.SectionTitle}"

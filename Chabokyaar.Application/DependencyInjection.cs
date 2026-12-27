@@ -141,7 +141,7 @@ public static class DependencyInjection
     public static IServiceCollection AddChabokyaarInMemoryFakes(this IServiceCollection services, InMemoryPlatformOptions platformOptions)
     {
         services.TryAddSingleton(platformOptions);
-        return AddChabokyaarInMemoryFakes(services, new InMemoryInventoryOptions(platformOptions.RegisteredBusiness, platformOptions.CatalogAvailable));
+        return AddChabokyaarInMemoryFakes(services, new InMemoryInventoryOptions(platformOptions.RegisteredBusiness, platformOptions.CatalogAvailable, platformOptions.RichDemoData));
     }
 
     public static IServiceCollection AddChabokyaarInMemoryFakes(this IServiceCollection services, InMemoryInventoryOptions options)

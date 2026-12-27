@@ -55,7 +55,10 @@ public sealed class InMemorySalesCustomerRepository : ISalesCustomerRepository
         new(Guid.Parse("10000000-0000-0000-0000-000000000002"), "امیر رضایی", "09123334455", 0m, false),
         new(Guid.Parse("10000000-0000-0000-0000-000000000003"), "نازنین محمدی", "09357778899", 12_000_000m, false),
         new(Guid.Parse("10000000-0000-0000-0000-000000000004"), "رضا کریمی", "09198887766", -4_500_000m, false),
-        new(Guid.Parse("10000000-0000-0000-0000-000000000005"), "سارا حسینی", "09102223344", 0m, false)
+        new(Guid.Parse("10000000-0000-0000-0000-000000000005"), "سارا حسینی", "09102223344", 0m, false),
+        new(Guid.Parse("10000000-0000-0000-0000-000000000006"), "پویا مرادی", "09124445566", 3_200_000m, false),
+        new(Guid.Parse("10000000-0000-0000-0000-000000000007"), "الهام کاظمی", "09369990011", 0m, false),
+        new(Guid.Parse("10000000-0000-0000-0000-000000000008"), "مهرداد شریفی", "09126667788", -950_000m, false)
     ];
 
     public Task<IReadOnlyList<SalesCustomerCardDto>> SearchAsync(string? searchTerm, int limit, CancellationToken cancellationToken)
@@ -119,6 +122,9 @@ public sealed class InMemoryAiFormulaCatalogReader(ICatalogRepository catalogRep
 
         var first = essences[0];
         var second = essences.Count > 1 ? essences[1] : essences[0];
+        var third = essences.Count > 2 ? essences[2] : essences[0];
+        var fourth = essences.Count > 3 ? essences[3] : second;
+        var fifth = essences.Count > 4 ? essences[4] : third;
         return
         [
             new AiFormulaDefinition(
@@ -129,8 +135,18 @@ public sealed class InMemoryAiFormulaCatalogReader(ICatalogRepository catalogRep
             new AiFormulaDefinition(
                 Guid.Parse("80000000-0000-0000-0000-000000000002"),
                 "ترکیب غلیظ و مجلسی شبانه (هوش مصنوعی)",
-                "رایحهٔ عمیق با ماندگاری طولانی",
-                [(second.Id, second.Specification.EssenceQuality ?? "ممتاز", 70m), (first.Id, first.Specification.EssenceQuality ?? "ممتاز", 30m)])
+                "رایحهٔ عمیق و لوکس با ماندگاری طولانی",
+                [(fourth.Id, fourth.Specification.EssenceQuality ?? "ممتاز", 55m), (fifth.Id, fifth.Specification.EssenceQuality ?? "ممتاز", 45m)]),
+            new AiFormulaDefinition(
+                Guid.Parse("80000000-0000-0000-0000-000000000003"),
+                "ترکیب سه‌گانهٔ مدرن و اسپرت (هوش مصنوعی)",
+                "بالانس مرکبات، چوب و نت دریایی برای مصرف روزمره",
+                [(first.Id, first.Specification.EssenceQuality ?? "ممتاز", 45m), (third.Id, third.Specification.EssenceQuality ?? "ممتاز", 35m), (second.Id, second.Specification.EssenceQuality ?? "ممتاز", 20m)]),
+            new AiFormulaDefinition(
+                Guid.Parse("80000000-0000-0000-0000-000000000004"),
+                "امضای خاص چوب و زعفران (هوش مصنوعی)",
+                "پیشنهاد ویژهٔ فصل پاییز و زمستان",
+                [(fifth.Id, fifth.Specification.EssenceQuality ?? "ممتاز", 65m), (first.Id, first.Specification.EssenceQuality ?? "ممتاز", 35m)])
         ];
     }
 }

@@ -55,6 +55,9 @@ public sealed partial class StandardItemPickerViewModel : PageViewModelBase
 
     partial void OnSelectedItemChanged(StandardItemCard? value)
     {
+        foreach (var item in Items)
+            item.IsSelected = ReferenceEquals(item, value);
+
         OnPropertyChanged(nameof(CanConfirm));
         OnPropertyChanged(nameof(TotalTomansText));
         ConfirmSelectionCommand.NotifyCanExecuteChanged();
@@ -86,6 +89,7 @@ public sealed partial class StandardItemPickerViewModel : PageViewModelBase
             Items = result.Items.Select(x => new StandardItemCard(x)).ToList();
             SelectedItem = Items.FirstOrDefault(x => x.Dto.TotalAvailableQuantity > 0m) ?? Items.FirstOrDefault();
             IsEmpty = Items.Count == 0;
+            ConfirmSelectionCommand.NotifyCanExecuteChanged();
         }, "فهرست اقلام بارگذاری نشد.", "دوباره تلاش کنید.", emptyIsLoaded: false);
 
     [RelayCommand]
@@ -124,8 +128,10 @@ public sealed partial class StandardItemPickerViewModel : PageViewModelBase
     partial void LoadDesignData();
 }
 
-public sealed record StandardItemCard(SalesCatalogCardDto Dto)
+public sealed partial class StandardItemCard(SalesCatalogCardDto dto) : ObservableObject
 {
+    public SalesCatalogCardDto Dto { get; } = dto;
+    [ObservableProperty] private bool isSelected;
     public string Title => Dto.Title;
     public string Brand => string.IsNullOrWhiteSpace(Dto.Brand) ? "متفرقه" : Dto.Brand;
     public string PriceTomansText => $"{SalesFormatting.FormatTomans(Dto.MinPriceRials)} تومان";

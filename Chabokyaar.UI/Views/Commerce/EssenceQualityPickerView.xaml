@@ -13,6 +13,7 @@
                             Error="{Binding Error}"
                             IsBusy="{Binding IsBusy}"
                             PrimaryActionText="تأیید کیفیت"
+                            Padding="32"
                             PrimaryActionCommand="{Binding ConfirmSelectionCommand}">
     <shell:ModalDrawerFormShell.FormContent>
         <StackPanel>
@@ -24,19 +25,19 @@
                     <DataTemplate>
                         <Button Command="{Binding DataContext.SelectQualityCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding}"
-                                Style="{DynamicResource Button.Secondary}"
+                                Style="{DynamicResource Button.Card}"
                                 HorizontalContentAlignment="Stretch"
                                 Padding="12,10"
                                 Margin="0,0,0,8">
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Left"
+                                <TextBlock DockPanel.Dock="Right"
                                            Text="{Binding SalePriceTomansText}"
                                            Style="{DynamicResource Text.TabularNumber}"
                                            Foreground="{DynamicResource Accent}"
                                            VerticalAlignment="Center" />
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Quality}" Style="{DynamicResource Text.SectionTitle}" />
-                                    <TextBlock Text="{Binding AvailableGramsText}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text2}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Quality}" Style="{DynamicResource Text.SectionTitle}" Margin="8,0,8,0" />
+                                    <TextBlock Text="{Binding AvailableGramsText}" Style="{DynamicResource Text.Caption}" VerticalAlignment="Center" Foreground="{DynamicResource Text2}" />
                                 </StackPanel>
                             </DockPanel>
                         </Button>

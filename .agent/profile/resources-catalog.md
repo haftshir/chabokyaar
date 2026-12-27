@@ -129,7 +129,7 @@
 
 ---
 
-## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (80 کلید در `Resources/Styles/`)
+## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (81 کلید در `Resources/Styles/`)
 
 | کلید (`x:Key`) | نوع / `TargetType` | ارث‌بری (`BasedOn`) | فایل منبع | قانون کاربرد شناختی |
 |---|---|---|---|---|
@@ -151,6 +151,7 @@
 | `Button.QuickAction.Primary` | `Button` | `Button.QuickAction` | `Styles/Buttons.xaml` | کارت-دکمهٔ دسترسی سریع برجسته |
 | `Button.Subtle` | `Button` | `Button.Ghost` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
 | `ChabokUI.PagerButton` | `Button` | `Button.Secondary.Small` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
+| `Button.Card` | `Button` | `—` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
 | `Card` | `Border` | `—` | `Styles/Cards.xaml` | کارت سطح اول محتوا روی `Bg` (`Surface` + `Border` + `Shadow.Sm`؛ کارت تودرتو ممنوع) |
 | `Card.Surface` | `Border` | `Card` | `Styles/Cards.xaml` | نام استاندارد یکپارچه برای کارت سطح اول |
 | `GlassPanel` | `Border` | `—` | `Styles/Cards.xaml` | پنل شیشه‌ای مخصوص اورلی‌ها (`Ctrl+K` و دیالوگ‌ها) |

@@ -19,10 +19,7 @@
     <shell:ModalDrawerFormShell.Resources>
         <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
         <conv:StringToVisibilityConverter x:Key="NullToVis" />
-        <Style x:Key="SelectableCardButton" TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
-            <Setter Property="Background" Value="{DynamicResource Surface}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
-            <Setter Property="BorderThickness" Value="1" />
+        <Style x:Key="SelectableCardButton" TargetType="Button" BasedOn="{StaticResource Button.Card}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
                     <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
@@ -34,59 +31,70 @@
     </shell:ModalDrawerFormShell.Resources>
 
     <shell:ModalDrawerFormShell.FormContent>
-        <Grid MinHeight="500" MaxHeight="620">
+        <Grid MinHeight="520" MaxHeight="620">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2.1*" />
+                <ColumnDefinition Width="1.9*" />
                 <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="*" MinWidth="330" />
+                <ColumnDefinition Width="1.1*" MinWidth="360" />
             </Grid.ColumnDefinitions>
 
             <!-- پنل راست: جست‌وجو، فیلتر، کارت‌های کالا و صفحه‌بندی -->
             <DockPanel Grid.Column="0" LastChildFill="True">
-                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                    <comp:FormField Label="جست‌وجو" Margin="0,0,8,8">
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="150" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <comp:FormField Grid.Column="0" Label="جست‌وجو">
                         <comp:FormField.Field>
                             <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                      Style="{DynamicResource Input.Search}"
-                                     MinWidth="220"
                                      AutomationProperties.Name="جست‌وجوی کالا" />
                         </comp:FormField.Field>
                     </comp:FormField>
 
-                    <comp:FormField Label="برند" Margin="0,0,8,8">
+                    <comp:FormField Grid.Column="2" Label="برند">
                         <comp:FormField.Field>
                             <ComboBox ItemsSource="{Binding BrandOptions}"
                                       SelectedItem="{Binding SelectedBrand, Mode=TwoWay}"
                                       Style="{DynamicResource Input.Combo}"
-                                      MinWidth="135"
                                       AutomationProperties.Name="فیلتر برند" />
                         </comp:FormField.Field>
                     </comp:FormField>
 
-                    <comp:FormField Label="خانواده بویایی" Margin="0,0,8,8">
+                    <comp:FormField Grid.Column="4" Label="خانواده بویایی">
                         <comp:FormField.Field>
                             <ComboBox ItemsSource="{Binding FamilyOptions}"
                                       SelectedItem="{Binding SelectedFamily, Mode=TwoWay}"
                                       Style="{DynamicResource Input.Combo}"
-                                      MinWidth="145"
                                       AutomationProperties.Name="فیلتر خانواده بویایی" />
                         </comp:FormField.Field>
                     </comp:FormField>
 
-                    <Border Background="{DynamicResource Surface2}"
-                            CornerRadius="{DynamicResource Radius.Full}"
-                            Padding="10,6"
-                            VerticalAlignment="Bottom"
-                            Margin="0,0,0,10">
+                    <Border Grid.Column="6"
+                            Background="{DynamicResource Surface2}"
+                            BorderBrush="{DynamicResource Border}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Radius.Sm}"
+                            Height="40"
+                            Padding="12,0"
+                            VerticalAlignment="Bottom">
                         <TextBlock Text="{Binding ResultCountText}"
                                    Style="{DynamicResource Text.Caption}"
-                                   Foreground="{DynamicResource Text2}" />
+                                   Foreground="{DynamicResource Text2}"
+                                   VerticalAlignment="Center" />
                     </Border>
-                </WrapPanel>
+                </Grid>
 
                 <!-- نوار صفحه‌بندی پایین -->
                 <DockPanel DockPanel.Dock="Bottom"
-                           Margin="0,10,0,0"
+                           Margin="0,12,0,0"
                            Visibility="{Binding Loaded, Converter={StaticResource ShowWhenTrue}}">
                     <TextBlock Text="{Binding PageSummaryText}"
                                Style="{DynamicResource Text.Caption}"
@@ -96,10 +104,12 @@
                         <Button Content="قبلی"
                                 Command="{Binding PreviousPageCommand}"
                                 Style="{DynamicResource Button.Secondary.Small}"
-                                Margin="0,0,6,0" />
+                                MinWidth="64"
+                                Margin="0,0,8,0" />
                         <Button Content="بعدی"
                                 Command="{Binding NextPageCommand}"
-                                Style="{DynamicResource Button.Secondary.Small}" />
+                                Style="{DynamicResource Button.Secondary.Small}"
+                                MinWidth="64" />
                     </StackPanel>
                 </DockPanel>
 
@@ -129,17 +139,17 @@
                                     <Button Command="{Binding DataContext.SelectCardCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             CommandParameter="{Binding}"
                                             Style="{StaticResource SelectableCardButton}"
-                                            Width="164"
-                                            Height="Auto"
-                                            Padding="10"
+                                            Width="202"
+                                            Height="184"
+                                            Padding="12"
                                             Margin="0,0,10,10"
-                                            HorizontalContentAlignment="Stretch"
                                             AutomationProperties.Name="{Binding Title}">
-                                        <StackPanel>
-                                            <Border Background="{DynamicResource Surface2}"
+                                        <DockPanel LastChildFill="True">
+                                            <Border DockPanel.Dock="Top"
+                                                    Background="{DynamicResource Surface2}"
                                                     CornerRadius="{DynamicResource Radius.Sm}"
-                                                    Height="64"
-                                                    Margin="0,0,0,8">
+                                                    Height="62"
+                                                    Margin="0,0,0,10">
                                                 <Path Data="{StaticResource Icon.Perfume}"
                                                       Stroke="{DynamicResource Accent}"
                                                       StrokeThickness="1.8"
@@ -150,22 +160,28 @@
                                                       HorizontalAlignment="Center"
                                                       VerticalAlignment="Center" />
                                             </Border>
-                                            <TextBlock Text="{Binding Title}"
-                                                       Style="{DynamicResource Text.SectionTitle}"
-                                                       TextWrapping="Wrap"
-                                                       Margin="0,0,0,3" />
-                                            <TextBlock Text="{Binding Brand}"
-                                                       Style="{DynamicResource Text.Caption}"
-                                                       Foreground="{DynamicResource Text2}"
-                                                       Margin="0,0,0,4" />
-                                            <TextBlock Text="{Binding PriceRangeText}"
-                                                       Style="{DynamicResource Text.TabularNumber}"
-                                                       Foreground="{DynamicResource Accent}"
-                                                       Margin="0,0,0,2" />
-                                            <TextBlock Text="{Binding StockText}"
-                                                       Style="{DynamicResource Text.Caption}"
-                                                       Foreground="{DynamicResource Text3}" />
-                                        </StackPanel>
+                                            <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                                <TextBlock DockPanel.Dock="Left"
+                                                           Text="{Binding StockText}"
+                                                           Style="{DynamicResource Text.Caption}"
+                                                           Foreground="{DynamicResource Text3}"
+                                                           VerticalAlignment="Center" />
+                                                <TextBlock Text="{Binding PriceRangeText}"
+                                                           Style="{DynamicResource Text.TabularNumber}"
+                                                           Foreground="{DynamicResource Accent}"
+                                                           VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Title}"
+                                                           Style="{DynamicResource Text.SectionTitle}"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Margin="0,0,0,2" />
+                                                <TextBlock Text="{Binding Brand}"
+                                                           Style="{DynamicResource Text.Caption}"
+                                                           Foreground="{DynamicResource Text2}"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DockPanel>
                                     </Button>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -176,43 +192,107 @@
 
             <!-- پنل چپ: انتخاب ظرفیت شیشه (نوار دکمه‌ای)، غلظت و قیمت -->
             <Border Grid.Column="2" Style="{DynamicResource Card}">
-                <ScrollViewer Style="{DynamicResource PageScrollViewer}">
-                    <StackPanel Visibility="{Binding HasSelectedCard, Converter={StaticResource ShowWhenTrue}}">
-                        <Border BorderBrush="{DynamicResource Border}"
-                                BorderThickness="0,0,0,1"
-                                Padding="0,0,0,10"
-                                Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="آیتم انتخاب‌شده:"
-                                           Style="{DynamicResource Text.Caption}"
-                                           Foreground="{DynamicResource Text3}" />
-                                <TextBlock Text="{Binding SelectedCard.Title}"
-                                           Style="{DynamicResource Text.SectionTitle}"
-                                           TextWrapping="Wrap"
-                                           Margin="0,2,0,4" />
-                                <TextBlock Text="{Binding SelectedCard.FragranceFamily}"
-                                           Style="{DynamicResource Text.Caption}"
-                                           Foreground="{DynamicResource Text2}" />
-                            </StackPanel>
+                <DockPanel LastChildFill="True" Visibility="{Binding HasSelectedCard, Converter={StaticResource ShowWhenTrue}}">
+                    <!-- هدر آیتم انتخاب‌شده -->
+                    <Border DockPanel.Dock="Top"
+                            BorderBrush="{DynamicResource Border}"
+                            BorderThickness="0,0,0,1"
+                            Padding="0,0,0,12"
+                            Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="آیتم انتخاب‌شده"
+                                       Style="{DynamicResource Text.Caption}"
+                                       Foreground="{DynamicResource Text3}" />
+                            <TextBlock Text="{Binding SelectedCard.Title}"
+                                       Style="{DynamicResource Text.PageTitle}"
+                                       FontSize="{DynamicResource Font.Size.Md}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,4,0,4" />
+                            <TextBlock Text="{Binding SelectedCard.FragranceFamily}"
+                                       Style="{DynamicResource Text.Caption}"
+                                       Foreground="{DynamicResource Text2}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- فوتر ثابت: تعداد و قیمت نهایی -->
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <Border Background="{DynamicResource DangerSoft}"
+                                BorderBrush="{DynamicResource Danger}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource Radius.Sm}"
+                                Padding="10,8"
+                                Margin="0,0,0,10"
+                                Visibility="{Binding PreviewError, Converter={StaticResource NullToVis}}">
+                            <TextBlock Text="{Binding PreviewError}"
+                                       Foreground="{DynamicResource Danger}"
+                                       Style="{DynamicResource Text.Caption}"
+                                       TextWrapping="Wrap" />
                         </Border>
 
-                        <!-- تنظیمات عطر گرمی -->
-                        <StackPanel Visibility="{Binding IsEssenceMode, Converter={StaticResource ShowWhenTrue}}">
-                            <DockPanel Margin="{DynamicResource Space.Stack}">
-                                <Button DockPanel.Dock="Left"
-                                        Content="تغییر کیفیت"
-                                        Command="{Binding ChangeQualityCommand}"
+                        <DockPanel Margin="0,0,0,10">
+                            <TextBlock Text="تعداد:"
+                                       Style="{DynamicResource Text.Body}"
+                                       VerticalAlignment="Center" />
+                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                <Button Content="-"
+                                        Command="{Binding DecreaseQuantityCommand}"
                                         Style="{DynamicResource Button.Secondary.Small}"
-                                        Margin="8,0,0,0" />
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="کیفیت انتخابی"
-                                               Style="{DynamicResource Text.Caption}"
-                                               Foreground="{DynamicResource Text2}" />
-                                    <TextBlock Text="{Binding SelectedQualityLabel}"
-                                               Style="{DynamicResource Text.Body}"
-                                               Foreground="{DynamicResource Accent}" />
-                                </StackPanel>
+                                        MinWidth="34" />
+                                <TextBlock Text="{Binding QuantityText}"
+                                           Style="{DynamicResource Text.TabularNumber}"
+                                           VerticalAlignment="Center"
+                                           Margin="14,0" />
+                                <Button Content="+"
+                                        Command="{Binding IncreaseQuantityCommand}"
+                                        Style="{DynamicResource Button.Secondary.Small}"
+                                        MinWidth="34" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Background="{DynamicResource Surface2}"
+                                BorderBrush="{DynamicResource Border}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource Radius.Sm}"
+                                Padding="12,10">
+                            <DockPanel>
+                                <TextBlock Text="قیمت نهایی:"
+                                           Style="{DynamicResource Text.Body}"
+                                           VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Left"
+                                           Text="{Binding ConfirmSummaryPriceText}"
+                                           Style="{DynamicResource Text.SectionTitle}"
+                                           Foreground="{DynamicResource Accent}"
+                                           VerticalAlignment="Center" />
                             </DockPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- بدنه اسکرول‌پذیر: کیفیت، ظرفیت شیشه، غلظت -->
+                    <ScrollViewer Style="{DynamicResource PageScrollViewer}">
+                        <StackPanel Visibility="{Binding IsEssenceMode, Converter={StaticResource ShowWhenTrue}}">
+                            <Border Background="{DynamicResource Surface2}"
+                                    BorderBrush="{DynamicResource Border}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource Radius.Sm}"
+                                    Padding="10,8"
+                                    Margin="{DynamicResource Space.Stack}">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Left"
+                                            Content="تغییر کیفیت"
+                                            Command="{Binding ChangeQualityCommand}"
+                                            Style="{DynamicResource Button.Secondary.Small}"
+                                            VerticalAlignment="Center"
+                                            Margin="8,0,0,0" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="کیفیت اسانس"
+                                                   Style="{DynamicResource Text.Caption}"
+                                                   Foreground="{DynamicResource Text3}" />
+                                        <TextBlock Text="{Binding SelectedQualityLabel}"
+                                                   Style="{DynamicResource Text.Body}"
+                                                   Foreground="{DynamicResource Accent}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
 
                             <TextBlock Text="ظرفیت شیشه (نوار انتخاب):"
                                        Style="{DynamicResource Text.Caption}"
@@ -229,11 +309,12 @@
                                         <Button Command="{Binding DataContext.SelectBottleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding}"
                                                 Style="{StaticResource SelectableCardButton}"
-                                                Padding="4,6"
+                                                Height="52"
+                                                Padding="4"
                                                 Margin="2"
                                                 ToolTip="{Binding DisplayLabel}"
                                                 AutomationProperties.Name="{Binding Title}">
-                                            <StackPanel HorizontalAlignment="Center">
+                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
                                                 <TextBlock Text="{Binding VolumeBadgeText}"
                                                            Style="{DynamicResource Text.TabularNumber}"
                                                            HorizontalAlignment="Center" />
@@ -251,23 +332,23 @@
                                        Style="{DynamicResource Text.Caption}"
                                        Foreground="{DynamicResource Text2}"
                                        Margin="0,0,0,6" />
-                            <ItemsControl ItemsSource="{Binding Concentrations}" Margin="{DynamicResource Space.Stack}">
+                            <ItemsControl ItemsSource="{Binding Concentrations}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Button Command="{Binding DataContext.SelectConcentrationCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                                 CommandParameter="{Binding}"
                                                 IsEnabled="{Binding IsAvailable}"
                                                 Style="{StaticResource SelectableCardButton}"
-                                                HorizontalContentAlignment="Stretch"
-                                                Padding="10,8"
+                                                Padding="12,10"
                                                 Margin="0,0,0,6">
                                             <DockPanel>
                                                 <TextBlock DockPanel.Dock="Left"
                                                            Text="{Binding PriceTomansText}"
                                                            Style="{DynamicResource Text.TabularNumber}"
                                                            Foreground="{DynamicResource Accent}"
-                                                           VerticalAlignment="Center" />
-                                                <StackPanel>
+                                                           VerticalAlignment="Center"
+                                                           Margin="8,0,0,0" />
+                                                <StackPanel VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.SectionTitle}" />
                                                     <TextBlock Text="{Binding DetailText}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
                                                 </StackPanel>
@@ -277,55 +358,8 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-
-                        <Border Background="{DynamicResource DangerSoft}"
-                                BorderBrush="{DynamicResource Danger}"
-                                BorderThickness="1"
-                                CornerRadius="{DynamicResource Radius.Sm}"
-                                Padding="8,6"
-                                Margin="{DynamicResource Space.Stack}"
-                                Visibility="{Binding PreviewError, Converter={StaticResource NullToVis}}">
-                            <TextBlock Text="{Binding PreviewError}"
-                                       Foreground="{DynamicResource Danger}"
-                                       Style="{DynamicResource Text.Caption}"
-                                       TextWrapping="Wrap" />
-                        </Border>
-
-                        <DockPanel Margin="{DynamicResource Space.Stack}">
-                            <TextBlock Text="تعداد:"
-                                       Style="{DynamicResource Text.Body}"
-                                       VerticalAlignment="Center" />
-                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                                <Button Content="-"
-                                        Command="{Binding DecreaseQuantityCommand}"
-                                        Style="{DynamicResource Button.Secondary.Small}"
-                                        MinWidth="34" />
-                                <TextBlock Text="{Binding QuantityText}"
-                                           Style="{DynamicResource Text.TabularNumber}"
-                                           VerticalAlignment="Center"
-                                           Margin="12,0" />
-                                <Button Content="+"
-                                        Command="{Binding IncreaseQuantityCommand}"
-                                        Style="{DynamicResource Button.Secondary.Small}"
-                                        MinWidth="34" />
-                            </StackPanel>
-                        </DockPanel>
-
-                        <Border Background="{DynamicResource Surface2}"
-                                CornerRadius="{DynamicResource Radius.Sm}"
-                                Padding="12">
-                            <DockPanel>
-                                <TextBlock Text="قیمت نهایی:"
-                                           Style="{DynamicResource Text.Body}"
-                                           VerticalAlignment="Center" />
-                                <TextBlock DockPanel.Dock="Left"
-                                           Text="{Binding ConfirmSummaryPriceText}"
-                                           Style="{DynamicResource Text.SectionTitle}"
-                                           Foreground="{DynamicResource Accent}" />
-                            </DockPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                    </ScrollViewer>
+                </DockPanel>
             </Border>
         </Grid>
     </shell:ModalDrawerFormShell.FormContent>
