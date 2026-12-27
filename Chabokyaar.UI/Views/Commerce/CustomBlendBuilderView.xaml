@@ -4,195 +4,323 @@
                             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
                             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                             xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                            xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
                             xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
                             xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
                             mc:Ignorable="d"
                             d:DataContext="{d:DesignInstance Type=vm:CustomBlendBuilderViewModel, IsDesignTimeCreatable=True}"
                             FlowDirection="RightToLeft"
-                            MinWidth="760"
+                            MinWidth="820"
                             Error="{Binding Error}"
                             IsBusy="{Binding IsBusy}"
-                            PrimaryActionText="افزودن ترکیب به فاکتور"
+                            PrimaryActionText="➕ افزودن به فاکتور"
                             PrimaryActionCommand="{Binding ConfirmSelectionCommand}"
                             Loaded="OnViewLoaded">
     <shell:ModalDrawerFormShell.Resources>
         <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+        <conv:StringToVisibilityConverter x:Key="NullToVis" />
+        <Style x:Key="SelectablePillButton" TargetType="Button" BasedOn="{StaticResource Button.Secondary}">
+            <Setter Property="Background" Value="{DynamicResource Surface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
+                    <Setter Property="BorderThickness" Value="2" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
     </shell:ModalDrawerFormShell.Resources>
 
     <shell:ModalDrawerFormShell.FormContent>
-        <Grid MinHeight="460">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="16" />
-                <ColumnDefinition Width="1.2*" />
-            </Grid.ColumnDefinitions>
-
-            <!-- ستون راست: انتخاب شیشه، AI و افزودن اسانس -->
-            <StackPanel Grid.Column="0">
-                <comp:FormField Label="شیشه" IsRequired="True" Margin="{DynamicResource Space.Stack}">
-                    <comp:FormField.Field>
-                        <ComboBox ItemsSource="{Binding Bottles}"
-                                  SelectedItem="{Binding SelectedBottle, Mode=TwoWay}"
-                                  DisplayMemberPath="DisplayLabel"
-                                  Style="{DynamicResource Input.Combo}"
-                                  AutomationProperties.Name="انتخاب شیشه ترکیب" />
-                    </comp:FormField.Field>
-                </comp:FormField>
-
-                <CheckBox Content="پر کردن ادامهٔ شیشه با فیکساتور (رایگان برای مشتری)"
-                          IsChecked="{Binding FillWithFixative, Mode=TwoWay}"
-                          Margin="{DynamicResource Space.Stack}" />
-
-                <Button Command="{Binding OpenAiFormulasCommand}"
-                        Style="{DynamicResource Button.Secondary}"
-                        Margin="{DynamicResource Space.Stack}"
-                        MinHeight="40">
-                    <StackPanel Orientation="Horizontal">
-                        <Path Data="{StaticResource Icon.Sparkles}"
-                              Stroke="{DynamicResource Accent}"
-                              StrokeThickness="1.8"
-                              Width="16"
-                              Height="16"
-                              Stretch="Uniform"
-                              Fill="Transparent"
-                              Margin="0,0,8,0" />
-                        <TextBlock Text="انتخاب از فرمول‌های هوشمند AI" />
+        <StackPanel>
+            <!-- نوار بالای مدال: انتخاب شیشه و دکمه‌های افزودن -->
+            <Border Background="{DynamicResource Surface2}"
+                    BorderBrush="{DynamicResource Border}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource Radius.Md}"
+                    Padding="12"
+                    Margin="{DynamicResource Space.Stack}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                        <Button Content="➕ افزودن اسانس"
+                                Command="{Binding ToggleEssencePickerCommand}"
+                                Style="{DynamicResource Button.Secondary}"
+                                Margin="0,0,8,0"
+                                MinHeight="36" />
+                        <Button Command="{Binding OpenAiFormulasCommand}"
+                                Style="{DynamicResource Button.Secondary}"
+                                MinHeight="36">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="{StaticResource Icon.Sparkles}"
+                                      Stroke="{DynamicResource Accent}"
+                                      StrokeThickness="1.8"
+                                      Width="15"
+                                      Height="15"
+                                      Stretch="Uniform"
+                                      Fill="Transparent"
+                                      Margin="0,0,6,0" />
+                                <TextBlock Text="فرمول هوش مصنوعی" Foreground="{DynamicResource Accent}" />
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
-                </Button>
 
-                <comp:FormField Label="افزودن اسانس به ترکیب" Margin="0,0,0,8">
-                    <comp:FormField.Field>
-                        <TextBox Text="{Binding EssenceSearchText, UpdateSourceTrigger=PropertyChanged}"
-                                 Style="{DynamicResource Input.Search}"
-                                 AutomationProperties.Name="جست‌وجوی اسانس برای ترکیب" />
-                    </comp:FormField.Field>
-                </comp:FormField>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="ظرفیت شیشه:"
+                                   Style="{DynamicResource Text.Caption}"
+                                   Foreground="{DynamicResource Text2}"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0" />
+                        <ItemsControl ItemsSource="{Binding Bottles}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.SelectBottleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{StaticResource SelectablePillButton}"
+                                            Padding="10,6"
+                                            Margin="0,0,6,0"
+                                            ToolTip="{Binding DisplayLabel}">
+                                        <TextBlock Text="{Binding VolumeBadgeText}" Style="{DynamicResource Text.TabularNumber}" />
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
 
-                <ScrollViewer MaxHeight="220" Style="{DynamicResource PageScrollViewer}">
-                    <ItemsControl ItemsSource="{Binding AvailableEssences}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Button Command="{Binding DataContext.AddEssenceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                        CommandParameter="{Binding}"
-                                        Style="{DynamicResource Button.Secondary.Small}"
-                                        HorizontalContentAlignment="Stretch"
-                                        Margin="0,0,0,6">
-                                    <DockPanel>
-                                        <TextBlock DockPanel.Dock="Left"
-                                                   Text="+ افزودن"
-                                                   Foreground="{DynamicResource Accent}" />
-                                        <TextBlock Text="{Binding Title}" />
-                                    </DockPanel>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </StackPanel>
+            <!-- پنل بازشونده انتخاب اسانس -->
+            <Border Style="{DynamicResource Card}"
+                    Visibility="{Binding IsEssencePickerOpen, Converter={StaticResource ShowWhenTrue}}"
+                    Margin="{DynamicResource Space.Stack}">
+                <StackPanel>
+                    <comp:FormField Label="جست‌وجوی اسانس برای افزودن به شیشه" Margin="0,0,0,8">
+                        <comp:FormField.Field>
+                            <TextBox Text="{Binding EssenceSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{DynamicResource Input.Search}"
+                                     AutomationProperties.Name="جست‌وجوی اسانس برای ترکیب" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
 
-            <!-- ستون چپ: شیشه لایه‌دار، اجزای ترکیب و پیش‌نمایش قیمت -->
-            <StackPanel Grid.Column="2">
-                <Border Style="{DynamicResource Card}" Margin="{DynamicResource Space.Stack}">
+                    <ScrollViewer MaxHeight="160" Style="{DynamicResource PageScrollViewer}">
+                        <ItemsControl ItemsSource="{Binding AvailableEssences}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Command="{Binding DataContext.AddEssenceCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            CommandParameter="{Binding}"
+                                            Style="{DynamicResource Button.Secondary.Small}"
+                                            Width="236"
+                                            HorizontalContentAlignment="Stretch"
+                                            Margin="0,0,8,6">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Left"
+                                                       Text="+ افزودن"
+                                                       Foreground="{DynamicResource Accent}" />
+                                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- بخش مرکزی: شیشه بزرگ ادکلن وسط صفحه + برچسب‌های چپ و راست یکی در میون -->
+            <Border Background="{DynamicResource Surface}"
+                    BorderBrush="{DynamicResource Border}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource Radius.Md}"
+                    Padding="16"
+                    MinHeight="290"
+                    Margin="{DynamicResource Space.Stack}">
+                <StackPanel>
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="96" />
-                            <ColumnDefinition Width="16" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="180" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- نمایش لایه‌دار شیشه -->
-                        <Border BorderBrush="{DynamicResource BorderStrong}"
-                                BorderThickness="2"
-                                CornerRadius="{DynamicResource Radius.Md}"
-                                Background="{DynamicResource Surface2}"
-                                Height="120"
-                                Width="76"
-                                VerticalAlignment="Center"
-                                ClipToBounds="True">
-                            <StackPanel VerticalAlignment="Bottom">
-                                <Border Background="{DynamicResource InfoSoft}"
-                                        Height="{Binding FixativeFillHeight}" />
-                                <Border Background="{DynamicResource Accent}"
-                                        Height="{Binding EssenceFillHeight}" />
-                            </StackPanel>
-                        </Border>
+                        <!-- ستون راست (برچسب‌های فرد: ۱، ۳، ۵...) -->
+                        <ItemsControl Grid.Column="0"
+                                      ItemsSource="{Binding RightIngredients}"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,12,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Surface2}"
+                                            BorderBrush="{DynamicResource Border}"
+                                            BorderThickness="1"
+                                            CornerRadius="{DynamicResource Radius.Sm}"
+                                            Padding="10,8"
+                                            Margin="0,0,0,8">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="-"
+                                                        Command="{Binding DataContext.DecreaseIngredientCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{DynamicResource Button.Secondary.Small}"
+                                                        MinWidth="26" />
+                                                <TextBlock Text="{Binding GramsText}"
+                                                           Style="{DynamicResource Text.TabularNumber}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="6,0" />
+                                                <Button Content="+"
+                                                        Command="{Binding DataContext.IncreaseIngredientCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{DynamicResource Button.Secondary.Small}"
+                                                        MinWidth="26" />
+                                            </StackPanel>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.Body}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Quality}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                            <TextBlock Text="توازن لایه‌های شیشه" Style="{DynamicResource Text.SectionTitle}" Margin="0,0,0,8" />
-                            <DockPanel Margin="0,0,0,4">
-                                <TextBlock Text="مجموع اسانس:" Foreground="{DynamicResource Text2}" />
-                                <TextBlock DockPanel.Dock="Left" Text="{Binding TotalEssenceText}" Style="{DynamicResource Text.TabularNumber}" />
-                            </DockPanel>
-                            <DockPanel Margin="0,0,0,8">
-                                <TextBlock Text="فیکساتور:" Foreground="{DynamicResource Text2}" />
-                                <TextBlock DockPanel.Dock="Left" Text="{Binding FixativeText}" Style="{DynamicResource Text.TabularNumber}" />
-                            </DockPanel>
-                            <DockPanel>
-                                <TextBlock Text="قیمت نهایی:" Style="{DynamicResource Text.SectionTitle}" />
-                                <TextBlock DockPanel.Dock="Left"
-                                           Text="{Binding UnitPriceTomansText}"
-                                           Style="{DynamicResource Text.TabularNumber}"
-                                           Foreground="{DynamicResource Accent}" />
-                            </DockPanel>
+                        <!-- شیشه بزرگ ادکلن وسط صفحه -->
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <!-- درپوش و گردن شیشه -->
+                            <Border Width="44"
+                                    Height="22"
+                                    Background="{DynamicResource Text2}"
+                                    CornerRadius="4,4,0,0"
+                                    HorizontalAlignment="Center" />
+                            <Border Width="32"
+                                    Height="12"
+                                    Background="{DynamicResource Accent}"
+                                    HorizontalAlignment="Center" />
+                            <!-- بدنه شیشه و مایع لایه‌بندی شده -->
+                            <Border BorderBrush="{DynamicResource Accent}"
+                                    BorderThickness="3"
+                                    CornerRadius="{DynamicResource Radius.Md}"
+                                    Background="{DynamicResource Surface2}"
+                                    Width="112"
+                                    Height="142"
+                                    ClipToBounds="True">
+                                <StackPanel VerticalAlignment="Bottom">
+                                    <Border Background="{DynamicResource InfoSoft}"
+                                            Height="{Binding FixativeFillHeight}" />
+                                    <Border Background="{DynamicResource Accent}"
+                                            Height="{Binding EssenceFillHeight}" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="{Binding BottleCapacitySummaryText}"
+                                       Style="{DynamicResource Text.Caption}"
+                                       Foreground="{DynamicResource Text2}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,8,0,0" />
                         </StackPanel>
+
+                        <!-- ستون چپ (برچسب‌های زوج: ۲، ۴، ۶...) -->
+                        <ItemsControl Grid.Column="2"
+                                      ItemsSource="{Binding LeftIngredients}"
+                                      VerticalAlignment="Center"
+                                      Margin="12,0,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource Surface2}"
+                                            BorderBrush="{DynamicResource Border}"
+                                            BorderThickness="1"
+                                            CornerRadius="{DynamicResource Radius.Sm}"
+                                            Padding="10,8"
+                                            Margin="0,0,0,8">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="-"
+                                                        Command="{Binding DataContext.DecreaseIngredientCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{DynamicResource Button.Secondary.Small}"
+                                                        MinWidth="26" />
+                                                <TextBlock Text="{Binding GramsText}"
+                                                           Style="{DynamicResource Text.TabularNumber}"
+                                                           VerticalAlignment="Center"
+                                                           Margin="6,0" />
+                                                <Button Content="+"
+                                                        Command="{Binding DataContext.IncreaseIngredientCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{DynamicResource Button.Secondary.Small}"
+                                                        MinWidth="26" />
+                                            </StackPanel>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.Body}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Quality}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </Grid>
-                </Border>
 
-                <Border Background="{DynamicResource WarnSoft}"
-                        BorderBrush="{DynamicResource Warn}"
-                        BorderThickness="1"
-                        CornerRadius="{DynamicResource Radius.Sm}"
-                        Padding="10,8"
-                        Margin="{DynamicResource Space.Stack}"
-                        Visibility="{Binding HasWarnings, Converter={StaticResource ShowWhenTrue}}">
-                    <ItemsControl ItemsSource="{Binding Warnings}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" />
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </Border>
+                    <!-- دکمه پر کردن ادامه با محلول ادکلن‌ساز زیر شیشه بزرگ -->
+                    <StackPanel HorizontalAlignment="Center" Margin="0,12,0,0">
+                        <Button Content="{Binding FixativeButtonText}"
+                                Command="{Binding ToggleFixativeCommand}"
+                                Style="{DynamicResource Button.Secondary}"
+                                MinHeight="38"
+                                Padding="16,0" />
+                        <TextBlock Text="{Binding FixativeText}"
+                                   Style="{DynamicResource Text.Caption}"
+                                   Foreground="{DynamicResource Text3}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
 
-                <TextBlock Text="اجزای انتخاب‌شده" Style="{DynamicResource Text.SectionTitle}" Margin="0,0,0,8" />
-                <ScrollViewer MaxHeight="220" Style="{DynamicResource PageScrollViewer}">
-                    <ItemsControl ItemsSource="{Binding Ingredients}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{DynamicResource Surface2}"
-                                        BorderBrush="{DynamicResource Border}"
-                                        BorderThickness="1"
-                                        CornerRadius="{DynamicResource Radius.Sm}"
-                                        Padding="10,8"
-                                        Margin="0,0,0,6">
-                                    <DockPanel>
-                                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
-                                            <Button Content="+"
-                                                    Command="{Binding DataContext.IncreaseIngredientCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Style="{DynamicResource Button.Secondary.Small}"
-                                                    MinWidth="30" />
-                                            <TextBlock Text="{Binding GramsText}"
-                                                       Style="{DynamicResource Text.TabularNumber}"
-                                                       VerticalAlignment="Center"
-                                                       Margin="8,0" />
-                                            <Button Content="-"
-                                                    Command="{Binding DataContext.DecreaseIngredientCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    Style="{DynamicResource Button.Secondary.Small}"
-                                                    MinWidth="30" />
-                                        </StackPanel>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.Body}" />
-                                            <TextBlock Text="{Binding Quality}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
-                                        </StackPanel>
-                                    </DockPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </StackPanel>
-        </Grid>
+            <!-- هشدارهای موجودی -->
+            <Border Background="{DynamicResource WarnSoft}"
+                    BorderBrush="{DynamicResource Warn}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource Radius.Sm}"
+                    Padding="10,8"
+                    Margin="{DynamicResource Space.Stack}"
+                    Visibility="{Binding HasWarnings, Converter={StaticResource ShowWhenTrue}}">
+                <ItemsControl ItemsSource="{Binding Warnings}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Border>
+
+            <!-- نوار تعداد و قیمت نهایی -->
+            <Border Background="{DynamicResource Surface2}"
+                    CornerRadius="{DynamicResource Radius.Sm}"
+                    Padding="12">
+                <DockPanel>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="تعداد:" Style="{DynamicResource Text.Body}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <Button Content="-" Command="{Binding DecreaseQuantityCommand}" Style="{DynamicResource Button.Secondary.Small}" MinWidth="32" />
+                        <TextBlock Text="{Binding QuantityText}" Style="{DynamicResource Text.TabularNumber}" VerticalAlignment="Center" Margin="10,0" />
+                        <Button Content="+" Command="{Binding IncreaseQuantityCommand}" Style="{DynamicResource Button.Secondary.Small}" MinWidth="32" />
+                    </StackPanel>
+
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="قیمت نهایی ترکیب:" Style="{DynamicResource Text.Body}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="{Binding UnitPriceTomansText}"
+                                   Style="{DynamicResource Text.SectionTitle}"
+                                   Foreground="{DynamicResource Accent}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
     </shell:ModalDrawerFormShell.FormContent>
 </shell:ModalDrawerFormShell>

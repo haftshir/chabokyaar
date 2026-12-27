@@ -24,11 +24,13 @@ public sealed partial class CustomBlendBuilderViewModel : PageViewModelBase
     [ObservableProperty] private IReadOnlyList<SalesBottleOptionItem> bottles = [];
     [ObservableProperty] private SalesBottleOptionItem? selectedBottle;
     [ObservableProperty] private bool fillWithFixative = true;
+    [ObservableProperty] private bool isEssencePickerOpen;
     [ObservableProperty] private string essenceSearchText = "";
     [ObservableProperty] private IReadOnlyList<SalesCatalogCardItem> availableEssences = [];
     [ObservableProperty] private CustomBlendPreviewDto? preview;
     [ObservableProperty] private string? previewError;
     [ObservableProperty] private string customTitle = "عطر دست‌ساز اختصاصی";
+    [ObservableProperty] private int quantity = 1;
 
     public ObservableCollection<CustomBlendIngredientRow> Ingredients { get; } = [];
 
@@ -51,18 +53,23 @@ public sealed partial class CustomBlendBuilderViewModel : PageViewModelBase
     }
 
     public bool HasIngredients => Ingredients.Count > 0;
+    public IReadOnlyList<CustomBlendIngredientRow> RightIngredients => Ingredients.Where((_, idx) => idx % 2 == 0).ToList();
+    public IReadOnlyList<CustomBlendIngredientRow> LeftIngredients => Ingredients.Where((_, idx) => idx % 2 == 1).ToList();
     public decimal BottleVolumeMl => SelectedBottle?.Dto.VolumeMl ?? 50m;
     public decimal TotalEssenceGrams => Preview?.TotalEssenceGrams ?? Ingredients.Sum(x => x.Grams);
     public decimal FixativeMl => Preview?.FixativeMl ?? 0m;
     public string TotalEssenceText => $"{SalesFormatting.FormatNumber(TotalEssenceGrams)} گرم";
     public string FixativeText => $"{SalesFormatting.FormatNumber(FixativeMl)} میل";
-    public string UnitPriceTomansText => Preview is null ? "۰ تومان" : $"{SalesFormatting.FormatTomans(Preview.UnitPriceRials)} تومان";
+    public string BottleCapacitySummaryText => $"شیشه {SalesFormatting.FormatNumber(BottleVolumeMl)} میل • {SalesFormatting.FormatNumber(TotalEssenceGrams)} گرم اسانس";
+    public string FixativeButtonText => FillWithFixative ? "✓ پر شده با محلول ادکلن‌ساز" : "🧴 پر کردن ادامه با محلول ادکلن‌ساز";
+    public string QuantityText => PersianDigits.FormatNumber(Quantity);
+    public string UnitPriceTomansText => Preview is null ? "۰ تومان" : $"{SalesFormatting.FormatTomans(Preview.UnitPriceRials * Quantity)} تومان";
     public IReadOnlyList<string> Warnings => Preview?.Warnings ?? [];
     public bool HasWarnings => Warnings.Count > 0;
     public bool CanConfirm => Ingredients.Count > 0 && Preview is { IsAvailable: true } && SelectedBottle is not null;
 
-    public double EssenceFillHeight => BottleVolumeMl <= 0m ? 0d : Math.Min(110d, (double)(TotalEssenceGrams / BottleVolumeMl) * 110d);
-    public double FixativeFillHeight => BottleVolumeMl <= 0m ? 0d : Math.Min(110d - EssenceFillHeight, (double)(FixativeMl / BottleVolumeMl) * 110d);
+    public double EssenceFillHeight => BottleVolumeMl <= 0m ? 0d : Math.Min(126d, (double)(TotalEssenceGrams / BottleVolumeMl) * 126d);
+    public double FixativeFillHeight => BottleVolumeMl <= 0m ? 0d : Math.Min(126d - EssenceFillHeight, (double)(FixativeMl / BottleVolumeMl) * 126d);
 
     public Task InitializeAsync()
     {
@@ -90,15 +97,51 @@ public sealed partial class CustomBlendBuilderViewModel : PageViewModelBase
 
     partial void OnSelectedBottleChanged(SalesBottleOptionItem? value)
     {
+        foreach (var bottle in Bottles)
+            bottle.IsSelected = ReferenceEquals(bottle, value);
+
         OnPropertyChanged(nameof(BottleVolumeMl));
+        OnPropertyChanged(nameof(BottleCapacitySummaryText));
         if (_initialized)
             _ = RefreshPreviewAsync();
     }
 
     partial void OnFillWithFixativeChanged(bool value)
     {
+        OnPropertyChanged(nameof(FixativeButtonText));
         if (_initialized)
             _ = RefreshPreviewAsync();
+    }
+
+    partial void OnQuantityChanged(int value)
+    {
+        OnPropertyChanged(nameof(QuantityText));
+        OnPropertyChanged(nameof(UnitPriceTomansText));
+        if (_initialized)
+            _ = RefreshPreviewAsync();
+    }
+
+    [RelayCommand]
+    private void SelectBottle(SalesBottleOptionItem? bottle)
+    {
+        if (bottle is not null)
+            SelectedBottle = bottle;
+    }
+
+    [RelayCommand]
+    private void ToggleEssencePicker() => IsEssencePickerOpen = !IsEssencePickerOpen;
+
+    [RelayCommand]
+    private void ToggleFixative() => FillWithFixative = !FillWithFixative;
+
+    [RelayCommand]
+    private void IncreaseQuantity() => Quantity++;
+
+    [RelayCommand]
+    private void DecreaseQuantity()
+    {
+        if (Quantity > 1)
+            Quantity--;
     }
 
     private async Task SearchEssencesAsync()
@@ -187,6 +230,9 @@ public sealed partial class CustomBlendBuilderViewModel : PageViewModelBase
         };
         Ingredients.Add(row);
         OnPropertyChanged(nameof(HasIngredients));
+        OnPropertyChanged(nameof(RightIngredients));
+        OnPropertyChanged(nameof(LeftIngredients));
+        IsEssencePickerOpen = false;
     }
 
     [RelayCommand]
@@ -218,6 +264,8 @@ public sealed partial class CustomBlendBuilderViewModel : PageViewModelBase
         if (row is null || !Ingredients.Remove(row))
             return;
         OnPropertyChanged(nameof(HasIngredients));
+        OnPropertyChanged(nameof(RightIngredients));
+        OnPropertyChanged(nameof(LeftIngredients));
         await RefreshPreviewAsync();
     }
 
@@ -236,7 +284,7 @@ public sealed partial class CustomBlendBuilderViewModel : PageViewModelBase
             .ToList();
 
         var res = await _previewQuery.HandleAsync(
-            new CalculateCustomBlendPreviewQuery(SelectedBottle.Dto.CatalogItemId, inputs, FillWithFixative, 1),
+            new CalculateCustomBlendPreviewQuery(SelectedBottle.Dto.CatalogItemId, inputs, FillWithFixative, Quantity),
             CancellationToken.None);
 
         if (!res.IsSuccess || res.Value is null)
@@ -259,6 +307,7 @@ public sealed partial class CustomBlendBuilderViewModel : PageViewModelBase
         OnPropertyChanged(nameof(FixativeMl));
         OnPropertyChanged(nameof(TotalEssenceText));
         OnPropertyChanged(nameof(FixativeText));
+        OnPropertyChanged(nameof(BottleCapacitySummaryText));
         OnPropertyChanged(nameof(UnitPriceTomansText));
         OnPropertyChanged(nameof(Warnings));
         OnPropertyChanged(nameof(HasWarnings));
@@ -282,12 +331,12 @@ public sealed partial class CustomBlendBuilderViewModel : PageViewModelBase
             Ingredients[0].CatalogItemId,
             lineTitle,
             "عدد",
-            1m,
+            Quantity,
             Preview.UnitPriceRials,
             SalesLineKind.PerfumeCustomBlend,
             BottleCatalogItemId: SelectedBottle.Dto.CatalogItemId,
-            BottleCount: 1m,
-            FixativeMl: Preview.FixativeMl,
+            BottleCount: Quantity,
+            FixativeMl: Preview.FixativeMl * Quantity,
             BlendIngredients: inputs));
     }
 

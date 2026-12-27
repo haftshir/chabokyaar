@@ -83,6 +83,15 @@
                                 <Setter Property="CornerRadius" Value="{DynamicResource Radius.Lg}" />
                                 <Setter Property="Margin" Value="{DynamicResource Space.PagePadding}" />
                                 <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding IsDrawer}" Value="False" />
+                                            <Condition Binding="{Binding Layout}" Value="FormShell" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Width" Value="Auto" />
+                                        <Setter Property="MinWidth" Value="{DynamicResource Interaction.Modal.Width}" />
+                                        <Setter Property="MaxWidth" Value="1160" />
+                                    </MultiDataTrigger>
                                     <DataTrigger Binding="{Binding IsDrawer}" Value="True">
                                         <Setter Property="Width" Value="{DynamicResource Interaction.Drawer.Width}" />
                                         <Setter Property="HorizontalAlignment" Value="Left" />

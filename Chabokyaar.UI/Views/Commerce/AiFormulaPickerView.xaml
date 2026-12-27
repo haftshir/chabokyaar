@@ -9,7 +9,7 @@
                             mc:Ignorable="d"
                             d:DataContext="{d:DesignInstance Type=vm:AiFormulaPickerViewModel, IsDesignTimeCreatable=True}"
                             FlowDirection="RightToLeft"
-                            MinWidth="480"
+                            MinWidth="700"
                             Error="{Binding Error}"
                             IsBusy="{Binding IsBusy}"
                             PrimaryActionText="اعمال فرمول"
@@ -47,7 +47,7 @@
                         <Button Command="{Binding DataContext.SelectFormulaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 CommandParameter="{Binding}"
                                 IsEnabled="{Binding IsAvailable}"
-                                Style="{DynamicResource Button.Secondary}"
+                                
                                 HorizontalContentAlignment="Stretch"
                                 Padding="12"
                                 Margin="0,0,0,8">

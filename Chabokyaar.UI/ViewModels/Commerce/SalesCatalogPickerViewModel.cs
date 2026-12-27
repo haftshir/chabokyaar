@@ -18,6 +18,7 @@ public sealed partial class SalesCatalogPickerViewModel : PageViewModelBase
     private readonly IInteractionService? _interactions;
     private readonly Action<SalesInvoiceLineInputDto>? _accept;
     private bool _initialized;
+    private bool _suppressFilterSearch;
 
     [ObservableProperty] private SalesCatalogGroup group = SalesCatalogGroup.Essence;
     [ObservableProperty] private string searchText = "";
@@ -34,6 +35,9 @@ public sealed partial class SalesCatalogPickerViewModel : PageViewModelBase
     [ObservableProperty] private SalesConcentrationItem? selectedConcentration;
     [ObservableProperty] private int quantity = 1;
     [ObservableProperty] private string? previewError;
+    [ObservableProperty] private int currentPage = 1;
+    [ObservableProperty] private int totalPages = 1;
+    [ObservableProperty] private int totalCount;
 
     public SalesCatalogPickerViewModel() => LoadDesignData();
 
@@ -58,6 +62,10 @@ public sealed partial class SalesCatalogPickerViewModel : PageViewModelBase
     public bool HasSelectedCard => SelectedCard is not null;
     public string SelectedQualityLabel => SelectedQuality is null ? "انتخاب نشده" : $"{SelectedQuality.Quality} ({SalesFormatting.FormatNumber(SelectedQuality.AvailableGrams)} گرم)";
     public string QuantityText => PersianDigits.FormatNumber(Quantity);
+    public string ResultCountText => $"{PersianDigits.FormatNumber(TotalCount)} مورد";
+    public string PageSummaryText => $"صفحه {PersianDigits.FormatNumber(CurrentPage)} از {PersianDigits.FormatNumber(TotalPages)}";
+    public bool CanGoPreviousPage => CurrentPage > 1 && !IsBusy;
+    public bool CanGoNextPage => CurrentPage < TotalPages && !IsBusy;
     public bool CanConfirm => SelectedCard is not null && (IsCologneMode
         ? SelectedCard.Dto.TotalAvailableQuantity >= Quantity
         : SelectedQuality is not null && SelectedBottle is not null && SelectedConcentration is { IsAvailable: true });
@@ -97,28 +105,64 @@ public sealed partial class SalesCatalogPickerViewModel : PageViewModelBase
             await FetchCardsAsync(cancellationToken);
         }, "فهرست کالاهای فروش بارگذاری نشد.", "دوباره تلاش کنید.", emptyIsLoaded: false);
 
+    partial void OnGroupChanged(SalesCatalogGroup value)
+    {
+        OnPropertyChanged(nameof(IsEssenceMode));
+        OnPropertyChanged(nameof(IsCologneMode));
+        OnPropertyChanged(nameof(CanConfirm));
+        ConfirmSelectionCommand.NotifyCanExecuteChanged();
+    }
+
     partial void OnSearchTextChanged(string value)
     {
-        if (_initialized)
+        if (_initialized && !_suppressFilterSearch)
+        {
+            CurrentPage = 1;
             _ = SearchCardsAsync(debounce: true);
+        }
     }
 
     partial void OnSelectedBrandChanged(string? value)
     {
-        if (_initialized)
+        if (_initialized && !_suppressFilterSearch)
+        {
+            CurrentPage = 1;
             _ = SearchCardsAsync(debounce: false);
+        }
     }
 
     partial void OnSelectedFamilyChanged(string? value)
     {
-        if (_initialized)
+        if (_initialized && !_suppressFilterSearch)
+        {
+            CurrentPage = 1;
             _ = SearchCardsAsync(debounce: false);
+        }
     }
 
     partial void OnSelectedBottleChanged(SalesBottleOptionItem? value)
     {
+        foreach (var bottle in Bottles)
+            bottle.IsSelected = ReferenceEquals(bottle, value);
+
         if (_initialized && IsEssenceMode)
             _ = RefreshEssencePreviewAsync();
+    }
+
+    partial void OnSelectedCardChanged(SalesCatalogCardItem? value)
+    {
+        foreach (var item in Cards)
+            item.IsSelected = ReferenceEquals(item, value);
+    }
+
+    partial void OnSelectedConcentrationChanged(SalesConcentrationItem? value)
+    {
+        foreach (var conc in Concentrations)
+            conc.IsSelected = ReferenceEquals(conc, value);
+
+        OnPropertyChanged(nameof(ConfirmSummaryPriceText));
+        OnPropertyChanged(nameof(CanConfirm));
+        ConfirmSelectionCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnQuantityChanged(int value)
@@ -129,13 +173,6 @@ public sealed partial class SalesCatalogPickerViewModel : PageViewModelBase
         ConfirmSelectionCommand.NotifyCanExecuteChanged();
         if (_initialized && IsEssenceMode)
             _ = RefreshEssencePreviewAsync();
-    }
-
-    partial void OnSelectedConcentrationChanged(SalesConcentrationItem? value)
-    {
-        OnPropertyChanged(nameof(ConfirmSummaryPriceText));
-        OnPropertyChanged(nameof(CanConfirm));
-        ConfirmSelectionCommand.NotifyCanExecuteChanged();
     }
 
     [RelayCommand]
@@ -157,27 +194,74 @@ public sealed partial class SalesCatalogPickerViewModel : PageViewModelBase
         var brandFilter = SelectedBrand is null or "همه" ? null : SelectedBrand;
         var familyFilter = SelectedFamily is null or "همه" ? null : SelectedFamily;
         var result = await _catalogQuery.HandleAsync(
-            new SearchSalesCatalogQuery(Group, new PageRequest(1, 40), SearchText, brandFilter, familyFilter),
+            new SearchSalesCatalogQuery(Group, new PageRequest(CurrentPage, 20), SearchText, brandFilter, familyFilter),
             cancellationToken);
 
         cancellationToken.ThrowIfCancellationRequested();
         var list = result.Items.Select(c => new SalesCatalogCardItem(c)).ToList();
         Cards = list;
+        TotalCount = result.TotalCount;
+        TotalPages = Math.Max(1, result.TotalPages);
         IsEmpty = list.Count == 0;
+        OnPropertyChanged(nameof(ResultCountText));
+        OnPropertyChanged(nameof(PageSummaryText));
+        OnPropertyChanged(nameof(CanGoPreviousPage));
+        OnPropertyChanged(nameof(CanGoNextPage));
+        PreviousPageCommand.NotifyCanExecuteChanged();
+        NextPageCommand.NotifyCanExecuteChanged();
 
-        if (BrandOptions.Count <= 1)
+        _suppressFilterSearch = true;
+        try
         {
-            BrandOptions = ["همه", .. list.Select(x => x.Brand).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x)];
-            SelectedBrand ??= "همه";
+            if (BrandOptions.Count <= 1)
+            {
+                BrandOptions = ["همه", .. list.Select(x => x.Brand).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x)];
+                SelectedBrand ??= "همه";
+            }
+            if (FamilyOptions.Count <= 1)
+            {
+                FamilyOptions = ["همه", .. list.Select(x => x.FragranceFamily).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x)];
+                SelectedFamily ??= "همه";
+            }
         }
-        if (FamilyOptions.Count <= 1)
+        finally
         {
-            FamilyOptions = ["همه", .. list.Select(x => x.FragranceFamily).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().OrderBy(x => x)];
-            SelectedFamily ??= "همه";
+            _suppressFilterSearch = false;
         }
 
         if (SelectedCard is null && list.Count > 0)
             await SelectCardAsync(list[0], openQualityModalIfMultiple: false);
+        else if (SelectedCard is not null)
+        {
+            var match = list.FirstOrDefault(x => x.Dto.PrimaryCatalogItemId == SelectedCard.Dto.PrimaryCatalogItemId);
+            if (match is not null)
+                match.IsSelected = true;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoPreviousPage))]
+    private Task PreviousPageAsync()
+    {
+        if (CurrentPage <= 1)
+            return Task.CompletedTask;
+        CurrentPage--;
+        return SearchCardsAsync(debounce: false);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanGoNextPage))]
+    private Task NextPageAsync()
+    {
+        if (CurrentPage >= TotalPages)
+            return Task.CompletedTask;
+        CurrentPage++;
+        return SearchCardsAsync(debounce: false);
+    }
+
+    [RelayCommand]
+    private void SelectBottle(SalesBottleOptionItem? bottle)
+    {
+        if (bottle is not null)
+            SelectedBottle = bottle;
     }
 
     [RelayCommand]
@@ -327,8 +411,10 @@ public sealed partial class SalesCatalogPickerViewModel : PageViewModelBase
     partial void LoadDesignData();
 }
 
-public sealed record SalesCatalogCardItem(SalesCatalogCardDto Dto)
+public sealed partial class SalesCatalogCardItem(SalesCatalogCardDto dto) : ObservableObject
 {
+    public SalesCatalogCardDto Dto { get; } = dto;
+    [ObservableProperty] private bool isSelected;
     public string Title => Dto.Title;
     public string Brand => Dto.Brand;
     public string FragranceFamily => Dto.FragranceFamily;
@@ -340,14 +426,20 @@ public sealed record SalesCatalogCardItem(SalesCatalogCardDto Dto)
         : $"موجودی: {SalesFormatting.FormatNumber(Dto.TotalAvailableQuantity)} عدد";
 }
 
-public sealed record SalesBottleOptionItem(SalesBottleOptionDto Dto)
+public sealed partial class SalesBottleOptionItem(SalesBottleOptionDto dto) : ObservableObject
 {
+    public SalesBottleOptionDto Dto { get; } = dto;
+    [ObservableProperty] private bool isSelected;
     public string Title => Dto.Title;
+    public string VolumeBadgeText => $"{SalesFormatting.FormatNumber(Dto.VolumeMl)} میل";
+    public string AvailableBadgeText => $"({SalesFormatting.FormatNumber(Dto.AvailableCount)})";
     public string DisplayLabel => $"{Dto.Title} ({SalesFormatting.FormatNumber(Dto.VolumeMl)} میل • موجودی {SalesFormatting.FormatNumber(Dto.AvailableCount)})";
 }
 
-public sealed record SalesConcentrationItem(SalesConcentrationPriceDto Dto)
+public sealed partial class SalesConcentrationItem(SalesConcentrationPriceDto dto) : ObservableObject
 {
+    public SalesConcentrationPriceDto Dto { get; } = dto;
+    [ObservableProperty] private bool isSelected;
     public string Title => Dto.Title;
     public bool IsAvailable => Dto.IsAvailable;
     public string PriceTomansText => $"{SalesFormatting.FormatTomans(Dto.UnitPriceRials)} تومان";
