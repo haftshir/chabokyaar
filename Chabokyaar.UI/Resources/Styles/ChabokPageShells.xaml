@@ -302,6 +302,7 @@
                                 Background="{DynamicResource Surface}"
                                 BorderBrush="{DynamicResource Border}"
                                 BorderThickness="1"
+                                
                                 CornerRadius="{DynamicResource Radius.Md}"
                                 Padding="{DynamicResource Space.RowPadding}">
                             <DockPanel>
