@@ -23,16 +23,20 @@ public sealed partial class PurchaseInvoiceViewModel
 
         Lines.Clear();
         Lines.Add(new PurchaseCartLineItem(
+            1,
             new PurchaseLineInputDto(Guid.NewGuid(), "اونتوس کرید", "گرم", "A++", 100m, 450_000m, 500_000m, Warehouses[0].WarehouseId),
+            Warehouses[0].Name,
             _ => { },
             () => { }));
         Lines.Add(new PurchaseCartLineItem(
+            2,
             new PurchaseLineInputDto(Guid.NewGuid(), "بطری کریستال ۵۰ میل", "عدد", null, 50m, 320_000m, null, Warehouses[0].WarehouseId),
+            Warehouses[0].Name,
             _ => { },
             () => { }));
 
         PaymentChannels.Clear();
-        PaymentChannels.Add(new PurchasePaymentLineItem(PurchasePaymentMethodKind.Pos, "کارتخوان", Guid.NewGuid(), () => { }) { IsSelected = true, AmountRials = 61_000_000m });
+        PaymentChannels.Add(new PurchasePaymentLineItem(PurchasePaymentMethodKind.Pos, "کارتخوان", Guid.NewGuid(), () => { }) { IsSelected = true, AmountTomans = 6_100_000m });
         PaymentChannels.Add(new PurchasePaymentLineItem(PurchasePaymentMethodKind.Cash, "نقد", Guid.NewGuid(), () => { }));
         PaymentChannels.Add(new PurchasePaymentLineItem(PurchasePaymentMethodKind.CardToCard, "کارت‌به‌کارت", Guid.NewGuid(), () => { }));
         PaymentChannels.Add(new PurchasePaymentLineItem(PurchasePaymentMethodKind.BankTransfer, "حواله بانکی", Guid.NewGuid(), () => { }));

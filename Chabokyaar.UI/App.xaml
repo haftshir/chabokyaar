@@ -30,6 +30,24 @@
             <DataTemplate DataType="{x:Type commerceVm:SalesCustomerPickerViewModel}">
                 <commerceView:SalesCustomerPickerView />
             </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:PurchaseCatalogPickerViewModel}">
+                <commerceView:PurchaseCatalogPickerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:PurchaseStandardItemPickerViewModel}">
+                <commerceView:PurchaseStandardItemPickerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:PurchaseLineEntryViewModel}">
+                <commerceView:PurchaseLineEntryView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:QuickCreateCatalogItemViewModel}">
+                <commerceView:QuickCreateCatalogItemView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:PurchaseSupplierPickerViewModel}">
+                <commerceView:PurchaseSupplierPickerView />
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type commerceVm:SupplierBalancePlaceholderViewModel}">
+                <commerceView:SupplierBalancePlaceholderView />
+            </DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

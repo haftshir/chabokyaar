@@ -1,62 +1,89 @@
 <shell:ModalDrawerFormShell x:Class="Chabokyaar.UI.Views.Commerce.PurchaseStandardItemPickerView"
                             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+                            xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
                             xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                            xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
+                            mc:Ignorable="d"
+                            d:DataContext="{d:DesignInstance Type=vm:PurchaseStandardItemPickerViewModel, IsDesignTimeCreatable=True}"
                             FlowDirection="RightToLeft"
                             Title="{Binding Title}"
-                            Width="640">
-    <shell:ModalDrawerFormShell.FormContent>
-    <StackPanel>
-        <Grid Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="8" />
-                <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="8" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0"
-                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     MinHeight="40" />
-            <Button Grid.Column="2"
-                    Content="جستجو"
-                    Command="{Binding LoadCommand}"
-                    Style="{DynamicResource Button.Secondary}"
-                    MinHeight="40" />
-            <Button Grid.Column="4"
-                    Content="+ ساخت جدید"
-                    Command="{Binding OpenQuickCreateCommand}"
-                    Style="{DynamicResource Button.Primary}"
-                    MinHeight="40" />
-        </Grid>
+                            MinWidth="640"
+                            Error="{Binding Error}"
+                            IsBusy="{Binding IsBusy}"
+                            PrimaryActionText="ادامه و ورود قیمت ←"
+                            PrimaryActionCommand="{Binding ConfirmSelectionCommand}"
+                            Loaded="OnViewLoaded">
+    <shell:ModalDrawerFormShell.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+    </shell:ModalDrawerFormShell.Resources>
 
-        <ItemsControl ItemsSource="{Binding Items}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border Background="{DynamicResource Surface2}"
-                            BorderBrush="{DynamicResource Border}"
-                            BorderThickness="1"
-                            CornerRadius="{DynamicResource Radius.Md}"
-                            Padding="12,8"
-                            Margin="0,0,0,8">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Left"
-                                    Content="انتخاب"
-                                    Command="{Binding DataContext.SelectItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+    <shell:ModalDrawerFormShell.FormContent>
+        <StackPanel>
+            <DockPanel Margin="{DynamicResource Space.Stack}">
+                <Button DockPanel.Dock="Left"
+                        Content="+ ساخت جدید"
+                        Command="{Binding OpenQuickCreateCommand}"
+                        Style="{DynamicResource Button.Secondary}"
+                        Margin="8,22,0,0"
+                        MinHeight="40" />
+                <comp:FormField Label="جست‌وجوی قلم">
+                    <comp:FormField.Field>
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{DynamicResource Input.Search}"
+                                 AutomationProperties.Name="جست‌وجوی قلم خرید" />
+                    </comp:FormField.Field>
+                </comp:FormField>
+            </DockPanel>
+
+            <comp:LoadingSkeletonView IsBusy="{Binding IsBusy}"
+                                      Layout="Cards"
+                                      Visibility="{Binding IsBusy, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:EmptyStateView Title="قلمی یافت نشد"
+                                 Message="عبارت جست‌وجو را تغییر دهید یا کالای جدید بسازید."
+                                 PrimaryActionText="+ ساخت کالای جدید"
+                                 PrimaryActionCommand="{Binding OpenQuickCreateCommand}"
+                                 Visibility="{Binding IsEmpty, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:ErrorStateBanner What="{Binding Error.What}"
+                                   Why="{Binding Error.Why}"
+                                   ActionHint="{Binding Error.ActionHint}"
+                                   RetryCommand="{Binding RetryCommand}"
+                                   Visibility="{Binding HasError, Converter={StaticResource ShowWhenTrue}}" />
+
+            <ScrollViewer MaxHeight="340"
+                          Style="{DynamicResource PageScrollViewer}"
+                          Visibility="{Binding Loaded, Converter={StaticResource ShowWhenTrue}}">
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.SelectItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}"
-                                    Style="{DynamicResource Button.Secondary}"
-                                    MinHeight="36" />
-                            <StackPanel>
-                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding BrandName}"
-                                           FontSize="{DynamicResource Font.Size.Xs}"
-                                           Foreground="{DynamicResource Text3}" />
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </StackPanel>
+                                    Style="{DynamicResource Button.Card.Selectable}"
+                                    HorizontalContentAlignment="Stretch"
+                                    Padding="12,10"
+                                    Margin="0,0,0,8">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Left" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding CurrentStockQuantity, StringFormat={}موجودی: {0:0.##}}"
+                                                   Style="{DynamicResource Text.TabularNumber}"
+                                                   Foreground="{DynamicResource Accent}" />
+                                        <TextBlock Text="{Binding UnitTitle}"
+                                                   Style="{DynamicResource Text.Caption}"
+                                                   Foreground="{DynamicResource Text3}"
+                                                   HorizontalAlignment="Left" />
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" Style="{DynamicResource Text.SectionTitle}" />
+                                        <TextBlock Text="{Binding BrandName}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text2}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
     </shell:ModalDrawerFormShell.FormContent>
 </shell:ModalDrawerFormShell>

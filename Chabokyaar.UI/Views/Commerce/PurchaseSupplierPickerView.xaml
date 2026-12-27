@@ -1,85 +1,118 @@
 <shell:ModalDrawerFormShell x:Class="Chabokyaar.UI.Views.Commerce.PurchaseSupplierPickerView"
                             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                             xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                            xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
                             xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                            xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
+                            mc:Ignorable="d"
+                            d:DataContext="{d:DesignInstance Type=vm:PurchaseSupplierPickerViewModel, IsDesignTimeCreatable=True}"
                             FlowDirection="RightToLeft"
                             Title="انتخاب یا تعریف تأمین‌کننده"
-                            Width="640">
+                            MinWidth="600"
+                            Error="{Binding Error}"
+                            IsBusy="{Binding IsBusy}"
+                            PrimaryActionText="ثبت و انتخاب تأمین‌کننده جدید"
+                            PrimaryActionCommand="{Binding CreateSupplierCommand}"
+                            Loaded="OnViewLoaded">
+    <shell:ModalDrawerFormShell.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+        <conv:StringToVisibilityConverter x:Key="NullToVis" />
+    </shell:ModalDrawerFormShell.Resources>
+
     <shell:ModalDrawerFormShell.FormContent>
-    <StackPanel>
-        <Grid Margin="0,0,0,12">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="8" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBox Grid.Column="0"
-                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     MinHeight="40" />
-            <Button Grid.Column="2"
-                    Content="جستجو"
-                    Command="{Binding LoadCommand}"
-                    Style="{DynamicResource Button.Secondary}"
-                    MinHeight="40" />
-        </Grid>
-
-        <ItemsControl ItemsSource="{Binding Suppliers}" Margin="0,0,0,16">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <Border Background="{DynamicResource Surface2}"
-                            BorderBrush="{DynamicResource Border}"
-                            BorderThickness="1"
-                            CornerRadius="{DynamicResource Radius.Md}"
-                            Padding="12,8"
-                            Margin="0,0,0,8">
-                        <DockPanel>
-                            <Button DockPanel.Dock="Left"
-                                    Content="انتخاب"
-                                    Command="{Binding DataContext.SelectSupplierCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                    CommandParameter="{Binding}"
-                                    Style="{DynamicResource Button.Secondary}"
-                                    MinHeight="36" />
-                            <StackPanel>
-                                <TextBlock Text="{Binding FullName}" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding PhoneNumber}"
-                                           FontSize="{DynamicResource Font.Size.Xs}"
-                                           Foreground="{DynamicResource Text3}" />
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-        <Border BorderBrush="{DynamicResource Border}"
-                BorderThickness="0,1,0,0"
-                Padding="0,12,0,0">
-            <StackPanel>
-                <TextBlock Text="تعریف سریع تأمین‌کنندهٔ جدید"
-                           FontWeight="Bold"
-                           Margin="0,0,0,8" />
-                <comp:FormField Label="نام تأمین‌کننده" IsRequired="True" Margin="0,0,0,8">
-                    <comp:FormField.Field>
-                        <TextBox Text="{Binding NewFullName, UpdateSourceTrigger=PropertyChanged}" MinHeight="40" />
-                    </comp:FormField.Field>
-                </comp:FormField>
-                <comp:FormField Label="شماره تماس" IsRequired="True" Margin="0,0,0,8">
-                    <comp:FormField.Field>
-                        <TextBox Text="{Binding NewPhoneNumber, UpdateSourceTrigger=PropertyChanged}"
-                                 FlowDirection="LeftToRight"
-                                 MinHeight="40" />
-                    </comp:FormField.Field>
-                </comp:FormField>
-                <TextBlock Text="{Binding ErrorText}"
-                           Foreground="{DynamicResource Danger}"
-                           Margin="0,0,0,8" />
-                <Button Content="ثبت و انتخاب تأمین‌کننده"
-                        Command="{Binding CreateSupplierCommand}"
-                        Style="{DynamicResource Button.Primary}"
+        <StackPanel>
+            <DockPanel Margin="{DynamicResource Space.Stack}">
+                <Button DockPanel.Dock="Left"
+                        Content="+ تعریف سریع تأمین‌کننده"
+                        Command="{Binding ToggleQuickCreateCommand}"
+                        Style="{DynamicResource Button.Secondary}"
+                        Margin="8,22,0,0"
                         MinHeight="40" />
-            </StackPanel>
-        </Border>
-    </StackPanel>
+                <comp:FormField Label="جست‌وجوی تأمین‌کننده">
+                    <comp:FormField.Field>
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{DynamicResource Input.Search}"
+                                 AutomationProperties.Name="جست‌وجوی تأمین‌کننده" />
+                    </comp:FormField.Field>
+                </comp:FormField>
+            </DockPanel>
+
+            <Border Style="{DynamicResource Card}"
+                    Visibility="{Binding IsQuickCreateOpen, Converter={StaticResource ShowWhenTrue}}"
+                    Margin="{DynamicResource Space.Stack}">
+                <StackPanel>
+                    <TextBlock Text="تعریف سریع تأمین‌کننده" Style="{DynamicResource Text.SectionTitle}" Margin="0,0,0,10" />
+                    <comp:FormField Label="نام تأمین‌کننده"
+                                    IsRequired="True"
+                                    ErrorMessage="{Binding NameError}"
+                                    ShowValidationErrors="{Binding ShowValidationErrors}"
+                                    Margin="{DynamicResource Space.Stack}">
+                        <comp:FormField.Field>
+                            <TextBox Text="{Binding NewFullName, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{DynamicResource Input.Text}"
+                                     AutomationProperties.Name="نام تأمین‌کننده جدید" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                    <comp:FormField Label="شماره تماس"
+                                    IsRequired="True"
+                                    ErrorMessage="{Binding PhoneError}"
+                                    ShowValidationErrors="{Binding ShowValidationErrors}">
+                        <comp:FormField.Field>
+                            <TextBox Text="{Binding NewPhoneNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{DynamicResource Input.Text}"
+                                     FlowDirection="LeftToRight"
+                                     AutomationProperties.Name="شماره تماس تأمین‌کننده جدید" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                    <TextBlock Text="{Binding CreateError}"
+                               Foreground="{DynamicResource Danger}"
+                               Margin="0,8,0,0"
+                               Visibility="{Binding CreateError, Converter={StaticResource NullToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <comp:LoadingSkeletonView IsBusy="{Binding IsBusy}"
+                                      Layout="Cards"
+                                      Visibility="{Binding IsBusy, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:EmptyStateView Title="تأمین‌کننده‌ای پیدا نشد"
+                                 Visibility="{Binding IsEmpty, Converter={StaticResource ShowWhenTrue}}" />
+            <comp:ErrorStateBanner What="{Binding Error.What}"
+                                   Why="{Binding Error.Why}"
+                                   ActionHint="{Binding Error.ActionHint}"
+                                   RetryCommand="{Binding RetryCommand}"
+                                   Visibility="{Binding HasError, Converter={StaticResource ShowWhenTrue}}" />
+
+            <ScrollViewer MaxHeight="300"
+                          Style="{DynamicResource PageScrollViewer}"
+                          Visibility="{Binding Loaded, Converter={StaticResource ShowWhenTrue}}">
+                <ItemsControl ItemsSource="{Binding Suppliers}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.SelectSupplierCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                    CommandParameter="{Binding}"
+                                    Style="{DynamicResource Button.Card}"
+                                    HorizontalContentAlignment="Stretch"
+                                    Padding="12,10"
+                                    Margin="0,0,0,8">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left"
+                                               Text="{Binding BalanceText}"
+                                               Style="{DynamicResource Text.TabularNumber}"
+                                               Foreground="{DynamicResource Text2}"
+                                               VerticalAlignment="Center" />
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding FullName}" Style="{DynamicResource Text.SectionTitle}" />
+                                        <TextBlock Text="{Binding PhoneText}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </StackPanel>
     </shell:ModalDrawerFormShell.FormContent>
 </shell:ModalDrawerFormShell>

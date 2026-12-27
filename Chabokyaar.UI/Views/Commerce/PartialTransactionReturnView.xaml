@@ -34,19 +34,31 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="12" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="1.4*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
-                        <TextBlock Text="طرف حساب" Foreground="{DynamicResource Text3}" FontSize="{DynamicResource Font.Size.Xs}" />
-                        <TextBlock Text="{Binding PartyName}" FontWeight="SemiBold" />
+                        <TextBlock Text="طرف حساب" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                        <TextBlock Text="{Binding PartyName}" Style="{DynamicResource Text.SectionTitle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
-                        <TextBlock Text="نوع سند" Foreground="{DynamicResource Text3}" FontSize="{DynamicResource Font.Size.Xs}" />
-                        <TextBlock Text="{Binding InvoiceKindText}" FontWeight="SemiBold" />
+                        <TextBlock Text="نوع سند" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                        <TextBlock Text="{Binding InvoiceKindText}" Style="{DynamicResource Text.SectionTitle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="4">
-                        <TextBlock Text="مبلغ کل فاکتور مبدأ" Foreground="{DynamicResource Text3}" FontSize="{DynamicResource Font.Size.Xs}" />
-                        <TextBlock Text="{Binding TotalPayableFormatted}" Style="{StaticResource Text.TabularNumber}" FontWeight="Bold" />
+                        <TextBlock Text="مبلغ کل فاکتور مبدأ" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                        <TextBlock Text="{Binding TotalPayableFormatted}" Style="{DynamicResource Text.TabularNumber}" />
                     </StackPanel>
+                    <comp:FormField Grid.Column="6" Label="نحوهٔ تسویه مرجوعی">
+                        <comp:FormField.Field>
+                            <ComboBox ItemsSource="{Binding SettlementOptions}"
+                                      SelectedValue="{Binding SelectedSettlementMode, Mode=TwoWay}"
+                                      SelectedValuePath="Mode"
+                                      DisplayMemberPath="Title"
+                                      Style="{DynamicResource Input.Combo}"
+                                      AutomationProperties.Name="نحوه تسویه مرجوعی" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
                 </Grid>
             </Border>
 
@@ -55,9 +67,11 @@
                     BorderThickness="1"
                     CornerRadius="{DynamicResource Radius.Md}"
                     Padding="12,8"
-                    Margin="0,0,0,12"
+                    Margin="{DynamicResource Space.Stack}"
                     Visibility="{Binding ValidationBanner, Converter={StaticResource NullToVis}}">
-                <TextBlock Text="{Binding ValidationBanner}" Foreground="{DynamicResource Danger}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding ValidationBanner}"
+                           Style="{DynamicResource Text.Body}"
+                           Foreground="{DynamicResource Danger}" />
             </Border>
         </StackPanel>
     </shell:DocumentWorkspaceShell.DocumentHeaderContent>
@@ -79,26 +93,38 @@
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="2*" />
+                                    <ColumnDefinition Width="1.8*" />
                                     <ColumnDefinition Width="12" />
-                                    <ColumnDefinition Width="120" />
+                                    <ColumnDefinition Width="110" />
                                     <ColumnDefinition Width="12" />
-                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="140" />
+                                    <ColumnDefinition Width="12" />
+                                    <ColumnDefinition Width="1.3*" />
                                 </Grid.ColumnDefinitions>
-                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,10,0" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding ItemTitle}" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding UnitTitle}" FontSize="{DynamicResource Font.Size.Xs}" Foreground="{DynamicResource Text3}" />
+                                    <TextBlock Text="{Binding ItemTitle}" Style="{DynamicResource Text.SectionTitle}" />
+                                    <TextBlock Text="{Binding RemainingText, StringFormat={}قابل مرجوع: {0}}"
+                                               Style="{DynamicResource Text.Caption}"
+                                               Foreground="{DynamicResource Text3}" />
                                 </StackPanel>
-                                <TextBox Grid.Column="3"
-                                         Text="{Binding ReturnedQuantity, UpdateSourceTrigger=PropertyChanged}"
-                                         IsEnabled="{Binding IsSelected}"
-                                         FlowDirection="LeftToRight"
-                                         MinHeight="36" />
+                                <comp:NumericInputBox Grid.Column="3"
+                                                      Value="{Binding ReturnedQuantity, Mode=TwoWay}"
+                                                      Unit="{Binding UnitTitle}"
+                                                      AllowFraction="True"
+                                                      IsEnabled="{Binding IsSelected}"
+                                                      InputName="تعداد مرجوعی" />
                                 <TextBlock Grid.Column="5"
-                                           Text="{Binding Disposition}"
-                                           VerticalAlignment="Center"
-                                           Foreground="{DynamicResource Text2}" />
+                                           Text="{Binding EstimatedRefundFormatted}"
+                                           Style="{DynamicResource Text.TabularNumber}"
+                                           Foreground="{DynamicResource Accent}"
+                                           VerticalAlignment="Center" />
+                                <ComboBox Grid.Column="7"
+                                          ItemsSource="{Binding DispositionOptions}"
+                                          SelectedItem="{Binding SelectedDispositionOption, Mode=TwoWay}"
+                                          DisplayMemberPath="Title"
+                                          IsEnabled="{Binding IsSelected}"
+                                          Style="{DynamicResource Input.Combo}" />
                             </Grid>
                         </Border>
                     </DataTemplate>
@@ -109,29 +135,15 @@
 
     <shell:DocumentWorkspaceShell.StickyFooterSummaryContent>
         <Border Style="{DynamicResource Card}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <comp:FormField Grid.Column="0" Label="نحوهٔ تسویه مرجوعی">
-                    <comp:FormField.Field>
-                        <ComboBox ItemsSource="{Binding SettlementOptions}"
-                                  SelectedValue="{Binding SelectedSettlementMode}"
-                                  SelectedValuePath="Mode"
-                                  DisplayMemberPath="Title"
-                                  MinHeight="40" />
-                    </comp:FormField.Field>
-                </comp:FormField>
-                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                    <TextBlock Text="جمع برگشتی تقریبی" Foreground="{DynamicResource Text3}" FontSize="{DynamicResource Font.Size.Xs}" />
+            <DockPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="برآورد مبلغ مرجوعی: " Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" />
                     <TextBlock Text="{Binding EstimatedReturnFormatted}"
-                               Style="{StaticResource Text.TabularNumber}"
-                               FontWeight="Bold"
-                               Foreground="{DynamicResource Accent}" />
+                               Style="{DynamicResource Text.TabularNumber}"
+                               Foreground="{DynamicResource Accent}"
+                               VerticalAlignment="Center" />
                 </StackPanel>
-            </Grid>
+            </DockPanel>
         </Border>
     </shell:DocumentWorkspaceShell.StickyFooterSummaryContent>
 </shell:DocumentWorkspaceShell>

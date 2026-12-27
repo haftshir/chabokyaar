@@ -1,60 +1,130 @@
 <shell:ModalDrawerFormShell x:Class="Chabokyaar.UI.Views.Commerce.PurchaseLineEntryView"
                             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                            xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+                            xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
                             xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                            xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
                             xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                            xmlns:vm="clr-namespace:Chabokyaar.UI.ViewModels.Commerce"
+                            mc:Ignorable="d"
+                            d:DataContext="{d:DesignInstance Type=vm:PurchaseLineEntryViewModel, IsDesignTimeCreatable=True}"
                             FlowDirection="RightToLeft"
                             Title="{Binding ItemTitle}"
-                            PrimaryActionText="افزودن به سبد"
+                            PrimaryActionText="افزودن به سبد خرید"
                             PrimaryActionCommand="{Binding ConfirmCommand}"
-                            Width="560">
+                            MinWidth="560">
+    <shell:ModalDrawerFormShell.Resources>
+        <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
+        <conv:StringToVisibilityConverter x:Key="NullToVis" />
+    </shell:ModalDrawerFormShell.Resources>
+
     <shell:ModalDrawerFormShell.FormContent>
-    <StackPanel>
-        <TextBlock Text="{Binding CurrentStockText}"
-                   Foreground="{DynamicResource Text3}"
-                   Margin="0,0,0,12" />
+        <StackPanel>
+            <Border Background="{DynamicResource Surface2}"
+                    BorderBrush="{DynamicResource Border}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource Radius.Md}"
+                    Padding="12,10"
+                    Margin="{DynamicResource Space.Stack}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left"
+                               Text="{Binding CurrentStockText}"
+                               Style="{DynamicResource Text.TabularNumber}"
+                               Foreground="{DynamicResource Accent}"
+                               VerticalAlignment="Center" />
+                    <StackPanel>
+                        <TextBlock Text="{Binding ItemTitle}" Style="{DynamicResource Text.SectionTitle}" />
+                        <TextBlock Text="{Binding BrandName}" Style="{DynamicResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
 
-        <comp:FormField Label="کیفیت (در صورت وجود)" Margin="0,0,0,10">
-            <comp:FormField.Field>
-                <TextBox Text="{Binding QualityGrade, UpdateSourceTrigger=PropertyChanged}" MinHeight="40" />
-            </comp:FormField.Field>
-        </comp:FormField>
+            <Grid Margin="{DynamicResource Space.Stack}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-        <comp:FormField Label="مقدار ورودی جدید" IsRequired="True" Margin="0,0,0,10">
-            <comp:FormField.Field>
-                <TextBox Text="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}"
-                         FlowDirection="LeftToRight"
-                         MinHeight="40" />
-            </comp:FormField.Field>
-        </comp:FormField>
+                <comp:FormField Grid.Column="0"
+                                Label="مقدار ورودی جدید"
+                                IsRequired="True"
+                                ErrorMessage="{Binding QuantityError}"
+                                ShowValidationErrors="{Binding ShowValidationErrors}">
+                    <comp:FormField.Field>
+                        <comp:NumericInputBox Value="{Binding Quantity, Mode=TwoWay}"
+                                              Unit="{Binding UnitTitle}"
+                                              AllowFraction="True"
+                                              InputName="مقدار ورودی" />
+                    </comp:FormField.Field>
+                </comp:FormField>
 
-        <comp:FormField Label="قیمت خرید واحد (ریال)" IsRequired="True" Margin="0,0,0,10">
-            <comp:FormField.Field>
-                <TextBox Text="{Binding UnitPurchasePriceRials, UpdateSourceTrigger=PropertyChanged}"
-                         FlowDirection="LeftToRight"
-                         MinHeight="40" />
-            </comp:FormField.Field>
-        </comp:FormField>
+                <comp:FormField Grid.Column="2" Label="انبار مقصد">
+                    <comp:FormField.Field>
+                        <ComboBox ItemsSource="{Binding Warehouses}"
+                                  SelectedItem="{Binding SelectedWarehouse, Mode=TwoWay}"
+                                  DisplayMemberPath="Name"
+                                  Style="{DynamicResource Input.Combo}"
+                                  AutomationProperties.Name="انبار مقصد خرید" />
+                    </comp:FormField.Field>
+                </comp:FormField>
+            </Grid>
 
-        <comp:FormField Label="جمع کل ردیف (ریال)" Margin="0,0,0,10">
-            <comp:FormField.Field>
-                <TextBox Text="{Binding TotalLinePriceRials, UpdateSourceTrigger=PropertyChanged}"
-                         FlowDirection="LeftToRight"
-                         MinHeight="40" />
-            </comp:FormField.Field>
-        </comp:FormField>
+            <comp:FormField Label="کیفیت عطر"
+                            Margin="{DynamicResource Space.Stack}"
+                            Visibility="{Binding IsEssence, Converter={StaticResource ShowWhenTrue}}">
+                <comp:FormField.Field>
+                    <ComboBox ItemsSource="{Binding QualityOptions}"
+                              SelectedItem="{Binding QualityGrade, Mode=TwoWay}"
+                              IsEditable="True"
+                              Style="{DynamicResource Input.Combo}"
+                              AutomationProperties.Name="کیفیت عطر" />
+                </comp:FormField.Field>
+            </comp:FormField>
 
-        <comp:FormField Label="قیمت جایگزینی (اختیاری - ریال)" Margin="0,0,0,10">
-            <comp:FormField.Field>
-                <TextBox Text="{Binding OptionalReplacementPriceRials, UpdateSourceTrigger=PropertyChanged}"
-                         FlowDirection="LeftToRight"
-                         MinHeight="40" />
-            </comp:FormField.Field>
-        </comp:FormField>
+            <Grid Margin="{DynamicResource Space.Stack}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-        <TextBlock Text="{Binding ErrorText}"
-                   Foreground="{DynamicResource Danger}"
-                   FontWeight="SemiBold" />
-    </StackPanel>
+                <comp:FormField Grid.Column="0"
+                                Label="قیمت خرید واحد (تومان)"
+                                IsRequired="True"
+                                ErrorMessage="{Binding PriceError}"
+                                ShowValidationErrors="{Binding ShowValidationErrors}">
+                    <comp:FormField.Field>
+                        <comp:MoneyNumericBox Value="{Binding UnitPurchasePriceTomans, Mode=TwoWay}"
+                                            Unit="تومان"
+                                            InputName="قیمت خرید واحد" />
+                    </comp:FormField.Field>
+                </comp:FormField>
+
+                <comp:FormField Grid.Column="2" Label="مبلغ کل ردیف (متقابل - تومان)">
+                    <comp:FormField.Field>
+                        <comp:MoneyNumericBox Value="{Binding TotalLinePriceTomans, Mode=TwoWay}"
+                                            Unit="تومان"
+                                            InputName="مبلغ کل ردیف" />
+                    </comp:FormField.Field>
+                </comp:FormField>
+            </Grid>
+
+            <comp:FormField Label="قیمت جایگزینی جدید (اختیاری - تومان)"
+                            HintText="در صورت ورود، قیمت جایگزینی کالا در کاتالوگ به‌روزرسانی می‌شود."
+                            Margin="{DynamicResource Space.Stack}">
+                <comp:FormField.Field>
+                    <comp:MoneyNumericBox Value="{Binding OptionalReplacementPriceTomans, Mode=TwoWay}"
+                                        Unit="تومان"
+                                        InputName="قیمت جایگزینی" />
+                </comp:FormField.Field>
+            </comp:FormField>
+
+            <TextBlock Text="{Binding ErrorText}"
+                       Foreground="{DynamicResource Danger}"
+                       Style="{DynamicResource Text.Body}"
+                       Visibility="{Binding ErrorText, Converter={StaticResource NullToVis}}" />
+        </StackPanel>
     </shell:ModalDrawerFormShell.FormContent>
 </shell:ModalDrawerFormShell>

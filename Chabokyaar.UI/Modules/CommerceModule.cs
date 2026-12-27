@@ -53,34 +53,37 @@ internal sealed class CommerceModule : Chabokyaar.UI.Abstractions.IUIModule
                 sp.GetRequiredService<ICommandHandler<QuickCreateCustomerCommand, SalesResult<SalesCustomerCardDto>>>(),
                 accept));
 
-        services.AddTransient<Func<PurchaseCatalogItemDto, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(sp =>
-            (item, warehouseId, accept) => new PurchaseLineEntryViewModel(item, warehouseId, accept));
+        services.AddTransient<Func<PurchaseCatalogItemDto, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(_ =>
+            (item, warehouses, warehouseId, accept) => new PurchaseLineEntryViewModel(item, warehouses, warehouseId, accept));
 
-        services.AddTransient<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(sp =>
-            (kind, warehouseId, accept) => new QuickCreateCatalogItemViewModel(
+        services.AddTransient<Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(sp =>
+            (kind, warehouses, warehouseId, accept) => new QuickCreateCatalogItemViewModel(
                 kind,
+                warehouses,
                 warehouseId,
                 sp.GetRequiredService<ICommandHandler<QuickCreateCatalogItemForPurchaseCommand, SalesResult<PurchaseCatalogItemDto>>>(),
                 accept));
 
-        services.AddTransient<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, PurchaseCatalogPickerViewModel>>(sp =>
-            (kind, warehouseId, accept) => new PurchaseCatalogPickerViewModel(
+        services.AddTransient<Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseCatalogPickerViewModel>>(sp =>
+            (kind, warehouses, warehouseId, accept) => new PurchaseCatalogPickerViewModel(
                 kind,
+                warehouses,
                 warehouseId,
                 sp.GetRequiredService<IQueryHandler<SearchPurchaseCatalogQuery, IReadOnlyList<PurchaseCatalogItemDto>>>(),
                 sp.GetRequiredService<IInteractionService>(),
-                sp.GetRequiredService<Func<PurchaseCatalogItemDto, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(),
-                sp.GetRequiredService<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(),
+                sp.GetRequiredService<Func<PurchaseCatalogItemDto, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(),
+                sp.GetRequiredService<Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(),
                 accept));
 
-        services.AddTransient<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, PurchaseStandardItemPickerViewModel>>(sp =>
-            (kind, warehouseId, accept) => new PurchaseStandardItemPickerViewModel(
+        services.AddTransient<Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseStandardItemPickerViewModel>>(sp =>
+            (kind, warehouses, warehouseId, accept) => new PurchaseStandardItemPickerViewModel(
                 kind,
+                warehouses,
                 warehouseId,
                 sp.GetRequiredService<IQueryHandler<SearchPurchaseCatalogQuery, IReadOnlyList<PurchaseCatalogItemDto>>>(),
                 sp.GetRequiredService<IInteractionService>(),
-                sp.GetRequiredService<Func<PurchaseCatalogItemDto, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(),
-                sp.GetRequiredService<Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(),
+                sp.GetRequiredService<Func<PurchaseCatalogItemDto, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseLineEntryViewModel>>(),
+                sp.GetRequiredService<Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, QuickCreateCatalogItemViewModel>>(),
                 accept));
 
         services.AddTransient<Func<Action<PurchaseSupplierCardDto>, PurchaseSupplierPickerViewModel>>(sp =>

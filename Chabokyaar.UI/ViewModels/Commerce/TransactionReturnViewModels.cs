@@ -300,6 +300,7 @@ public sealed partial class FullTransactionReturnViewModel : PageViewModelBase, 
 }
 
 public sealed record ReturnSettlementOption(ReturnSettlementMode Mode, string Title);
+public sealed record ReturnDispositionOption(ReturnLineDisposition Disposition, string Title);
 
 public sealed partial class ReturnLineItemViewModel : ObservableObject
 {
@@ -316,9 +317,17 @@ public sealed partial class ReturnLineItemViewModel : ObservableObject
         _changed = changed;
         isSelected = isFullReturn;
         returnedQuantity = isFullReturn ? dto.RemainingReturnableQuantity : 0m;
-        disposition = dto.IsFragranceBlend
-            ? ReturnLineDisposition.ConvertToShowcaseReadyProduct
-            : ReturnLineDisposition.RestockToInventory;
+        DispositionOptions = dto.IsFragranceBlend
+            ? [
+                new(ReturnLineDisposition.ConvertToShowcaseReadyProduct, "تبدیل به آمادهٔ ویترین (بدون AI)"),
+                new(ReturnLineDisposition.RecordAsWaste, "ثبت به‌عنوان ضایعات")
+              ]
+            : [
+                new(ReturnLineDisposition.RestockToInventory, "سالم (بازگشت به انبار)"),
+                new(ReturnLineDisposition.RecordAsWaste, "ثبت به‌عنوان ضایعات")
+              ];
+        selectedDispositionOption = DispositionOptions[0];
+        disposition = selectedDispositionOption.Disposition;
     }
 
     public Guid SourceLineId { get; }
@@ -327,13 +336,27 @@ public sealed partial class ReturnLineItemViewModel : ObservableObject
     public decimal RemainingReturnableQuantity { get; }
     public decimal UnitPriceRials { get; }
     public bool IsFragranceBlend { get; }
+    public IReadOnlyList<ReturnDispositionOption> DispositionOptions { get; }
 
     [ObservableProperty] private bool isSelected;
     [ObservableProperty] private decimal returnedQuantity;
     [ObservableProperty] private ReturnLineDisposition disposition;
+    [ObservableProperty] private ReturnDispositionOption selectedDispositionOption;
 
+    public string RemainingText => $"{PersianDigits.FormatQuantity(RemainingReturnableQuantity)} {UnitTitle}";
+    public string EstimatedRefundFormatted => SalesFormatting.FormatTomansWithUnit(EstimatedRefundRials);
     public decimal EstimatedRefundRials => ReturnedQuantity * UnitPriceRials;
 
+    partial void OnSelectedDispositionOptionChanged(ReturnDispositionOption value)
+    {
+        if (value is not null)
+            Disposition = value.Disposition;
+    }
+
     partial void OnIsSelectedChanged(bool value) => _changed();
-    partial void OnReturnedQuantityChanged(decimal value) => _changed();
+    partial void OnReturnedQuantityChanged(decimal value)
+    {
+        OnPropertyChanged(nameof(EstimatedRefundFormatted));
+        _changed();
+    }
 }

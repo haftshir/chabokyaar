@@ -25,8 +25,8 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
     private readonly IConfirmationService? _confirm;
     private readonly IModuleEventBus? _events;
 
-    private readonly Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, PurchaseCatalogPickerViewModel>? _catalogPickerFactory;
-    private readonly Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, PurchaseStandardItemPickerViewModel>? _standardPickerFactory;
+    private readonly Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseCatalogPickerViewModel>? _catalogPickerFactory;
+    private readonly Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseStandardItemPickerViewModel>? _standardPickerFactory;
     private readonly Func<Action<PurchaseSupplierCardDto>, PurchaseSupplierPickerViewModel>? _supplierPickerFactory;
     private readonly Func<PurchaseSupplierCardDto, SupplierBalancePlaceholderViewModel>? _balancePlaceholderFactory;
 
@@ -59,8 +59,8 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
         INavigationService navigation,
         IConfirmationService confirm,
         IModuleEventBus events,
-        Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, PurchaseCatalogPickerViewModel> catalogPickerFactory,
-        Func<CatalogItemKind, Guid?, Action<PurchaseLineInputDto>, PurchaseStandardItemPickerViewModel> standardPickerFactory,
+        Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseCatalogPickerViewModel> catalogPickerFactory,
+        Func<CatalogItemKind, IReadOnlyList<PurchaseWarehouseOptionDto>, Guid?, Action<PurchaseLineInputDto>, PurchaseStandardItemPickerViewModel> standardPickerFactory,
         Func<Action<PurchaseSupplierCardDto>, PurchaseSupplierPickerViewModel> supplierPickerFactory,
         Func<PurchaseSupplierCardDto, SupplierBalancePlaceholderViewModel> balancePlaceholderFactory)
     {
@@ -101,12 +101,13 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
     public decimal NewSupplierDebtRials => PreviousSupplierDebtRials + TotalPurchaseRials - TotalPaidRials;
     public bool HasExcessBeyondPreviousDebt => TotalPaidRials > (TotalPurchaseRials + PreviousSupplierDebtRials);
 
-    public string TotalPurchaseFormatted => $"{TotalPurchaseRials / 10m:N0} ت";
-    public string PreviousDebtFormatted => $"{PreviousSupplierDebtRials / 10m:N0} ت";
-    public string TotalPaidFormatted => $"{TotalPaidRials / 10m:N0} ت";
-    public string RemainingCreditFormatted => $"{RemainingCreditRials / 10m:N0} ت";
-    public string ExcessPaymentFormatted => $"{ExcessPaymentRials / 10m:N0} ت";
-    public string NewSupplierDebtFormatted => $"{NewSupplierDebtRials / 10m:N0} ت";
+    public string ItemCountText => PersianDigits.FormatNumber(Lines.Count);
+    public string TotalPurchaseFormatted => SalesFormatting.FormatTomansWithUnit(TotalPurchaseRials);
+    public string PreviousDebtFormatted => SalesFormatting.FormatTomansWithUnit(PreviousSupplierDebtRials);
+    public string TotalPaidFormatted => SalesFormatting.FormatTomansWithUnit(TotalPaidRials);
+    public string RemainingCreditFormatted => SalesFormatting.FormatTomansWithUnit(RemainingCreditRials);
+    public string ExcessPaymentFormatted => SalesFormatting.FormatTomansWithUnit(ExcessPaymentRials);
+    public string NewSupplierDebtFormatted => SalesFormatting.FormatTomansWithUnit(NewSupplierDebtRials);
     public string SupplierTitle => SelectedSupplier?.FullName ?? "انتخاب تأمین‌کننده (الزامی)";
     public string SupplierMeta => SelectedSupplier is null
         ? "برای ثبت خرید باید تأمین‌کننده مشخص شود"
@@ -212,8 +213,9 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
 
         var res = await _interactions.ShowModalAsync<PurchaseCatalogPickerViewModel, PurchaseLineInputDto>(
             kind == CatalogItemKind.Essence ? "انتخاب عطر گرمی" : "انتخاب ادکلن و پرفیوم",
-            accept => _catalogPickerFactory(kind, SelectedDefaultWarehouse?.WarehouseId, accept));
-        if (res.Value is not null)
+            accept => _catalogPickerFactory(kind, Warehouses, SelectedDefaultWarehouse?.WarehouseId, accept),
+            InteractionContentLayout.FormShell);
+        if (res.IsAccepted && res.Value is not null)
             AddPurchaseLine(res.Value);
     }
 
@@ -224,14 +226,18 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
 
         var res = await _interactions.ShowModalAsync<PurchaseStandardItemPickerViewModel, PurchaseLineInputDto>(
             kind == CatalogItemKind.Other ? "انتخاب دئودورانت و مام" : "انتخاب شیشه و ملزومات",
-            accept => _standardPickerFactory(kind, SelectedDefaultWarehouse?.WarehouseId, accept));
-        if (res.Value is not null)
+            accept => _standardPickerFactory(kind, Warehouses, SelectedDefaultWarehouse?.WarehouseId, accept),
+            InteractionContentLayout.FormShell);
+        if (res.IsAccepted && res.Value is not null)
             AddPurchaseLine(res.Value);
     }
 
     private void AddPurchaseLine(PurchaseLineInputDto line)
     {
-        Lines.Add(new PurchaseCartLineItem(line, RemoveLine, NotifySummaryChanged));
+        var warehouseName = Warehouses.FirstOrDefault(w => w.WarehouseId == line.DestinationWarehouseId)?.Name
+            ?? SelectedDefaultWarehouse?.Name
+            ?? "انبار پیش‌فرض";
+        Lines.Add(new PurchaseCartLineItem(Lines.Count + 1, line, warehouseName, RemoveLine, NotifySummaryChanged));
         _isDirty = true;
         ValidationBanner = null;
         NotifySummaryChanged();
@@ -240,6 +246,8 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
     private void RemoveLine(PurchaseCartLineItem item)
     {
         Lines.Remove(item);
+        for (var i = 0; i < Lines.Count; i++)
+            Lines[i].UpdateRowNumber(i + 1);
         _isDirty = true;
         NotifySummaryChanged();
     }
@@ -252,8 +260,9 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
 
         var res = await _interactions.ShowModalAsync<PurchaseSupplierPickerViewModel, PurchaseSupplierCardDto>(
             "انتخاب یا تعریف تأمین‌کننده",
-            accept => _supplierPickerFactory(accept));
-        if (res.Value is not null)
+            accept => _supplierPickerFactory(accept),
+            InteractionContentLayout.FormShell);
+        if (res.IsAccepted && res.Value is not null)
         {
             SelectedSupplier = res.Value;
             _isDirty = true;
@@ -269,7 +278,33 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
 
         await _interactions.ShowModalAsync<SupplierBalancePlaceholderViewModel, bool>(
             "خلاصهٔ تراز مالی تأمین‌کننده",
-            _ => _balancePlaceholderFactory(SelectedSupplier));
+            _ => _balancePlaceholderFactory(SelectedSupplier),
+            InteractionContentLayout.FormShell);
+    }
+
+    [RelayCommand]
+    private void QuickFillChannel(PurchasePaymentLineItem? channel)
+    {
+        if (channel is null)
+            return;
+
+        _suppressPaymentRecalc = true;
+        try
+        {
+            foreach (var item in PaymentChannels)
+            {
+                item.IsSelected = ReferenceEquals(item, channel);
+                item.AmountTomans = ReferenceEquals(item, channel)
+                    ? SalesFormatting.RialsToTomans(TotalPurchaseRials)
+                    : null;
+            }
+        }
+        finally
+        {
+            _suppressPaymentRecalc = false;
+        }
+
+        NotifySummaryChanged();
     }
 
     [RelayCommand]
@@ -398,6 +433,7 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
     {
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(ItemCount));
+        OnPropertyChanged(nameof(ItemCountText));
         OnPropertyChanged(nameof(TotalPurchaseRials));
         OnPropertyChanged(nameof(CashOrBankPaidRials));
         OnPropertyChanged(nameof(PayableChequeRials));
@@ -421,12 +457,19 @@ public sealed partial class PurchaseCartLineItem : ObservableObject
     private readonly Action<PurchaseCartLineItem> _remove;
     private readonly Action _changed;
 
-    public PurchaseCartLineItem(PurchaseLineInputDto dto, Action<PurchaseCartLineItem> remove, Action changed)
+    public PurchaseCartLineItem(
+        int rowNumber,
+        PurchaseLineInputDto dto,
+        string warehouseName,
+        Action<PurchaseCartLineItem> remove,
+        Action changed)
     {
+        RowNumber = rowNumber;
         CatalogItemId = dto.CatalogItemId;
         Title = dto.Title;
         UnitTitle = dto.UnitTitle;
         QualityGrade = dto.QualityGrade;
+        WarehouseName = warehouseName;
         quantity = dto.Quantity;
         unitPurchasePriceRials = dto.UnitPurchasePriceRials;
         optionalReplacementPriceRials = dto.OptionalReplacementPriceRials;
@@ -435,10 +478,13 @@ public sealed partial class PurchaseCartLineItem : ObservableObject
         _changed = changed;
     }
 
+    public int RowNumber { get; private set; }
+    public string RowNumberText => PersianDigits.FormatNumber(RowNumber);
     public Guid CatalogItemId { get; }
     public string Title { get; }
     public string UnitTitle { get; }
     public string? QualityGrade { get; }
+    public string WarehouseName { get; }
     public Guid? DestinationWarehouseId { get; }
 
     [ObservableProperty] private decimal quantity;
@@ -446,9 +492,15 @@ public sealed partial class PurchaseCartLineItem : ObservableObject
     [ObservableProperty] private decimal? optionalReplacementPriceRials;
 
     public decimal LineTotalRials => Quantity * UnitPurchasePriceRials;
-    public string QuantityFormatted => $"{Quantity:0.##} {UnitTitle}";
-    public string UnitPriceFormatted => $"{UnitPurchasePriceRials / 10m:N0} ت";
-    public string LineTotalFormatted => $"{LineTotalRials / 10m:N0} ت";
+    public string QuantityFormatted => $"{PersianDigits.FormatQuantity(Quantity)} {UnitTitle}";
+    public string UnitPriceFormatted => SalesFormatting.FormatTomansWithUnit(UnitPurchasePriceRials);
+    public string LineTotalFormatted => SalesFormatting.FormatTomansWithUnit(LineTotalRials);
+
+    public void UpdateRowNumber(int newRowNumber)
+    {
+        RowNumber = newRowNumber;
+        OnPropertyChanged(nameof(RowNumberText));
+    }
 
     partial void OnQuantityChanged(decimal value)
     {
@@ -496,12 +548,19 @@ public sealed partial class PurchasePaymentLineItem : ObservableObject
     public string Title { get; }
     public Guid? ResourceId { get; }
     public bool IsCheque => Kind == PurchasePaymentMethodKind.PayableCheque;
+    public string QuickFillText => $"پرداخت با {Title}";
+    public decimal AmountRials => SalesFormatting.TomansToRials(AmountTomans ?? 0m);
 
     [ObservableProperty] private bool isSelected;
-    [ObservableProperty] private decimal amountRials;
+    [ObservableProperty] private decimal? amountTomans;
     [ObservableProperty] private string? chequeNumber;
     [ObservableProperty] private DateTime? chequeDueDate = DateTime.Today.AddMonths(1);
 
     partial void OnIsSelectedChanged(bool value) => _changed();
-    partial void OnAmountRialsChanged(decimal value) => _changed();
+    partial void OnAmountTomansChanged(decimal? value)
+    {
+        if (value is > 0m && !IsSelected)
+            IsSelected = true;
+        _changed();
+    }
 }
