@@ -1,6 +1,6 @@
 # مشخصات یکپارچهٔ فیچر: `COM-02 — برش ثبت فاکتور خرید و مرجوعی فروش/خرید`
 
-> - **وضعیت طرح (`Spec Status`):** `DRAFT — AWAITING USER APPROVAL` *(پس از تأیید کاربر به `APPROVED — YYYY-MM-DD` تغییر یابد)*
+> - **وضعیت طرح (`Spec Status`):** `APPROVED — 2026-12-27` *(تخفیف و مالیات در خرید حذف شد)*
 > - **هسته(های) درگیر:** `Core.Commerce` (مرجع قوانین: [Core.Commerce.md](../../cores/Core.Commerce.md) — `COM-R09..R17`, `COM-D07..D14`)، `Core.Catalog`، `Core.Inventory`، `Core.Treasury`، `Core.Accounting`
 > - **ماژول سایدبار:** `operations` (عملیات)
 

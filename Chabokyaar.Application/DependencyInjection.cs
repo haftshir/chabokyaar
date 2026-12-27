@@ -62,6 +62,18 @@ public static class DependencyInjection
         services.AddTransient<ICommandHandler<QuickCreateCustomerCommand, SalesResult<SalesCustomerCardDto>>, QuickCreateCustomerCommandHandler>();
         services.AddTransient<ICommandHandler<SaveSalesDraftCommand, SalesResult<SalesDraftDto>>, SaveSalesDraftCommandHandler>();
         services.AddTransient<ICommandHandler<FinalizeSalesInvoiceCommand, SalesResult<FinalizedSaleDto>>, FinalizeSalesInvoiceCommandHandler>();
+        services.AddTransient<PurchaseTransactionOrchestrator>();
+        services.AddTransient<ReturnTransactionOrchestrator>();
+        services.AddTransient<IQueryHandler<GetPurchaseBootstrapQuery, PurchaseBootstrapDto>, GetPurchaseBootstrapQueryHandler>();
+        services.AddTransient<IQueryHandler<SearchPurchaseCatalogQuery, IReadOnlyList<PurchaseCatalogItemDto>>, SearchPurchaseCatalogQueryHandler>();
+        services.AddTransient<IQueryHandler<SearchPurchaseSuppliersQuery, IReadOnlyList<PurchaseSupplierCardDto>>, SearchPurchaseSuppliersQueryHandler>();
+        services.AddTransient<IQueryHandler<GetInvoiceForReturnQuery, SalesResult<ReturnInvoiceDetailDto>>, GetInvoiceForReturnQueryHandler>();
+        services.AddTransient<ICommandHandler<SavePurchaseDraftCommand, SalesResult<PurchaseDraftDto>>, SavePurchaseDraftCommandHandler>();
+        services.AddTransient<ICommandHandler<QuickCreateSupplierCommand, SalesResult<PurchaseSupplierCardDto>>, QuickCreateSupplierCommandHandler>();
+        services.AddTransient<ICommandHandler<QuickCreateCatalogItemForPurchaseCommand, SalesResult<PurchaseCatalogItemDto>>, QuickCreateCatalogItemForPurchaseCommandHandler>();
+        services.AddTransient<ICommandHandler<FinalizePurchaseInvoiceCommand, SalesResult<FinalizedPurchaseDto>>, FinalizePurchaseInvoiceCommandHandler>();
+        services.AddTransient<ICommandHandler<RecordPartialReturnCommand, SalesResult<InvoiceReturnResultDto>>, RecordPartialReturnCommandHandler>();
+        services.AddTransient<ICommandHandler<RecordFullReturnCommand, SalesResult<InvoiceReturnResultDto>>, RecordFullReturnCommandHandler>();
         services.AddTransient<ICommandHandler<SaveInitialStockCardCommand, InventoryResult<InitialStockDraftDto>>, InitialStockWorkflows>();
         services.AddTransient<ICommandHandler<RemoveInitialStockCardCommand, InitialStockDraftDto>, InitialStockWorkflows>();
         services.AddTransient<ICommandHandler<CommitInitialStockBatchCommand, InitialStockBatchResult>, InitialStockWorkflows>();
@@ -160,6 +172,9 @@ public static class DependencyInjection
         services.TryAddSingleton<IAiFormulaCatalogReader, InMemoryAiFormulaCatalogReader>();
         services.TryAddSingleton<ISalesDraftRepository, InMemorySalesDraftRepository>();
         services.TryAddSingleton<ICommerceAccountingPort, InMemoryCommerceAccountingPort>();
+        services.TryAddSingleton<IPurchaseSupplierRepository, InMemoryPurchaseSupplierRepository>();
+        services.TryAddSingleton<IPurchaseDraftRepository, InMemoryPurchaseDraftRepository>();
+        services.TryAddSingleton<ICommerceInvoiceStore, InMemoryCommerceInvoiceStore>();
         services.TryAddSingleton<IInitialStockDraftStore, InMemoryInitialStockDraftStore>();
         services.TryAddSingleton<CatalogInventoryReader>();
         services.TryAddSingleton<IInventoryCatalogReader>(provider => provider.GetRequiredService<CatalogInventoryReader>());

@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (40 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (44 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -15,6 +15,10 @@
 | `GetCatalogCategoriesQuery` | `(record properties)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
 | `GetStoreCatalogItemsQuery` | `(string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
 | `GetTransactionHistoryQuery` | `( PageRequest Page, DateOnly? From = null, DateOnly? To = null, InvoiceKind? Kind = null, PartyId? PersonId = null, InvoiceStatus? Status = null)` | `—` | `Modules/Commerce/Queries/GetTransactionHistoryQuery.cs` |
+| `GetPurchaseBootstrapQuery` | `()` | `—` | `Modules/Commerce/Queries/PurchaseAndReturnQueries.cs` |
+| `SearchPurchaseCatalogQuery` | `( CatalogItemKind CategoryKind, string? SearchText, string? BrandFilter = null)` | `—` | `Modules/Commerce/Queries/PurchaseAndReturnQueries.cs` |
+| `SearchPurchaseSuppliersQuery` | `( string? SearchText, int Limit = 25)` | `—` | `Modules/Commerce/Queries/PurchaseAndReturnQueries.cs` |
+| `GetInvoiceForReturnQuery` | `( Guid InvoiceId)` | `—` | `Modules/Commerce/Queries/PurchaseAndReturnQueries.cs` |
 | `GetSalesBootstrapQuery` | `()` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
 | `SearchSalesCatalogQuery` | `( SalesCatalogGroup Group, PageRequest Page, string? SearchTerm = null, string? Brand = null, string? FragranceFamily = null)` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
 | `GetSalesBottlesQuery` | `()` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
@@ -52,12 +56,18 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (39 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (45 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `SetCatalogItemActiveCommand` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
 | `SetGroupCatalogItemsActiveCommand` | `(ImmutableArray<CatalogItemActiveInputDto> Lines)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
+| `SavePurchaseDraftCommand` | `( Guid? DraftId, string InvoiceNumber, DateOnly InvoiceDate, Guid? SupplierPartyId, IReadOnlyList<PurchaseLineInputDto> Lines)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
+| `QuickCreateSupplierCommand` | `( string FullName, string PhoneNumber)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
+| `QuickCreateCatalogItemForPurchaseCommand` | `( CatalogItemKind CategoryKind, string Name, string BrandName, string? QualityGrade, decimal InitialQuantity, decimal UnitPurchasePriceRials, decimal? OptionalReplacementPriceRials, string? Barcode = null)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
+| `FinalizePurchaseInvoiceCommand` | `( string InvoiceNumber, DateOnly InvoiceDate, Guid SupplierPartyId, IReadOnlyList<PurchaseLineInputDto> Lines, IReadOnlyList<PurchasePaymentLineDto> Payments, bool AllowAdvancePrepayment = false)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
+| `RecordPartialReturnCommand` | `( Guid SourceInvoiceId, IReadOnlyList<ReturnLineInputDto> Lines, ReturnSettlementMode SettlementMode, decimal CashOrBankRefundedRials, Guid? RefundTreasuryResourceId = null)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
+| `RecordFullReturnCommand` | `( Guid SourceInvoiceId, IReadOnlyList<ReturnLineInputDto> Lines, ReturnSettlementMode SettlementMode, decimal CashOrBankRefundedRials, Guid? RefundTreasuryResourceId = null)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
 | `QuickCreateCustomerCommand` | `( string FullName, string? PhoneNumber = null)` | `—` | `Modules/Commerce/Commands/SalesCommands.cs` |
 | `SaveSalesDraftCommand` | `( Guid? DraftId, string InvoiceNumber, DateOnly InvoiceDate, Guid CustomerPartyId, IReadOnlyList<SalesInvoiceLineInputDto> Lines, Guid? TaxRateId = null, decimal? DiscountFixedRials = null, decimal? DiscountPercent = null)` | `—` | `Modules/Commerce/Commands/SalesCommands.cs` |
 | `FinalizeSalesInvoiceCommand` | `( Guid OperationId, string InvoiceNumber, DateOnly InvoiceDate, Guid CustomerPartyId, IReadOnlyList<SalesInvoiceLineInputDto> Lines, Guid TaxRateId, decimal? DiscountFixedRials, decimal? DiscountPercent, IReadOnlyList<SalesPaymentAllocationInputDto> Payments)` | `—` | `Modules/Commerce/Commands/SalesCommands.cs` |
@@ -98,7 +108,7 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (107 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (121 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -112,6 +122,20 @@
 | `CatalogCategoryDto` | `(Guid Id, string Name, Guid? ParentId)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `CatalogProfileInputDto` | `(long? ReferenceId, string Name, string Brand, string? Model = null)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `CatalogVariantInputDto` | `(Guid Id, string Title, Guid CategoryId, CatalogItemKind Kind, decimal? VolumeMl = null, PerfumeEdition? Edition = null, string? Quality = null, string? Scent = null, string? PackageType = null, string? FixativeType = null, string? Barcode = null)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
+| `PurchaseWarehouseOptionDto` | `( Guid WarehouseId, string Code, string Name, bool IsDefaultPurchase)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `PurchaseTreasuryAccountOptionDto` | `( Guid ResourceId, TreasuryResourceKind Kind, string Title, decimal BalanceRials, bool IsDefault)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `PurchaseBootstrapDto` | `( string SuggestedInvoiceNumber, DateOnly InvoiceDate, Guid? DefaultPurchaseWarehouseId, IReadOnlyList<PurchaseWarehouseOptionDto> Warehouses, IReadOnlyList<PurchaseTreasuryAccountOptionDto> TreasuryAccounts)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `PurchaseCatalogItemDto` | `( Guid CatalogItemId, string Title, string BrandName, CatalogItemKind CategoryKind, string UnitTitle, string? QualityGrade, decimal CurrentStockQuantity, decimal ReplacementPriceRials, bool IsActive)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `PurchaseSupplierCardDto` | `( Guid PartyId, string FullName, string? PhoneNumber, decimal PreviousDebtRials)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `PurchaseLineInputDto` | `( Guid CatalogItemId, string Title, string UnitTitle, string? QualityGrade, decimal Quantity, decimal UnitPurchasePriceRials, decimal? OptionalReplacementPriceRials, Guid? DestinationWarehouseId)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `PurchasePaymentLineDto` | `( PurchasePaymentMethodKind Kind, Guid? ResourceId, decimal AmountRials, string? ChequeNumber = null, DateOnly? ChequeDueDate = null)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `PurchaseDraftDto` | `( Guid DraftId, string InvoiceNumber, DateOnly InvoiceDate, Guid? SupplierPartyId, string? SupplierName, IReadOnlyList<PurchaseLineInputDto> Lines, DateTimeOffset SavedAt)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `PurchaseInvoiceSummaryDto` | `( decimal TotalPayableRials, decimal CashOrBankPaidRials, decimal PayableChequeRials, decimal CreditRemainingRials, decimal ExcessDebtPaymentRials, decimal NewSupplierDebtRials)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `FinalizedPurchaseDto` | `( Guid InvoiceId, string InvoiceNumber, string SupplierName, PurchaseInvoiceSummaryDto Summary, IReadOnlyList<Guid> InventoryMovementIds, IReadOnlyList<Guid> TreasuryEntryIds, Guid JournalEntryId, DateTimeOffset ConfirmedAt)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `ReturnSourceLineDto` | `( Guid SourceLineId, Guid CatalogItemId, string ItemTitle, string UnitTitle, decimal OriginalQuantity, decimal PreviouslyReturnedQuantity, decimal RemainingReturnableQuantity, decimal UnitPriceRials, decimal LineTotalRials, bool IsFragranceBlend)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `ReturnInvoiceDetailDto` | `( Guid InvoiceId, string InvoiceNumber, InvoiceKind Kind, InvoiceStatus Status, Guid PartyId, string PartyName, bool IsWalkIn, DateOnly InvoiceDate, decimal SubtotalRials, decimal DiscountAmountRials, decimal TaxAmountRials, decimal TotalPayableRials, bool HasUnclearedCheque, IReadOnlyList<ReturnSourceLineDto> Lines)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `ReturnLineInputDto` | `( Guid SourceLineId, decimal ReturnedQuantity, ReturnLineDisposition Disposition, bool IsFragranceBlend = false)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
+| `InvoiceReturnResultDto` | `( Guid ReturnDocumentId, Guid SourceInvoiceId, ReturnScope Scope, decimal TotalNetRefundRials, decimal CashOrBankRefundedRials, decimal BalanceAdjustmentRials, ReturnSettlementMode SettlementMode, IReadOnlyList<Guid> InventoryMovementIds, IReadOnlyList<Guid> TreasuryEntryIds, Guid JournalEntryId, DateTimeOffset ReturnedOn)` | `—` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
 | `SalesResult<T>` | `(T? Value, AppError? Error = null)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
 | `TaxRateOptionDto` | `(Guid Id, string Title, decimal Percentage, bool IsDefault)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
 | `SalesPaymentChannelDto` | `( SalesPaymentMethodKind Kind, string Title, Guid? DefaultResourceId, string? ResourceTitle, bool IsEnabled, string? DisabledReason)` | `—` | `Modules/Commerce/DTOs/SalesDtos.cs` |
@@ -212,10 +236,11 @@
 
 ---
 
-## ۴. شمارش‌ها (`Enums`) (12 مورد)
+## ۴. شمارش‌ها (`Enums`) (13 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
+| `PurchasePaymentMethodKind` | `Pos \| Cash \| CardToCard \| BankTransfer \| PayableCheque` | `enum` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
 | `SalesCatalogGroup` | `Essence \| Cologne \| StandardItem \| Bottle \| Fixative` | `enum` | `Modules/Commerce/DTOs/SalesDtos.cs` |
 | `SalesPaymentMethodKind` | `Pos \| Cash \| CardToCard \| Cheque \| Transfer` | `enum` | `Modules/Commerce/DTOs/SalesDtos.cs` |
 | `SalesLineKind` | `PerfumeSingle \| PerfumeCustomBlend \| Cologne \| StandardItem \| BottleAndSupply` | `enum` | `Modules/Commerce/DTOs/SalesDtos.cs` |
