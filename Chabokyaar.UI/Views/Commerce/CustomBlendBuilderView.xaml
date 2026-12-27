@@ -19,18 +19,6 @@
     <shell:ModalDrawerFormShell.Resources>
         <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
         <conv:StringToVisibilityConverter x:Key="NullToVis" />
-        <Style x:Key="SelectablePillButton" TargetType="Button" BasedOn="{StaticResource Button.Card}">
-            <Setter Property="Background" Value="{DynamicResource Surface}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource Border}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
-                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
-                    <Setter Property="BorderThickness" Value="2" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
     </shell:ModalDrawerFormShell.Resources>
 
     <shell:ModalDrawerFormShell.FormContent>
@@ -82,7 +70,7 @@
                                 <DataTemplate>
                                     <Button Command="{Binding DataContext.SelectBottleCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             CommandParameter="{Binding}"
-                                            Style="{StaticResource SelectablePillButton}"
+                                            Style="{DynamicResource Button.Card.Selectable}"
                                             Padding="10,6"
                                             Margin="0,0,6,0"
                                             ToolTip="{Binding DisplayLabel}">

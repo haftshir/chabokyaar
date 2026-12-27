@@ -17,15 +17,6 @@
                             Loaded="OnViewLoaded">
     <shell:ModalDrawerFormShell.Resources>
         <BooleanToVisibilityConverter x:Key="ShowWhenTrue" />
-        <Style x:Key="SelectableStandardCard" TargetType="Button" BasedOn="{StaticResource Button.Card}">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                    <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
-                    <Setter Property="BorderBrush" Value="{DynamicResource Accent}" />
-                    <Setter Property="BorderThickness" Value="2" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
     </shell:ModalDrawerFormShell.Resources>
 
     <shell:ModalDrawerFormShell.FormContent>
@@ -58,7 +49,7 @@
                         <DataTemplate>
                             <Button Command="{Binding DataContext.SelectItemCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                     CommandParameter="{Binding}"
-                                    Style="{StaticResource SelectableStandardCard}"
+                                    Style="{DynamicResource Button.Card.Selectable}"
                                     HorizontalContentAlignment="Stretch"
                                     Padding="12,10"
                                     Margin="0,0,0,8">

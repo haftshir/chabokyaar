@@ -94,7 +94,7 @@
                                     Padding="12,10"
                                     Margin="0,0,0,8">
                                 <DockPanel>
-                                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                         <comp:StatusBadge Text="رهگذر"
                                                           Visibility="{Binding IsWalkIn, Converter={StaticResource ShowWhenTrue}}"
                                                           Margin="0,0,8,0" />

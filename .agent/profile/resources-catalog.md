@@ -129,7 +129,7 @@
 
 ---
 
-## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (81 کلید در `Resources/Styles/`)
+## ۵. کاتالوگ استایل‌ها و انیمیشن‌ها (83 کلید در `Resources/Styles/`)
 
 | کلید (`x:Key`) | نوع / `TargetType` | ارث‌بری (`BasedOn`) | فایل منبع | قانون کاربرد شناختی |
 |---|---|---|---|---|
@@ -152,6 +152,7 @@
 | `Button.Subtle` | `Button` | `Button.Ghost` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
 | `ChabokUI.PagerButton` | `Button` | `Button.Secondary.Small` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
 | `Button.Card` | `Button` | `—` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
+| `Button.Card.Selectable` | `Button` | `Button.Card` | `Styles/Buttons.xaml` | استایل استاندارد سیستم طراحی |
 | `Card` | `Border` | `—` | `Styles/Cards.xaml` | کارت سطح اول محتوا روی `Bg` (`Surface` + `Border` + `Shadow.Sm`؛ کارت تودرتو ممنوع) |
 | `Card.Surface` | `Border` | `Card` | `Styles/Cards.xaml` | نام استاندارد یکپارچه برای کارت سطح اول |
 | `GlassPanel` | `Border` | `—` | `Styles/Cards.xaml` | پنل شیشه‌ای مخصوص اورلی‌ها (`Ctrl+K` و دیالوگ‌ها) |
@@ -208,6 +209,7 @@
 | `PersianNumber` | `conv:PersianNumberConverter` | `—` | `Styles/Numbers.xaml` | استایل استاندارد سیستم طراحی |
 | `Text.TabularNumber` | `TextBlock` | `—` | `Styles/Numbers.xaml` | ★ الزامی برای تمام اعداد مالی، مبالغ، درصدها و ستون‌های عددی (`Tabular` بدون لرزش) |
 | `ChabokUI.MetricValue` | `TextBlock` | `Text.TabularNumber` | `Styles/Numbers.xaml` | استایل استاندارد سیستم طراحی |
+| `ScrollBar.PageButton` | `RepeatButton` | `—` | `Styles/ScrollBars.xaml` | استایل استاندارد سیستم طراحی |
 | `ScrollBar.Thumb` | `Thumb` | `—` | `Styles/ScrollBars.xaml` | استایل استاندارد سیستم طراحی |
 | `PageScrollViewer` | `ScrollViewer` | `—` | `Styles/ScrollBars.xaml` | اسکرول‌ویوئر استاندارد صفحات محتوایی |
 | `Text.Body` | `TextBlock` | `—` | `Styles/Typography.xaml` | استایل استاندارد سیستم طراحی |
