@@ -85,10 +85,10 @@ public sealed partial class SalesInvoiceViewModel : PageViewModelBase, INavigati
     public bool IsCartStep => !IsSettlementStep;
     public bool HasLines => Lines.Count > 0;
     public bool IsCartEmpty => Lines.Count == 0;
-    public string StepSubtitle => IsSettlementStep ? "مرحلهٔ ۲ از ۲ — تسویه و پرداخت" : "مرحلهٔ ۱ از ۲ — انتخاب اقلام فاکتور";
-    public string DocumentStatusText => _draftId.HasValue ? "پیش‌نویس ذخیره‌شده" : "فاکتور جدید";
+    public string StepSubtitle => IsSettlementStep ? "مرحلهٔ ۲ از ۲ — تسویه و ثبت نهایی فاکتور" : "مرحلهٔ ۱ از ۲ — انتخاب اقلام و تنظیم سبد فاکتور";
+    public string DocumentStatusText => _draftId.HasValue ? "پیش‌نویس ذخیره‌شده" : "پیش‌نویس";
     public BadgeTone DocumentStatusTone => _draftId.HasValue ? BadgeTone.Info : BadgeTone.Neutral;
-    public string PrimaryActionText => IsSettlementStep ? "ثبت نهایی فاکتور" : "ادامه به تسویه";
+    public string PrimaryActionText => IsSettlementStep ? "ثبت نهایی و صدور فاکتور" : "ادامه به صفحه پرداخت ←";
     public IRelayCommand ActivePrimaryCommand => IsSettlementStep ? FinalizeSaleCommand : GoToSettlementCommand;
 
     public string CustomerDisplayName => SelectedCustomer?.FullName ?? "مشتری رهگذر";
@@ -137,8 +137,9 @@ public sealed partial class SalesInvoiceViewModel : PageViewModelBase, INavigati
             new("نسیه", SalesFormatting.RialsToTomans(CreditRials), "تومان")
         ]
         : [
-            new("تعداد اقلام", Lines.Count, "ردیف", ValueFormat: "N0"),
-            new("جمع کل سبد", SalesFormatting.RialsToTomans(SubtotalRials), "تومان")
+            new("تعداد اقلام", Lines.Count, "قلم", ValueFormat: "N0"),
+            new("جمع کل فاکتور", SalesFormatting.RialsToTomans(SubtotalRials), "تومان"),
+            new("قابل پرداخت", SalesFormatting.RialsToTomans(TotalPayableRials), "تومان")
         ];
 
     public bool HasUnsavedChanges => _isDirty;
@@ -231,6 +232,7 @@ public sealed partial class SalesInvoiceViewModel : PageViewModelBase, INavigati
         UpdateWalkInWarning();
         GoToSettlementCommand.NotifyCanExecuteChanged();
         FinalizeSaleCommand.NotifyCanExecuteChanged();
+        ClearCartCommand.NotifyCanExecuteChanged();
     }
 
     private void UpdateWalkInWarning()
@@ -549,8 +551,31 @@ public sealed partial class SalesInvoiceViewModel : PageViewModelBase, INavigati
         }
     }
 
+    private bool CanClearCart() => Lines.Count > 0 && !IsBusy;
+
+    [RelayCommand(CanExecute = nameof(CanClearCart))]
+    private void ClearCart()
+    {
+        if (Lines.Count == 0)
+            return;
+        Lines.Clear();
+        _isDirty = _draftId.HasValue;
+        ValidationBanner = null;
+        if (IsSettlementStep)
+            IsSettlementStep = false;
+        NotifyTotalsChanged();
+    }
+
     [RelayCommand]
-    private Task BackAsync() => _navigation?.GoBackAsync() ?? Task.CompletedTask;
+    private Task BackAsync()
+    {
+        if (IsSettlementStep)
+        {
+            BackToCart();
+            return Task.CompletedTask;
+        }
+        return _navigation?.GoBackAsync() ?? Task.CompletedTask;
+    }
 
     partial void LoadDesignData();
 }
