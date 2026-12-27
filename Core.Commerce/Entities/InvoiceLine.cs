@@ -13,7 +13,8 @@ public sealed record InvoiceLine
         string unitTitle,
         decimal quantity,
         Money unitPrice,
-        Money total)
+        Money total,
+        Money? optionalReplacementPrice = null)
     {
         Id = id;
         CatalogItemId = catalogItemId;
@@ -22,6 +23,7 @@ public sealed record InvoiceLine
         Quantity = quantity;
         UnitPrice = unitPrice;
         Total = total;
+        OptionalReplacementPrice = optionalReplacementPrice;
     }
 
     public Guid Id { get; }
@@ -31,9 +33,15 @@ public sealed record InvoiceLine
     public decimal Quantity { get; }
     public Money UnitPrice { get; }
     public Money Total { get; }
+    public Money? OptionalReplacementPrice { get; }
 
     internal static InvoiceLine Create(
-        CatalogItemId catalogItemId, string itemTitle, string unitTitle, decimal quantity, Money unitPrice)
+        CatalogItemId catalogItemId,
+        string itemTitle,
+        string unitTitle,
+        decimal quantity,
+        Money unitPrice,
+        Money? optionalReplacementPrice = null)
     {
         if (catalogItemId.Value == Guid.Empty ||
             string.IsNullOrWhiteSpace(itemTitle) || string.IsNullOrWhiteSpace(unitTitle))
@@ -45,8 +53,18 @@ public sealed record InvoiceLine
             throw new CommerceDomainException("مقدار ردیف فاکتور باید بیشتر از صفر باشد.");
 
         ValidatePrice(unitPrice);
+        if (optionalReplacementPrice is { } replacement)
+            ValidatePrice(replacement);
+
         return new InvoiceLine(
-            Guid.NewGuid(), catalogItemId, itemTitle.Trim(), unitTitle.Trim(), quantity, unitPrice, unitPrice * quantity);
+            Guid.NewGuid(),
+            catalogItemId,
+            itemTitle.Trim(),
+            unitTitle.Trim(),
+            quantity,
+            unitPrice,
+            unitPrice * quantity,
+            optionalReplacementPrice);
     }
 
     internal InvoiceLine WithUnitPrice(Money unitPrice)
@@ -62,7 +80,7 @@ public sealed record InvoiceLine
     }
 
     private InvoiceLine WithAmounts(Money unitPrice, Money total) =>
-        new(Id, CatalogItemId, ItemTitleSnapshot, UnitTitleSnapshot, Quantity, unitPrice, total);
+        new(Id, CatalogItemId, ItemTitleSnapshot, UnitTitleSnapshot, Quantity, unitPrice, total, OptionalReplacementPrice);
 
     private static void ValidatePrice(Money price)
     {

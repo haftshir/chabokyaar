@@ -11,6 +11,7 @@ public enum InvoiceStatus { Draft, Confirmed, Delivered, Cancelled, Returned }
 public sealed class Invoice : AggregateRoot<InvoiceId>
 {
     private List<InvoiceLine> _lines = [];
+    private readonly List<InvoiceAdjustmentId> _partialReturnIds = [];
 
     private Invoice(InvoiceKind kind, InvoiceParty party) : base(InvoiceId.New())
     {
@@ -29,9 +30,11 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
     public Money TaxAmount { get; private set; }
     public Money TotalPayable { get; private set; }
     public Money CreditAtConfirmation { get; private set; }
+    public PurchaseSettlement? PurchaseSettlement { get; private set; }
     public DateTimeOffset? ConfirmedOn { get; private set; }
     public DateTimeOffset? DeliveredOn { get; private set; }
     public InvoiceAdjustmentId? AdjustmentId { get; private set; }
+    public IReadOnlyList<InvoiceAdjustmentId> PartialReturnIds => _partialReturnIds.AsReadOnly();
 
     public static Invoice DraftSale(InvoiceParty buyer) => new(InvoiceKind.Sale, buyer);
 
@@ -48,6 +51,24 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
     {
         EnsureDraft();
         var line = InvoiceLine.Create(catalogItemId, itemTitle, unitTitle, quantity, unitPrice);
+        ApplyDraft([.. _lines, line], Discount, TaxRate);
+        return line;
+    }
+
+    public InvoiceLine AddPurchaseLine(
+        CatalogItemId catalogItemId,
+        string itemTitle,
+        string unitTitle,
+        decimal quantity,
+        Money unitPurchasePrice,
+        Money? optionalReplacementPrice = null)
+    {
+        if (Kind != InvoiceKind.Purchase)
+            throw new CommerceDomainException("افزودن ردیف خرید با قیمت جایگزینی فقط برای فاکتور خرید مجاز است.");
+
+        EnsureDraft();
+        var line = InvoiceLine.Create(
+            catalogItemId, itemTitle, unitTitle, quantity, unitPurchasePrice, optionalReplacementPrice);
         ApplyDraft([.. _lines, line], Discount, TaxRate);
         return line;
     }
@@ -97,6 +118,25 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
         Status = InvoiceStatus.Confirmed;
     }
 
+    public void ConfirmPurchase(DateTimeOffset confirmedOn, PurchaseSettlement settlement)
+    {
+        if (Kind != InvoiceKind.Purchase)
+            throw new CommerceDomainException("تسویهٔ خرید فقط برای فاکتور خرید قابل ثبت است.");
+
+        EnsureDraft();
+        ArgumentNullException.ThrowIfNull(settlement);
+        if (_lines.Count == 0)
+            throw new CommerceDomainException("فاکتور بدون ردیف قابل نهایی‌کردن نیست.");
+
+        if (settlement.TotalPayable != TotalPayable)
+            throw new CommerceDomainException("مبلغ قابل پرداخت در تسویه با جمع کل فاکتور خرید مطابقت ندارد.");
+
+        PurchaseSettlement = settlement;
+        CreditAtConfirmation = settlement.CreditRemaining;
+        ConfirmedOn = confirmedOn;
+        Status = InvoiceStatus.Confirmed;
+    }
+
     public void MarkDelivered(DateTimeOffset deliveredOn)
     {
         if (Status != InvoiceStatus.Confirmed || deliveredOn < ConfirmedOn)
@@ -126,6 +166,17 @@ public sealed class Invoice : AggregateRoot<InvoiceId>
             throw new CommerceDomainException("مرجوعی کامل فقط برای فاکتور تحویل‌شده قابل ثبت است.");
 
         RecordAdjustment(returnDocumentId, InvoiceStatus.Returned);
+    }
+
+    public void RecordPartialReturn(InvoiceAdjustmentId returnDocumentId)
+    {
+        if (Status != InvoiceStatus.Delivered)
+            throw new CommerceDomainException("مرجوعی جزئی فقط برای فاکتور تحویل‌شده قابل ثبت است.");
+
+        if (returnDocumentId.Value == Guid.Empty || returnDocumentId.Value == Id.Value || _partialReturnIds.Contains(returnDocumentId))
+            throw new CommerceDomainException("شناسهٔ سند مرجوعی جزئی مستقل و غیرتکراری الزامی است.");
+
+        _partialReturnIds.Add(returnDocumentId);
     }
 
     private void RecordAdjustment(InvoiceAdjustmentId adjustmentId, InvoiceStatus status)

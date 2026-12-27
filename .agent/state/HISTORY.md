@@ -31,3 +31,4 @@
 - [2026-12-26] COM-02 Sales POS Stage 3A completed (atomic Commerce-Inventory-Treasury-Accounting orchestrator, 55 Application tests & 97 Core tests passing).
 
 - `2026-12-27`: پیاده‌سازی Stage 3B برش ثبت فاکتور فروش (`COM-02 Sales POS`: صفحهٔ `SalesInvoiceView` + ۶ مودال مستقل + DI در `CommerceModule`) با موفقیت `verify-chabok-ui.py` و بیلد `0 Error, 0 Warning`.
+- `2026-12-27`: تکمیل Stage 1 `Core.Commerce` برای خرید (`PurchaseSettlement`، `AddPurchaseLine`) و مرجوعی کامل/جزئی (`InvoiceReturn`) با ۵ تست جدید (مجموع ۱۰۲ تست موفق `Core.UnitTests`).

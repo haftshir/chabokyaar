@@ -7,10 +7,10 @@
 - **بیس‌لاین کدهای موجود در Solution (آماده و تست‌شده):**
   - `Core` + `Application` + `InMemory` + `UI` برای **`CAT-01`**، **`INV-01`** (شامل کاردکس، گزارش ارزش جایگزینی و هشدار کم‌موجودی Hub) و **`PLT-01`** (راه‌اندازی، ورود PIN و Onboarding چهارمرحله‌ای) پیاده‌سازی شده‌اند (`0 Error, 0 Warning`).
   - `Core.SharedKernel`، `Core.Treasury` (`TRS-D01..08` بسته) و `Core.Accounting` (`ACC-D01..09` بسته) در Stage 1 کامل‌اند و برش Onboarding آن‌ها در `Application` پیاده شده است.
-  - `Core.Commerce`: مدل فاکتور فروش و خرید، قواعد قیمت و موجودی عطر، و ارجاع طرف‌حساب مشترک پیاده شدند؛ ۹۷ تست Core پاس شد. `Core.AiFragrance` در ابتدای Thought Intake است.
+  - `Core.Commerce`: مدل فاکتور فروش و خرید (`PurchaseSettlement`، قیمت جایگزینی اختیاری)، مرجوعی کامل/جزئی (`InvoiceReturn`) و قواعد قیمت/موجودی عطر پیاده شدند؛ ۱۰۲ تست `Core.UnitTests` با `0 Error, 0 Warning` پاس شد. `Core.AiFragrance` در ابتدای Thought Intake است.
 
 ## ۲. گام بعدی
-- اجرای `dotnet run --project Chabokyaar.UI -- --demo` و بررسی صفحهٔ «ثبت فاکتور فروش» (`commerce/sales/new`) و ۶ مودال آن همراه با تاریخچه برای **UI Sign-Off**.
+- ۱) هم‌ترازی توپولوژی صفحات (**Stage 2**) برای **فرم خرید (`Purchase`)** (و در ادامه مرجوعی) در چت پیش از نوشتن `spec.md`؛ یا ۲) اجرای `dotnet run --project Chabokyaar.UI -- --demo` برای بازبینی و `UI Sign-Off` برش **فروش (`commerce/sales/new`)**.
 
 ## ۳. مراجع سریع
 - **آخرین کار تکمیل‌شده:** پیاده‌سازی کامل **Stage 3B** برش ثبت فاکتور فروش (`SalesInvoiceView` بر پایهٔ `DocumentWorkspaceShell` + ۶ مودال مستقل `ModalDrawerFormShell` + ثبت DI/Route در `CommerceModule`). ممیزی `verify-chabok-ui.py` (۱۳ فایل بدون خطا) و بیلد `Chabokyaar.UI` با `0 Error, 0 Warning` پاس شد.
