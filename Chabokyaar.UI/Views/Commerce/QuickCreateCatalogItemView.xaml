@@ -85,6 +85,37 @@
                 </comp:FormField.Field>
             </comp:FormField>
 
+            <Grid Margin="{DynamicResource Space.Stack}"
+                  Visibility="{Binding HasVolume, Converter={StaticResource ShowWhenTrue}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <comp:FormField Grid.Column="0" Label="حجم (میلی‌لیتر)" IsRequired="True">
+                    <comp:FormField.Field>
+                        <comp:NumericInputBox Value="{Binding VolumeMl, Mode=TwoWay}"
+                                              Unit="میل"
+                                              AllowFraction="True"
+                                              InputName="حجم کالا" />
+                    </comp:FormField.Field>
+                </comp:FormField>
+
+                <comp:FormField Grid.Column="2"
+                                Label="نوع ادکلن"
+                                IsRequired="True"
+                                Visibility="{Binding IsPerfume, Converter={StaticResource ShowWhenTrue}}">
+                    <comp:FormField.Field>
+                        <ComboBox ItemsSource="{Binding EditionOptions}"
+                                  SelectedItem="{Binding SelectedEdition, Mode=TwoWay}"
+                                  DisplayMemberPath="Title"
+                                  Style="{DynamicResource Input.Combo}"
+                                  AutomationProperties.Name="نوع ادکلن" />
+                    </comp:FormField.Field>
+                </comp:FormField>
+            </Grid>
+
             <Grid Margin="{DynamicResource Space.Stack}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

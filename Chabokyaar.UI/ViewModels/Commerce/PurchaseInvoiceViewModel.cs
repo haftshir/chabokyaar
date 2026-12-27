@@ -118,13 +118,8 @@ public sealed partial class PurchaseInvoiceViewModel : PageViewModelBase, INavig
     public bool HasUnsavedChanges => _isDirty;
     public string UnsavedChangesDescription => "تغییرات فاکتور خرید هنوز ذخیره نشده است.";
 
-    public async Task OnNavigatedToAsync(object? parameter)
-    {
-        if (_bootstrapped || _bootstrap is null)
-            return;
-
-        await LoadBootstrapAsync();
-    }
+    public Task OnNavigatedToAsync()
+        => _bootstrapped || _bootstrap is null ? Task.CompletedTask : LoadBootstrapAsync();
 
     public Task<bool> CanNavigateAwayAsync()
     {

@@ -23,7 +23,7 @@ public sealed partial class PurchaseLineEntryViewModel : ObservableObject
     [ObservableProperty] private bool showValidationErrors;
 
     public IReadOnlyList<PurchaseWarehouseOptionDto> Warehouses { get; }
-    public IReadOnlyList<string> QualityOptions { get; } = ["A++", "A+", "A", "B"];
+    public IReadOnlyList<string> QualityOptions { get; } = ["A++", "A+", "A", "B", "C"];
 
     public PurchaseLineEntryViewModel()
     {

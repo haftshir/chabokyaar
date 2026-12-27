@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Chabokyaar.UI.ViewModels.Commerce;
 
-public sealed partial class PartialTransactionReturnViewModel : PageViewModelBase, INavigationAware
+public sealed partial class PartialTransactionReturnViewModel : PageViewModelBase, INavigationAware<PartialTransactionReturnIntent>
 {
     private readonly IQueryHandler<GetInvoiceForReturnQuery, SalesResult<ReturnInvoiceDetailDto>>? _getInvoice;
     private readonly ICommandHandler<RecordPartialReturnCommand, SalesResult<InvoiceReturnResultDto>>? _recordReturn;
@@ -62,13 +62,10 @@ public sealed partial class PartialTransactionReturnViewModel : PageViewModelBas
     public string TotalPayableFormatted => $"{TotalPayableRials / 10m:N0} ت";
     public string EstimatedReturnFormatted => $"{EstimatedReturnRials / 10m:N0} ت";
 
-    public async Task OnNavigatedToAsync(object? parameter)
+    public async Task ApplyNavigationIntentAsync(PartialTransactionReturnIntent intent)
     {
-        if (parameter is PartialTransactionReturnIntent intent)
-        {
-            _sourceInvoiceId = intent.InvoiceId.Value;
-            await LoadInvoiceAsync();
-        }
+        _sourceInvoiceId = intent.InvoiceId.Value;
+        await LoadInvoiceAsync();
     }
 
     [RelayCommand]
@@ -161,7 +158,7 @@ public sealed partial class PartialTransactionReturnViewModel : PageViewModelBas
     }
 }
 
-public sealed partial class FullTransactionReturnViewModel : PageViewModelBase, INavigationAware
+public sealed partial class FullTransactionReturnViewModel : PageViewModelBase, INavigationAware<FullTransactionReturnIntent>
 {
     private readonly IQueryHandler<GetInvoiceForReturnQuery, SalesResult<ReturnInvoiceDetailDto>>? _getInvoice;
     private readonly ICommandHandler<RecordFullReturnCommand, SalesResult<InvoiceReturnResultDto>>? _recordReturn;
@@ -208,13 +205,10 @@ public sealed partial class FullTransactionReturnViewModel : PageViewModelBase, 
     public new bool IsEmpty => Lines.Count == 0;
     public string TotalPayableFormatted => $"{TotalPayableRials / 10m:N0} ت";
 
-    public async Task OnNavigatedToAsync(object? parameter)
+    public async Task ApplyNavigationIntentAsync(FullTransactionReturnIntent intent)
     {
-        if (parameter is FullTransactionReturnIntent intent)
-        {
-            _sourceInvoiceId = intent.InvoiceId.Value;
-            await LoadInvoiceAsync();
-        }
+        _sourceInvoiceId = intent.InvoiceId.Value;
+        await LoadInvoiceAsync();
     }
 
     [RelayCommand]

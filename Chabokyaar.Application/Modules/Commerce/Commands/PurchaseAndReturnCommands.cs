@@ -23,7 +23,9 @@ public sealed record QuickCreateCatalogItemForPurchaseCommand(
     decimal InitialQuantity,
     decimal UnitPurchasePriceRials,
     decimal? OptionalReplacementPriceRials,
-    string? Barcode = null);
+    string? Barcode = null,
+    decimal? VolumeMl = null,
+    PerfumeEdition? Edition = null);
 
 public sealed record FinalizePurchaseInvoiceCommand(
     string InvoiceNumber,

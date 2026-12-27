@@ -105,12 +105,15 @@ public sealed class QuickCreateCatalogItemForPurchaseCommandHandler(
                     case CatalogItemKind.Perfume:
                         var perfumeProfile = FragranceProfile.CreateManual(command.Name.Trim(), command.BrandName.Trim());
                         nextCat = nextCat with { Fragrances = nextCat.Fragrances.Add(perfumeProfile) };
-                        spec = CatalogItemSpecification.Perfume(perfumeProfile.Id, PerfumeEdition.Company, 100m);
+                        var perfumeEdition = command.Edition ?? PerfumeEdition.Company;
+                        var perfumeVolume = command.VolumeMl is > 0m ? command.VolumeMl.Value : 100m;
+                        spec = CatalogItemSpecification.Perfume(perfumeProfile.Id, perfumeEdition, perfumeVolume);
                         categoryId = DefaultCategoryId(1);
                         break;
 
                     case CatalogItemKind.Bottle:
-                        spec = CatalogItemSpecification.Bottle(50m);
+                        var bottleVolume = command.VolumeMl is > 0m ? command.VolumeMl.Value : 50m;
+                        spec = CatalogItemSpecification.Bottle(bottleVolume);
                         categoryId = DefaultCategoryId(4);
                         break;
 
@@ -123,9 +126,16 @@ public sealed class QuickCreateCatalogItemForPurchaseCommandHandler(
                 }
 
                 var replacementPrice = Money.FromRials(command.OptionalReplacementPriceRials ?? command.UnitPurchasePriceRials);
-                var title = command.CategoryKind == CatalogItemKind.Essence && !string.IsNullOrWhiteSpace(command.QualityGrade)
-                    ? $"{command.Name.Trim()} ({command.QualityGrade.Trim()})"
-                    : command.Name.Trim();
+                var title = command.CategoryKind switch
+                {
+                    CatalogItemKind.Essence when !string.IsNullOrWhiteSpace(command.QualityGrade) =>
+                        $"{command.Name.Trim()} ({command.QualityGrade.Trim()})",
+                    CatalogItemKind.Perfume when command.VolumeMl is > 0m =>
+                        $"{command.Name.Trim()} ({((command.Edition ?? PerfumeEdition.Company) == PerfumeEdition.Original ? "اورجینال" : "شرکتی")} {command.VolumeMl.Value:0.##} میل)",
+                    CatalogItemKind.Bottle when command.VolumeMl is > 0m =>
+                        $"{command.Name.Trim()} ({command.VolumeMl.Value:0.##} میل)",
+                    _ => command.Name.Trim()
+                };
 
                 var item = CatalogItemPolicy.Create(
                     title,

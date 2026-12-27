@@ -17,6 +17,8 @@ public sealed partial class QuickCreateCatalogItemViewModel : ObservableObject
     [ObservableProperty] private string name = "";
     [ObservableProperty] private string brandName = "";
     [ObservableProperty] private string? qualityGrade = "A++";
+    [ObservableProperty] private decimal? volumeMl;
+    [ObservableProperty] private PerfumeEditionOption selectedEdition;
     [ObservableProperty] private decimal? initialQuantity = 1m;
     [ObservableProperty] private decimal? unitPurchasePriceTomans;
     [ObservableProperty] private decimal? optionalReplacementPriceTomans;
@@ -26,11 +28,17 @@ public sealed partial class QuickCreateCatalogItemViewModel : ObservableObject
     [ObservableProperty] private bool isBusy;
 
     public IReadOnlyList<PurchaseWarehouseOptionDto> Warehouses { get; }
-    public IReadOnlyList<string> QualityOptions { get; } = ["A++", "A+", "A", "B"];
+    public IReadOnlyList<string> QualityOptions { get; } = ["A++", "A+", "A", "B", "C"];
+    public IReadOnlyList<PerfumeEditionOption> EditionOptions { get; } =
+    [
+        new(PerfumeEdition.Company, "شرکتی"),
+        new(PerfumeEdition.Original, "اورجینال")
+    ];
 
     public QuickCreateCatalogItemViewModel()
     {
         _kind = CatalogItemKind.Essence;
+        selectedEdition = EditionOptions[0];
         Warehouses = [new PurchaseWarehouseOptionDto(Guid.NewGuid(), "WH-PUR", "انبار مرکزی خرید", true)];
         LoadDesignData();
     }
@@ -47,12 +55,22 @@ public sealed partial class QuickCreateCatalogItemViewModel : ObservableObject
         Warehouses = warehouses;
         _create = create;
         _accept = accept;
+        selectedEdition = EditionOptions[0];
+        volumeMl = kind switch
+        {
+            CatalogItemKind.Perfume => 100m,
+            CatalogItemKind.Bottle => 50m,
+            _ => null
+        };
         selectedWarehouse = warehouses.FirstOrDefault(w => w.WarehouseId == defaultWarehouseId)
             ?? warehouses.FirstOrDefault(w => w.IsDefaultPurchase)
             ?? warehouses.FirstOrDefault();
     }
 
     public bool IsEssence => _kind == CatalogItemKind.Essence;
+    public bool IsPerfume => _kind == CatalogItemKind.Perfume;
+    public bool IsBottle => _kind == CatalogItemKind.Bottle;
+    public bool HasVolume => IsPerfume || IsBottle;
     public string CategoryTitle => _kind switch
     {
         CatalogItemKind.Essence => "عطر گرمی (واحد: گرم)",
@@ -74,6 +92,12 @@ public sealed partial class QuickCreateCatalogItemViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(BrandName))
         {
             ErrorText = "نام کالا و برند الزامی هستند.";
+            return;
+        }
+
+        if (HasVolume && VolumeMl is not > 0m)
+        {
+            ErrorText = "حجم (به میلی‌لیتر) باید بزرگ‌تر از صفر باشد.";
             return;
         }
 
@@ -102,7 +126,10 @@ public sealed partial class QuickCreateCatalogItemViewModel : ObservableObject
                 IsEssence ? QualityGrade : null,
                 InitialQuantity.Value,
                 unitRials,
-                replacementRials), CancellationToken.None);
+                replacementRials,
+                null,
+                HasVolume ? VolumeMl : null,
+                IsPerfume ? SelectedEdition.Edition : null), CancellationToken.None);
 
             if (!result.IsSuccess || result.Value is null)
             {
@@ -127,3 +154,5 @@ public sealed partial class QuickCreateCatalogItemViewModel : ObservableObject
         }
     }
 }
+
+public sealed record PerfumeEditionOption(PerfumeEdition Edition, string Title);
