@@ -269,7 +269,7 @@
                                     Padding="10,8"
                                     Margin="{DynamicResource Space.Stack}">
                                 <DockPanel>
-                                    <Button DockPanel.Dock="Left"
+                                    <Button DockPanel.Dock="Right"
                                             Content="تغییر کیفیت"
                                             Command="{Binding ChangeQualityCommand}"
                                             Style="{DynamicResource Button.Secondary.Small}"
