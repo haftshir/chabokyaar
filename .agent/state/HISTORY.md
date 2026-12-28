@@ -34,3 +34,5 @@
 - `2026-12-27`: تکمیل Stage 1 `Core.Commerce` برای خرید (`PurchaseSettlement`، `AddPurchaseLine`) و مرجوعی کامل/جزئی (`InvoiceReturn`) با ۵ تست جدید (مجموع ۱۰۲ تست موفق `Core.UnitTests`).
 
 - 2026-12-27 | COM-02 Purchase & Return | Stage 2 Approved + Stage 3A Complete (61/61 Application.UnitTests passing, 0 Warning, 223 contracts synced)
+
+- **2026-12-28:** تکمیل Stage 1 برای `Core.AiFragrance` (تبدیل Schema به Domain Entities/Value Objects با `decimal` و اتصال به `Core.SharedKernel`؛ ۱۰۸ تست `Core.UnitTests` با `0 Error, 0 Warning` پاس شد).
