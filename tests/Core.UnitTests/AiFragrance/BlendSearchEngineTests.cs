@@ -122,4 +122,28 @@ public sealed class BlendSearchEngineTests
         Assert.Equal(60m, top.FixativeGrams);
         Assert.DoesNotContain(top.Components, c => c.Perfume.Id == 4);
     }
+
+    [Fact]
+    public void Vectorizer_WithPersianNotesOnly_BootstrapsAccordsAndMapsMoods()
+    {
+        var persianPerfume = new PerfumeProfile(
+            id: 10,
+            name: "عطر چرم خنک",
+            slug: "cool-leather",
+            gender: Gender.Male,
+            notes:
+            [
+                new PerfumeNote(1, "ترنج", "ترنج", NoteTier.Top, 90),
+                new PerfumeNote(2, "فلفل صورتی", "فلفل-صورتی", NoteTier.Middle, 80),
+                new PerfumeNote(3, "چرم", "چرم", NoteTier.Base, 100)
+            ]);
+
+        var vec = Vectorizer.FromPerfume(persianPerfume, _mapper);
+
+        Assert.Contains(FragranceFamily.Citrus, vec.Families);
+        Assert.Contains(FragranceFamily.Spicy, vec.Families);
+        Assert.Contains(FragranceFamily.Leather, vec.Families);
+        Assert.Contains("چرمی", vec.AccordSlugs);
+        Assert.Contains("ترنج", vec.NoteSlugs);
+    }
 }

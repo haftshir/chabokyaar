@@ -28,6 +28,8 @@ public static class Vectorizer
             v.Notes[n.NoteId] = v.Notes.GetValueOrDefault(n.NoteId) + w;
             if (!string.IsNullOrWhiteSpace(n.NoteSlug))
                 v.NoteSlugs.Add(n.NoteSlug);
+            if (!string.IsNullOrWhiteSpace(n.NoteName))
+                v.NoteSlugs.Add(n.NoteName);
             totalWeight += w;
         }
         if (totalWeight > 0)
@@ -36,16 +38,22 @@ public static class Vectorizer
                 v.Notes[key] /= totalWeight;
         }
 
-        // 2) Accords
-        double totalAccord = p.Accords.Sum(a => a.Strength > 0 ? a.Strength : 1.0);
+        // 2) Accords (fallback to NoteToAccordBootstrap when explicit accords are missing)
+        var accords = p.Accords.Count > 0
+            ? p.Accords
+            : NoteToAccordBootstrap.InferAccordsFromNotes(p.Notes);
+
+        double totalAccord = accords.Sum(a => a.Strength > 0 ? a.Strength : 1.0);
         if (totalAccord > 0)
         {
-            foreach (var a in p.Accords)
+            foreach (var a in accords)
             {
                 double s = a.Strength > 0 ? a.Strength : 1.0;
                 v.Accords[a.AccordId] = v.Accords.GetValueOrDefault(a.AccordId) + (s / totalAccord);
                 if (!string.IsNullOrWhiteSpace(a.AccordSlug))
                     v.AccordSlugs.Add(a.AccordSlug);
+                if (!string.IsNullOrWhiteSpace(a.AccordName))
+                    v.AccordSlugs.Add(a.AccordName);
             }
         }
 
@@ -67,16 +75,16 @@ public static class Vectorizer
         });
 
         // 4) Mood, Families & Occasions
-        var mood = moodMapper.ComputeMood(p.Accords);
+        var mood = moodMapper.ComputeMood(accords);
         v.WarmthScore = mood.Warmth;
         v.SweetnessScore = mood.Sweetness;
         v.FreshnessScore = mood.Freshness;
 
-        foreach (var fam in moodMapper.InferFamilies(p.Accords))
+        foreach (var fam in moodMapper.InferFamilies(accords))
             v.Families.Add(fam);
 
         var affinities = moodMapper.ComputeOccasionAffinities(
-            p.Accords, mood, v.LongevityScore, v.SillageScore, v.DayScore, v.NightScore);
+            accords, mood, v.LongevityScore, v.SillageScore, v.DayScore, v.NightScore);
         foreach (var (occ, score) in affinities)
             v.OccasionAffinities[occ] = score;
 
