@@ -32,7 +32,7 @@ public sealed partial class AtelierDashboardViewModel : PageViewModelBase, INavi
     {
         _query = query;
         _navigation = navigation;
-        TrackSubscription(events.SubscribeDisposable<CustomerFormulasChanged>(_ => { _ = RefreshAsync(); }));
+        TrackSubscription(events.SubscribeDisposable<CustomerFormulasChanged>(evt => { _ = RefreshAsync(); }));
     }
 
     public Task OnNavigatedToAsync() => RefreshAsync();
