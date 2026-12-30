@@ -5,7 +5,6 @@ Inventory/InitialStockCardWindow.xaml
 Inventory/InventoryAlertsView.xaml
 Inventory/InventoryOverviewView.xaml
 Inventory/ReferenceSelectorWindow.xaml
-Inventory/ReplacementReportView.xaml
 Inventory/StockEntryView.xaml
 Inventory/StockLedgerView.xaml
 Inventory/StockOperationWindow.xaml

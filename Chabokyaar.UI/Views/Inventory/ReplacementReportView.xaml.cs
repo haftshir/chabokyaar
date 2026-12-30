@@ -1,9 +1,6 @@
-using System.Windows;
-using System.Windows.Controls;
-using Chabokyaar.UI.ViewModels.Inventory;
+using Chabokyaar.UI.Views.Shells;
 namespace Chabokyaar.UI.Views.Inventory;
-public partial class ReplacementReportView : UserControl
+public partial class ReplacementReportView : DashboardPageShell
 {
     public ReplacementReportView() => InitializeComponent();
-    private async void OnLoaded(object sender, RoutedEventArgs e) { if (DataContext is InventoryInsightViewModel vm) await vm.ReloadAsync(); }
 }

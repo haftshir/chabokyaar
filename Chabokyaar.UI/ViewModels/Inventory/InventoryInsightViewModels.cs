@@ -160,26 +160,6 @@ public partial class TransferReversalViewModel : PageViewModelBase, IDirtyState
         Committed = true; Completed?.Invoke();
     }, "ثبت سند انجام نشد.", "دوباره تلاش کنید.");
 }
-public partial class ReplacementReportViewModel : InventoryInsightViewModel
-{
-    [ObservableProperty] private string types = "—";
-    [ObservableProperty] private string value = "—";
-    [ObservableProperty] private string counted = "—";
-    [ObservableProperty] private string weighed = "—";
-    [ObservableProperty] private string missing = "";
-    public ReplacementReportViewModel() { }
-    public ReplacementReportViewModel(InitialStockSession session, INavigationService navigation) : base(session, navigation) { }
-    protected override async Task LoadAsync(CancellationToken token)
-    {
-        var report = Require(await Session!.Query<GetReplacementReportQuery, InventoryResult<ReplacementReportDto>>(new(WarehouseId), token));
-        token.ThrowIfCancellationRequested();
-        Types = Number(report.ProductTypes); Value = Number(report.PricedValueTomans);
-        Counted = Number(report.AmountsByUnit.GetValueOrDefault(StockUnit.Counted));
-        Weighed = Number(report.AmountsByUnit.GetValueOrDefault(StockUnit.Weighed));
-        Missing = $"{Number(report.UnpricedProducts.Count)} قلم فاقد قیمت جایگزینی در مبلغ کل لحاظ نشده‌اند.";
-        IsEmpty = report.ProductTypes == 0;
-    }
-}
 public partial class InventoryAlertsViewModel : InventoryInsightViewModel
 {
     [ObservableProperty] private string search = "";
