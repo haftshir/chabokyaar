@@ -1,7 +1,7 @@
+using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Modules.AiFragrance.Commands;
 using Chabokyaar.Application.Modules.AiFragrance.DTOs;
 using Chabokyaar.Application.Modules.AiFragrance.Queries;
-using Chabokyaar.UI.Abstractions;
 using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;
@@ -12,7 +12,7 @@ namespace Chabokyaar.UI.ViewModels.AiFragrance;
 
 public sealed partial class PerfumeProfileDetailViewModel : PageViewModelBase, INavigationAware<PerfumeDetailIntent>
 {
-    private readonly IQueryHandler<GetPerfumeProfileDetailQuery, PerfumeProfileDetailDto>? _query;
+    private readonly IQueryHandler<GetPerfumeProfileDetailQuery, AiFragranceResult<PerfumeProfileDetailDto>>? _query;
     private readonly ICommandHandler<SaveCustomerFormulaCommand, AiFragranceResult<CustomerFormulaRowDto>>? _saveCommand;
     private readonly INavigationService? _navigation;
     private readonly IInteractionService? _interactions;
@@ -33,7 +33,7 @@ public sealed partial class PerfumeProfileDetailViewModel : PageViewModelBase, I
     }
 
     public PerfumeProfileDetailViewModel(
-        IQueryHandler<GetPerfumeProfileDetailQuery, PerfumeProfileDetailDto> query,
+        IQueryHandler<GetPerfumeProfileDetailQuery, AiFragranceResult<PerfumeProfileDetailDto>> query,
         ICommandHandler<SaveCustomerFormulaCommand, AiFragranceResult<CustomerFormulaRowDto>> saveCommand,
         INavigationService navigation,
         IInteractionService interactions,
@@ -68,7 +68,16 @@ public sealed partial class PerfumeProfileDetailViewModel : PageViewModelBase, I
                 return;
             }
 
-            var dto = await _query.HandleAsync(new GetPerfumeProfileDetailQuery(_perfumeId), ct);
+            var wrapped = await _query.HandleAsync(new GetPerfumeProfileDetailQuery(_perfumeId), ct);
+            if (!wrapped.IsSuccess || wrapped.Value is null)
+            {
+                Error = new PageError(
+                    "بارگذاری شناسنامه عطر انجام نشد.",
+                    wrapped.Error?.Message ?? "عطر یافت نشد.",
+                    wrapped.Error?.ActionHint ?? "به ویترین عطرها برگردید.");
+                return;
+            }
+            var dto = wrapped.Value;
             Detail = dto;
             TopNotesText = dto.Notes.TopNotesFa.Count > 0 ? string.Join("، ", dto.Notes.TopNotesFa) : "—";
             HeartNotesText = dto.Notes.HeartNotesFa.Count > 0 ? string.Join("، ", dto.Notes.HeartNotesFa) : "—";

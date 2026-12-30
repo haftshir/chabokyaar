@@ -1,9 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Modules.AiFragrance.Commands;
 using Chabokyaar.Application.Modules.AiFragrance.DTOs;
 using Chabokyaar.Application.Modules.AiFragrance.Queries;
-using Chabokyaar.UI.Abstractions;
 using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;
@@ -37,7 +37,7 @@ public sealed partial class WorkbenchLineItem : ObservableObject
 public sealed partial class BlendWorkbenchViewModel : PageViewModelBase, INavigationAware<WorkbenchBlendIntent>, IDirtyState
 {
     private readonly IQueryHandler<GetWorkbenchBootstrapQuery, WorkbenchBootstrapDto>? _bootstrapQuery;
-    private readonly IQueryHandler<AnalyzeManualBlendQuery, ManualBlendAnalysisDto>? _analyzeQuery;
+    private readonly IQueryHandler<AnalyzeManualBlendQuery, AiFragranceResult<ManualBlendAnalysisDto>>? _analyzeQuery;
     private readonly IQueryHandler<NormalizeWorkbenchSharesQuery, IReadOnlyList<int>>? _normalizeQuery;
     private readonly ICommandHandler<SaveCustomerFormulaCommand, AiFragranceResult<CustomerFormulaRowDto>>? _saveCommand;
     private readonly INavigationService? _navigation;
@@ -75,7 +75,7 @@ public sealed partial class BlendWorkbenchViewModel : PageViewModelBase, INaviga
 
     public BlendWorkbenchViewModel(
         IQueryHandler<GetWorkbenchBootstrapQuery, WorkbenchBootstrapDto> bootstrapQuery,
-        IQueryHandler<AnalyzeManualBlendQuery, ManualBlendAnalysisDto> analyzeQuery,
+        IQueryHandler<AnalyzeManualBlendQuery, AiFragranceResult<ManualBlendAnalysisDto>> analyzeQuery,
         IQueryHandler<NormalizeWorkbenchSharesQuery, IReadOnlyList<int>> normalizeQuery,
         ICommandHandler<SaveCustomerFormulaCommand, AiFragranceResult<CustomerFormulaRowDto>> saveCommand,
         INavigationService navigation,
@@ -295,7 +295,13 @@ public sealed partial class BlendWorkbenchViewModel : PageViewModelBase, INaviga
                 BottleGrams,
                 ConcentrationPercent);
 
-            var dto = await _analyzeQuery.HandleAsync(new AnalyzeManualBlendQuery(req), CancellationToken.None);
+            var wrapped = await _analyzeQuery.HandleAsync(new AnalyzeManualBlendQuery(req), CancellationToken.None);
+            if (!wrapped.IsSuccess || wrapped.Value is null)
+            {
+                BalanceWarningFa = wrapped.Error?.Message;
+                return;
+            }
+            var dto = wrapped.Value;
             Analysis = dto;
             IsBalanced = dto.IsBalanced;
             BalanceWarningFa = dto.BalanceWarningFa;

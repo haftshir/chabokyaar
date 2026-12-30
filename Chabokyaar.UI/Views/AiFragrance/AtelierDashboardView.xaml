@@ -13,7 +13,7 @@
                           EmptyActionText="شروع پیشنهاد هوشمند"
                           EmptyActionCommand="{Binding StartSmartProposalCommand}">
     <shell:DashboardPageShell.KpiCardsContent>
-        <UniformGrid Columns="3" Margin="{DynamicResource Space.Section}">
+        <UniformGrid Columns="3" MaxWidth="1160" HorizontalAlignment="Center" Margin="{DynamicResource Space.Section}">
             <comp:KpiStatCard Title="اسانس‌های آماده ترکیب"
                               Value="{Binding ReadyEssenceCount}"
                               Unit="اسانس"
@@ -32,7 +32,7 @@
     </shell:DashboardPageShell.KpiCardsContent>
 
     <shell:DashboardPageShell.QuickActionsContent>
-        <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="{DynamicResource Space.Section}">
+        <Border MaxWidth="1160" HorizontalAlignment="Center" Style="{DynamicResource Card.Surface}" Padding="24" Margin="{DynamicResource Space.Section}">
             <DockPanel LastChildFill="True">
                 <Button DockPanel.Dock="Left"
                         Style="{StaticResource Button.Secondary}"
@@ -52,7 +52,7 @@
     </shell:DashboardPageShell.QuickActionsContent>
 
     <shell:DashboardPageShell.MainWidgetsContent>
-        <UniformGrid Columns="2">
+        <UniformGrid Columns="2" MaxWidth="1160" HorizontalAlignment="Center">
             <Button Style="{StaticResource Button.QuickAction}"
                     Command="{Binding OpenShowcaseCommand}"
                     Margin="0,0,12,12"

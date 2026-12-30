@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Common;
 using Chabokyaar.Application.Modules.AiFragrance.Commands;
 using Chabokyaar.Application.Modules.AiFragrance.DTOs;
 using Chabokyaar.Application.Modules.AiFragrance.Queries;
-using Chabokyaar.UI.Abstractions;
 using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;
@@ -16,7 +16,7 @@ namespace Chabokyaar.UI.ViewModels.AiFragrance;
 public sealed partial class CustomerFormulasViewModel : PagedPageViewModelBase<CustomerFormulaRowDto, CustomerFormulasSummaryDto>
 {
     private readonly IQueryHandler<GetCustomerFormulasQuery, PagedResult<CustomerFormulaRowDto, CustomerFormulasSummaryDto>>? _query;
-    private readonly IQueryHandler<CalculateFormulaRefillPreviewQuery, FormulaRefillPreviewDto>? _refillPreviewQuery;
+    private readonly IQueryHandler<CalculateFormulaRefillPreviewQuery, AiFragranceResult<FormulaRefillPreviewDto>>? _refillPreviewQuery;
     private readonly ICommandHandler<RecordFormulaRefillCommand, AiFragranceResult<CustomerFormulaRowDto>>? _refillCommand;
     private readonly INavigationService? _navigation;
     private readonly IInteractionService? _interactions;
@@ -34,7 +34,7 @@ public sealed partial class CustomerFormulasViewModel : PagedPageViewModelBase<C
 
     public CustomerFormulasViewModel(
         IQueryHandler<GetCustomerFormulasQuery, PagedResult<CustomerFormulaRowDto, CustomerFormulasSummaryDto>> query,
-        IQueryHandler<CalculateFormulaRefillPreviewQuery, FormulaRefillPreviewDto> refillPreviewQuery,
+        IQueryHandler<CalculateFormulaRefillPreviewQuery, AiFragranceResult<FormulaRefillPreviewDto>> refillPreviewQuery,
         ICommandHandler<RecordFormulaRefillCommand, AiFragranceResult<CustomerFormulaRowDto>> refillCommand,
         INavigationService navigation,
         IInteractionService interactions,

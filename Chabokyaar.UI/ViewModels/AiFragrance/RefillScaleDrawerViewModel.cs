@@ -1,8 +1,8 @@
 using System.Collections.ObjectModel;
+using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Modules.AiFragrance.Commands;
 using Chabokyaar.Application.Modules.AiFragrance.DTOs;
 using Chabokyaar.Application.Modules.AiFragrance.Queries;
-using Chabokyaar.UI.Abstractions;
 using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;
@@ -17,7 +17,7 @@ public sealed record RefillDrawerOutcome(CustomerFormulaRowDto? RefilledFormula,
 public sealed partial class RefillScaleDrawerViewModel : ObservableObject
 {
     private readonly CustomerFormulaRowDto _formula;
-    private readonly IQueryHandler<CalculateFormulaRefillPreviewQuery, FormulaRefillPreviewDto>? _previewQuery;
+    private readonly IQueryHandler<CalculateFormulaRefillPreviewQuery, AiFragranceResult<FormulaRefillPreviewDto>>? _previewQuery;
     private readonly ICommandHandler<RecordFormulaRefillCommand, AiFragranceResult<CustomerFormulaRowDto>>? _refillCommand;
     private readonly IConfirmationService? _confirm;
     private readonly Action<RefillDrawerOutcome>? _complete;
@@ -43,7 +43,7 @@ public sealed partial class RefillScaleDrawerViewModel : ObservableObject
 
     public RefillScaleDrawerViewModel(
         CustomerFormulaRowDto formula,
-        IQueryHandler<CalculateFormulaRefillPreviewQuery, FormulaRefillPreviewDto> previewQuery,
+        IQueryHandler<CalculateFormulaRefillPreviewQuery, AiFragranceResult<FormulaRefillPreviewDto>> previewQuery,
         ICommandHandler<RecordFormulaRefillCommand, AiFragranceResult<CustomerFormulaRowDto>> refillCommand,
         IConfirmationService confirm,
         Action<RefillDrawerOutcome> complete)
@@ -118,9 +118,18 @@ public sealed partial class RefillScaleDrawerViewModel : ObservableObject
         Error = null;
         try
         {
-            Preview = await _previewQuery.HandleAsync(
+            var result = await _previewQuery.HandleAsync(
                 new CalculateFormulaRefillPreviewQuery(_formula.FormulaId, BottleGrams, ConcentrationPercent),
                 CancellationToken.None);
+            if (!result.IsSuccess || result.Value is null)
+            {
+                Error = new PageError(
+                    "محاسبه پیش‌نمایش شارژ انجام نشد.",
+                    result.Error?.Message ?? "خطای نامشخص.",
+                    result.Error?.ActionHint ?? "حجم و غلظت را بررسی کنید.");
+                return;
+            }
+            Preview = result.Value;
         }
         catch (Exception ex)
         {

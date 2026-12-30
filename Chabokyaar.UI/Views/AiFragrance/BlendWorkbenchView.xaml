@@ -14,194 +14,216 @@
                               IsBusy="{Binding IsBusy}"
                               Error="{Binding Error}">
     <shell:DocumentWorkspaceShell.Resources>
-        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
         <conv:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
         <conv:PersianNumberConverter x:Key="PersianNumber" />
     </shell:DocumentWorkspaceShell.Resources>
 
-    <shell:DocumentWorkspaceShell.DocumentHeaderContent>
-        <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <comp:FormField Grid.Column="0" Label="حجم شیشه (گرم)" Margin="0,0,16,0">
-                    <comp:FormField.Field>
-                        <comp:NumericInputBox Value="{Binding BottleGrams, Mode=TwoWay}"
-                                              Unit="گرم"
-                                              AllowFraction="True"
-                                              InputName="حجم شیشه"
-                                              MinWidth="140" />
-                    </comp:FormField.Field>
-                </comp:FormField>
-
-                <comp:FormField Grid.Column="1" Label="غلظت اسانس">
-                    <comp:FormField.Field>
-                        <comp:MultiSelectChipGroup ItemsSource="{Binding ConcentrationChips}"
-                                                   SelectionMode="Single"
-                                                   SelectionChangedCommand="{Binding SelectConcentrationCommand}" />
-                    </comp:FormField.Field>
-                </comp:FormField>
-
-                <Button Grid.Column="2"
-                        Style="{StaticResource Button.Secondary}"
-                        Content="تراز خودکار ۱۰۰٪"
-                        Command="{Binding AutoBalanceCommand}"
-                        VerticalAlignment="Bottom" />
-            </Grid>
-        </Border>
-    </shell:DocumentWorkspaceShell.DocumentHeaderContent>
+    <shell:DocumentWorkspaceShell.SecondaryActionsContent>
+        <Button Style="{StaticResource Button.Secondary}"
+                Content="تراز خودکار روی ۱۰۰٪"
+                Command="{Binding AutoBalanceCommand}" />
+    </shell:DocumentWorkspaceShell.SecondaryActionsContent>
 
     <shell:DocumentWorkspaceShell.DocumentLinesContent>
-        <Grid>
+        <Grid MaxWidth="1160" HorizontalAlignment="Center">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="7*" />
-                <ColumnDefinition Width="16" />
+                <ColumnDefinition Width="24" />
                 <ColumnDefinition Width="5*" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0">
-                <Border Style="{DynamicResource Card.Surface}"
-                        Background="{DynamicResource WarnSoft}"
-                        BorderBrush="{DynamicResource Warn}"
-                        Padding="{DynamicResource Space.CardPadding.Sm}"
-                        Margin="{DynamicResource Space.Stack}"
-                        Visibility="{Binding IsBalanced, Converter={StaticResource InvBoolToVis}}">
-                    <DockPanel LastChildFill="True">
-                        <Button DockPanel.Dock="Left"
-                                Style="{StaticResource Button.Secondary.Small}"
-                                Content="اصلاح خودکار"
-                                Command="{Binding AutoBalanceCommand}" />
-                        <TextBlock Text="{Binding BalanceWarningFa}"
-                                   Style="{StaticResource Text.Body}"
-                                   Foreground="{DynamicResource Warn}"
-                                   FontWeight="{DynamicResource Font.Weight.SemiBold}"
-                                   VerticalAlignment="Center" />
+            <Border Grid.Column="0"
+                    Style="{DynamicResource Card.Surface}"
+                    BorderBrush="{DynamicResource Accent}"
+                    BorderThickness="1.5"
+                    Padding="28">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,20">
+                        <comp:NumericInputBox DockPanel.Dock="Left"
+                                              Value="{Binding BottleGrams, Mode=TwoWay}"
+                                              Unit="گرم"
+                                              AllowFraction="True"
+                                              InputName="حجم شیشه"
+                                              MinWidth="135" />
+                        <StackPanel>
+                            <TextBlock Text="نسبت اسانس‌ها روی ترازو" Style="{StaticResource Text.SectionTitle}" />
+                            <TextBlock Text="با جابه‌جایی هر اسلایدر، وزن دقیق گرم و شخصیت بویایی در لحظه تغییر می‌کند."
+                                       Style="{StaticResource Text.Caption}"
+                                       Foreground="{DynamicResource Text2}"
+                                       Margin="0,4,0,0" />
+                        </StackPanel>
                     </DockPanel>
-                </Border>
 
-                <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="{DynamicResource Space.Stack}">
-                    <StackPanel>
-                        <TextBlock Text="ترازو و نسبت اسانس‌ها" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
-                        <ItemsControl ItemsSource="{Binding Lines}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Background="{DynamicResource Surface2}"
-                                            BorderBrush="{DynamicResource Border}"
-                                            BorderThickness="1"
-                                            CornerRadius="{DynamicResource Radius.Sm}"
-                                            Padding="12,10"
-                                            Margin="0,0,0,8">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="220" />
-                                                <ColumnDefinition Width="90" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
+                    <Border Background="{DynamicResource WarnSoft}"
+                            BorderBrush="{DynamicResource Warn}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource Radius.Md}"
+                            Padding="16,12"
+                            Margin="0,0,0,16"
+                            Visibility="{Binding IsBalanced, Converter={StaticResource InvBoolToVis}}">
+                        <DockPanel LastChildFill="True">
+                            <Button DockPanel.Dock="Left"
+                                    Style="{StaticResource Button.Secondary.Small}"
+                                    Content="اصلاح خودکار"
+                                    Command="{Binding AutoBalanceCommand}" />
+                            <TextBlock Text="{Binding BalanceWarningFa}"
+                                       Style="{StaticResource Text.Body}"
+                                       Foreground="{DynamicResource Warn}"
+                                       FontWeight="{DynamicResource Font.Weight.SemiBold}"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
 
-                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding EssenceTitleFa}" Style="{StaticResource Text.Body}" FontWeight="{DynamicResource Font.Weight.SemiBold}" />
-                                                <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text3}">
-                                                    <Run Text="موجود: " />
+                    <ItemsControl ItemsSource="{Binding Lines}" Margin="0,0,0,16">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource Surface}"
+                                        BorderBrush="{DynamicResource Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource Radius.Md}"
+                                        Padding="20,16"
+                                        Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,12">
+                                            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <StackPanel Margin="0,0,14,0" HorizontalAlignment="Left">
+                                                    <TextBlock Style="{StaticResource Text.TabularNumber}"
+                                                               FontSize="{DynamicResource Font.Size.Xl}"
+                                                               FontWeight="{DynamicResource Font.Weight.ExtraBold}"
+                                                               Foreground="{DynamicResource Accent}">
+                                                        <Run Text="{Binding Grams, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                                        <Run Text=" گرم" FontSize="{DynamicResource Font.Size.Xs}" />
+                                                    </TextBlock>
+                                                    <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text3}">
+                                                        <Run Text="{Binding SharePercent, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                                        <Run Text="٪ سهم" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <Button Style="{StaticResource Button.Ghost}"
+                                                        Content="حذف"
+                                                        Foreground="{DynamicResource Danger}"
+                                                        Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding EssenceTitleFa}"
+                                                           Style="{StaticResource Text.Body}"
+                                                           FontWeight="{DynamicResource Font.Weight.Bold}" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text3}" Margin="0,2,0,0">
+                                                    <Run Text="موجود در فروشگاه: " />
                                                     <Run Text="{Binding AvailableGrams, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
                                                     <Run Text=" گرم" />
                                                 </TextBlock>
                                             </StackPanel>
+                                        </DockPanel>
 
-                                            <comp:StepSlider Grid.Column="1"
-                                                             Value="{Binding SharePercent, Mode=TwoWay}"
-                                                             Minimum="5"
-                                                             Maximum="100"
-                                                             Step="{Binding DataContext.ShareStepPercent, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
-                                                             Margin="8,0" />
-
-                                            <TextBlock Grid.Column="2"
-                                                       Style="{StaticResource Text.TabularNumber}"
-                                                       VerticalAlignment="Center"
-                                                       HorizontalAlignment="Left">
-                                                <Run Text="{Binding Grams, Converter={StaticResource PersianNumber}, Mode=OneWay}" FontWeight="SemiBold" />
-                                                <Run Text=" گرم" Foreground="{DynamicResource Text3}" />
-                                            </TextBlock>
-
-                                            <Button Grid.Column="3"
-                                                    Style="{StaticResource Button.Icon.Small}"
-                                                    Content="×"
-                                                    ToolTip="حذف اسانس"
-                                                    AutomationProperties.Name="حذف اسانس"
-                                                    Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
-                                                    CommandParameter="{Binding}" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-
-                        <TextBlock Text="افزودن اسانس از موجودی فروشگاه" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}" Margin="0,8,0,6" />
-                        <DockPanel LastChildFill="True">
-                            <Button DockPanel.Dock="Left"
-                                    Style="{StaticResource Button.Secondary}"
-                                    Content="+ افزودن"
-                                    Command="{Binding AddSelectedEssenceCommand}"
-                                    Margin="0,0,8,0" />
-                            <comp:LookupSelector ItemsSource="{Binding AvailableEssences}"
-                                                 SelectedItem="{Binding SelectedEssenceToAdd, Mode=TwoWay}"
-                                                 DisplayMemberPath="TitleFa"
-                                                 Placeholder="جستجوی اسانس فروشگاه..." />
-                        </DockPanel>
-                    </StackPanel>
-                </Border>
-            </StackPanel>
-
-            <Border Grid.Column="2" Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}">
-                <StackPanel>
-                    <TextBlock Text="شخصیت و حس زنده ترکیب" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
-
-                    <comp:SensoryProgressBar Label="توازن بویایی" Value="{Binding Analysis.HarmonyPercent}" Tone="Success" />
-                    <comp:SensoryProgressBar Label="گرما" Value="{Binding Analysis.Character.WarmthPercent}" Tone="Warning" />
-                    <comp:SensoryProgressBar Label="طراوت" Value="{Binding Analysis.Character.FreshnessPercent}" Tone="Info" />
-                    <comp:SensoryProgressBar Label="شیرینی" Value="{Binding Analysis.Character.SweetnessPercent}" Tone="Neutral" />
-
-                    <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}" Margin="0,10,0,12">
-                        <Run Text="{Binding Analysis.Character.LongevityLabelFa, Mode=OneWay}" />
-                        <Run Text="  |  " />
-                        <Run Text="{Binding Analysis.Character.SillageLabelFa, Mode=OneWay}" />
-                    </TextBlock>
-
-                    <TextBlock Text="رایحه‌هایی که مشتری حس می‌کند" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,8" />
-                    <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,4" TextWrapping="Wrap">
-                        <Run Text="بوی اول: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
-                        <Run Text="{Binding TopNotesText, Mode=OneWay}" />
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,4" TextWrapping="Wrap">
-                        <Run Text="قلب رایحه: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
-                        <Run Text="{Binding HeartNotesText, Mode=OneWay}" />
-                    </TextBlock>
-                    <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,12" TextWrapping="Wrap">
-                        <Run Text="رد بوی ماندگار: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
-                        <Run Text="{Binding BaseNotesText, Mode=OneWay}" />
-                    </TextBlock>
-
-                    <TextBlock Text="مناسب‌ترین موقعیت‌ها" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}" Margin="0,0,0,6" />
-                    <ItemsControl ItemsSource="{Binding Analysis.BestOccasions}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <WrapPanel Orientation="Horizontal" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Style="{StaticResource Badge.Mint}" Margin="0,0,6,6">
-                                    <TextBlock Text="{Binding TitleFa}" Style="{StaticResource Text.Badge}" Foreground="{DynamicResource MintText}" />
+                                        <comp:StepSlider Value="{Binding SharePercent, Mode=TwoWay}"
+                                                         Minimum="5"
+                                                         Maximum="100"
+                                                         Step="{Binding DataContext.ShareStepPercent, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}" />
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+
+                    <Border Height="1" Background="{DynamicResource Border}" Margin="0,0,0,16" />
+
+                    <comp:FormField Label="غلظت اسانس (فیکساتور و حلال)" Margin="0,0,0,16">
+                        <comp:FormField.Field>
+                            <comp:MultiSelectChipGroup ItemsSource="{Binding ConcentrationChips}"
+                                                       SelectionMode="Single"
+                                                       SelectionChangedCommand="{Binding SelectConcentrationCommand}" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+
+                    <TextBlock Text="افزودن اسانس جدید از موجودی فروشگاه"
+                               Style="{StaticResource Text.Caption}"
+                               Foreground="{DynamicResource Text2}"
+                               Margin="0,0,0,8" />
+                    <DockPanel LastChildFill="True">
+                        <Button DockPanel.Dock="Left"
+                                Style="{StaticResource Button.Secondary}"
+                                Content="+ افزودن"
+                                Command="{Binding AddSelectedEssenceCommand}"
+                                Margin="0,0,10,0" />
+                        <comp:LookupSelector ItemsSource="{Binding AvailableEssences}"
+                                             SelectedItem="{Binding SelectedEssenceToAdd, Mode=TwoWay}"
+                                             DisplayMemberPath="TitleFa"
+                                             Placeholder="جستجوی اسانس فروشگاه..." />
+                    </DockPanel>
                 </StackPanel>
             </Border>
+
+            <StackPanel Grid.Column="2">
+                <Border Style="{DynamicResource Card.Surface}" Padding="24" Margin="0,0,0,16">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,16">
+                            <StackPanel DockPanel.Dock="Left" HorizontalAlignment="Left">
+                                <TextBlock Style="{StaticResource Text.TabularNumber}"
+                                           FontSize="{DynamicResource Font.Size.Xxl}"
+                                           FontWeight="{DynamicResource Font.Weight.ExtraBold}"
+                                           Foreground="{DynamicResource Accent}">
+                                    <Run Text="{Binding Analysis.HarmonyPercent, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                    <Run Text="٪" />
+                                </TextBlock>
+                                <TextBlock Text="توازن بویایی" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="نتیجه نهایی ترکیب شما" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}" />
+                                <TextBlock Text="شخصیت و حس رایحه" Style="{StaticResource Text.SectionTitle}" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <comp:SensoryProgressBar Label="گرما" Value="{Binding Analysis.Character.WarmthPercent}" Tone="Warning" />
+                        <comp:SensoryProgressBar Label="طراوت" Value="{Binding Analysis.Character.FreshnessPercent}" Tone="Info" />
+                        <comp:SensoryProgressBar Label="شیرینی" Value="{Binding Analysis.Character.SweetnessPercent}" Tone="Success" />
+
+                        <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}" Margin="0,12,0,0">
+                            <Run Text="{Binding Analysis.Character.LongevityLabelFa, Mode=OneWay}" />
+                            <Run Text="  ·  " />
+                            <Run Text="{Binding Analysis.Character.SillageLabelFa, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{DynamicResource Card.Surface}" Padding="24">
+                    <StackPanel>
+                        <TextBlock Text="رایحه‌هایی که مشتری حس می‌کند" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />
+                        <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,8" TextWrapping="Wrap">
+                            <Run Text="بوی اول: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding TopNotesText, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,8" TextWrapping="Wrap">
+                            <Run Text="قلب رایحه: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding HeartNotesText, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,16" TextWrapping="Wrap">
+                            <Run Text="رد بوی ماندگار: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding BaseNotesText, Mode=OneWay}" />
+                        </TextBlock>
+
+                        <Border Height="1" Background="{DynamicResource Border}" Margin="0,0,0,12" />
+
+                        <TextBlock Text="مناسب‌ترین موقعیت‌ها" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}" Margin="0,0,0,8" />
+                        <ItemsControl ItemsSource="{Binding Analysis.BestOccasions}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Badge.Mint}" Margin="0,0,6,6">
+                                        <TextBlock Text="{Binding TitleFa}" Style="{StaticResource Text.Badge}" Foreground="{DynamicResource MintText}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </Grid>
     </shell:DocumentWorkspaceShell.DocumentLinesContent>
 

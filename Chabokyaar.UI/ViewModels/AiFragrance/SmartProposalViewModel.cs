@@ -1,8 +1,8 @@
 using System.Collections.ObjectModel;
+using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Modules.AiFragrance.Commands;
 using Chabokyaar.Application.Modules.AiFragrance.DTOs;
 using Chabokyaar.Application.Modules.AiFragrance.Queries;
-using Chabokyaar.UI.Abstractions;
 using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;
@@ -16,7 +16,7 @@ namespace Chabokyaar.UI.ViewModels.AiFragrance;
 public sealed partial class SmartProposalViewModel : PageViewModelBase, INavigationAware<ProposalWizardIntent>
 {
     private readonly IQueryHandler<GetSmartProposalBootstrapQuery, SmartProposalBootstrapDto>? _bootstrapQuery;
-    private readonly IQueryHandler<SearchSmartBlendsQuery, SmartBlendSearchResultDto>? _searchQuery;
+    private readonly IQueryHandler<SearchSmartBlendsQuery, AiFragranceResult<SmartBlendSearchResultDto>>? _searchQuery;
     private readonly ICommandHandler<SaveCustomerFormulaCommand, AiFragranceResult<CustomerFormulaRowDto>>? _saveCommand;
     private readonly INavigationService? _navigation;
     private readonly IInteractionService? _interactions;
@@ -30,6 +30,7 @@ public sealed partial class SmartProposalViewModel : PageViewModelBase, INavigat
     [ObservableProperty] private decimal bottleGrams = 30m;
     [ObservableProperty] private decimal concentrationPercent = 60m;
     [ObservableProperty] private string excludedAccordInput = string.Empty;
+    [ObservableProperty] private bool showExcludedAccordsPanel;
     [ObservableProperty] private BlendProposalCardDto? heroProposal;
     [ObservableProperty] private string? emptyResultReason;
     [ObservableProperty] private bool hasProposals;
@@ -53,7 +54,7 @@ public sealed partial class SmartProposalViewModel : PageViewModelBase, INavigat
 
     public SmartProposalViewModel(
         IQueryHandler<GetSmartProposalBootstrapQuery, SmartProposalBootstrapDto> bootstrapQuery,
-        IQueryHandler<SearchSmartBlendsQuery, SmartBlendSearchResultDto> searchQuery,
+        IQueryHandler<SearchSmartBlendsQuery, AiFragranceResult<SmartBlendSearchResultDto>> searchQuery,
         ICommandHandler<SaveCustomerFormulaCommand, AiFragranceResult<CustomerFormulaRowDto>> saveCommand,
         INavigationService navigation,
         IInteractionService interactions,
@@ -115,6 +116,9 @@ public sealed partial class SmartProposalViewModel : PageViewModelBase, INavigat
         },
         errorWhat: "بارگذاری فرم پیشنهاد هوشمند انجام نشد.",
         errorActionHint: "لطفاً دوباره تلاش کنید.");
+
+        if (!HasError)
+            await SearchProposalsAsync();
     }
 
     private void InitStaticChips(SmartProposalBootstrapDto dto)
@@ -225,6 +229,13 @@ public sealed partial class SmartProposalViewModel : PageViewModelBase, INavigat
     }
 
     [RelayCommand]
+    private void ToggleExcludedAccordsPanel() => ShowExcludedAccordsPanel = !ShowExcludedAccordsPanel;
+
+    [RelayCommand]
+    private Task OpenWorkbenchDirectAsync() =>
+        _navigation is null ? Task.CompletedTask : _navigation.NavigateToAsync("ai-fragrance/workbench");
+
+    [RelayCommand]
     private async Task SearchProposalsAsync()
     {
         if (_searchQuery is null)
@@ -261,7 +272,17 @@ public sealed partial class SmartProposalViewModel : PageViewModelBase, INavigat
                 BasePerfumeId: _basePerfumeId,
                 ProposalCount: 3);
 
-            var result = await _searchQuery.HandleAsync(new SearchSmartBlendsQuery(request), ct);
+            var wrapped = await _searchQuery.HandleAsync(new SearchSmartBlendsQuery(request), ct);
+            if (!wrapped.IsSuccess || wrapped.Value is null)
+            {
+                HeroProposal = null;
+                SecondaryProposals.Clear();
+                EmptyResultReason = wrapped.Error?.Message ?? "پیشنهادی یافت نشد.";
+                HasProposals = false;
+                return;
+            }
+
+            var result = wrapped.Value;
             HeroProposal = result.Proposals.FirstOrDefault();
             SecondaryProposals.Clear();
             foreach (var p in result.Proposals.Skip(1))

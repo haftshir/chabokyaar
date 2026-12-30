@@ -14,7 +14,7 @@
                           EmptyActionText="پیشنهاد هوشمند عطر"
                           EmptyActionCommand="{Binding OpenWizardCommand}">
     <shell:PagedDataPageShell.FilterBarContent>
-        <StackPanel>
+        <StackPanel MaxWidth="1160" HorizontalAlignment="Center">
             <comp:SearchFilterBar SearchText="{Binding SearchTerm, Mode=TwoWay}"
                                   SearchCommand="{Binding SearchCommand}"
                                   Placeholder="جستجوی نام عطر یا برند..."
@@ -51,7 +51,7 @@
     </shell:PagedDataPageShell.FilterBarContent>
 
     <shell:PagedDataPageShell.DataContent>
-        <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl ItemsSource="{Binding Items}" MaxWidth="1160" HorizontalAlignment="Center">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                     <UniformGrid Columns="3" />

@@ -1,8 +1,8 @@
 using System.Collections.ObjectModel;
+using Chabokyaar.Application.Abstractions;
 using Chabokyaar.Application.Common;
 using Chabokyaar.Application.Modules.AiFragrance.DTOs;
 using Chabokyaar.Application.Modules.AiFragrance.Queries;
-using Chabokyaar.UI.Abstractions;
 using Chabokyaar.UI.Helpers;
 using Chabokyaar.UI.Services;
 using Chabokyaar.UI.ViewModels.Base;

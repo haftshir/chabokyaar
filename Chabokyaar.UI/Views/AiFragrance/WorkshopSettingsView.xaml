@@ -22,7 +22,7 @@
     </shell:DocumentWorkspaceShell.SecondaryActionsContent>
 
     <shell:DocumentWorkspaceShell.DocumentLinesContent>
-        <StackPanel>
+        <StackPanel MaxWidth="1160" HorizontalAlignment="Center">
             <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="{DynamicResource Space.Stack}">
                 <StackPanel>
                     <TextBlock Text="۱. پیش‌فرض‌های ترازو و شیشه" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />

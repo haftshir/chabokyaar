@@ -19,11 +19,11 @@
     </shell:PagedDataPageShell.Resources>
 
     <shell:PagedDataPageShell.SummaryStripContent>
-        <comp:SummaryMetricStrip ItemsSource="{Binding Metrics}" />
+        <comp:SummaryMetricStrip ItemsSource="{Binding Metrics}" MaxWidth="1160" HorizontalAlignment="Center" />
     </shell:PagedDataPageShell.SummaryStripContent>
 
     <shell:PagedDataPageShell.FilterBarContent>
-        <DockPanel LastChildFill="True">
+        <DockPanel LastChildFill="True" MaxWidth="1160" HorizontalAlignment="Center">
             <comp:MultiSelectChipGroup DockPanel.Dock="Left"
                                        ItemsSource="{Binding StockFilterChips}"
                                        SelectionMode="Single"
@@ -36,7 +36,7 @@
     </shell:PagedDataPageShell.FilterBarContent>
 
     <shell:PagedDataPageShell.DataContent>
-        <Border Style="{DynamicResource GridHost}">
+        <Border Style="{DynamicResource GridHost}" MaxWidth="1160" HorizontalAlignment="Center">
             <DataGrid ItemsSource="{Binding Items}"
                       Style="{DynamicResource GridBase}"
                       AutoGenerateColumns="False"
