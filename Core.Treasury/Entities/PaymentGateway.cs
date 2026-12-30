@@ -26,4 +26,9 @@ public sealed class PaymentGateway : AggregateRoot<PaymentGatewayId>
 
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
+    public void ChangeBankAccount(BankAccountId bankAccountId)
+    {
+        if (bankAccountId.Value == Guid.Empty) throw new TreasuryDomainException("اتصال درگاه به حساب بانکی اجباری است.", "TREASURY_GATEWAY_BANK_REQUIRED");
+        BankAccountId = bankAccountId;
+    }
 }

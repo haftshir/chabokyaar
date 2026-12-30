@@ -78,19 +78,10 @@ public sealed class BankAccount : AggregateRoot<BankAccountId>
         DebitForOutgoingCheque(amount);
     }
 
-    public Expense RecordPaidExpense(Money amount, PartyId partyId, Guid? referenceDocumentId = null)
+    public Expense RecordPaidExpense(Money amount, string label, bool isWage = false, PartyId? partyId = null, Guid? referenceDocumentId = null)
     {
-        Pay(amount, partyId, referenceDocumentId);
-        return Expense.RecordPaid(amount, partyId, referenceDocumentId);
-    }
-
-    public Expense SettleCreditExpense(Expense expense)
-    {
-        if (expense.Status != Enums.ExpenseSettlementStatus.Credit)
-            throw new TreasuryDomainException("این هزینه قبلاً تسویه شده است.", "TREASURY_EXPENSE_ALREADY_SETTLED");
-        var amount = expense.OutstandingAmount;
-        Pay(amount, expense.PartyId, expense.ReferenceDocumentId);
-        expense.Settle(amount);
+        var expense = Expense.RecordPaid(amount, label, isWage, partyId, Id.Value, referenceDocumentId);
+        DebitForOutgoingCheque(amount);
         return expense;
     }
 
@@ -129,6 +120,7 @@ public sealed class BankAccount : AggregateRoot<BankAccountId>
 
     public void Credit(Money amount)
     {
+        EnsureActive();
         if (amount.Rials <= 0) throw new TreasuryDomainException("مبلغ واریز باید مثبت باشد.", "TREASURY_CREDIT_AMOUNT_INVALID");
         Balance += amount;
         HasOperationalHistory = true;

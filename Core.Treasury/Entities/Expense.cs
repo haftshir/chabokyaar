@@ -8,36 +8,34 @@ namespace Core.Treasury.Entities;
 public sealed class Expense
 {
     public Guid Id { get; }
-    public PartyId PartyId { get; }
+    public PartyId? PartyId { get; }
+    public string Label { get; }
+    public bool IsWage { get; }
+    public Guid SourceResourceId { get; }
     public Money Amount { get; }
     public Guid? ReferenceDocumentId { get; }
     public ExpenseSettlementStatus Status { get; private set; }
     public Money SettledAmount { get; private set; }
     public Money OutstandingAmount => Amount - SettledAmount;
 
-    private Expense(PartyId partyId, Money amount, ExpenseSettlementStatus status, Guid? referenceDocumentId)
+    private Expense(PartyId? partyId, Money amount, string label, bool isWage, Guid sourceResourceId, Guid? referenceDocumentId)
     {
-        if (partyId.Value == Guid.Empty) throw new TreasuryDomainException("طرف‌حساب هزینه اجباری است.", "TREASURY_EXPENSE_PARTY_REQUIRED");
+        if (isWage && (partyId is null || partyId.Value.Value == Guid.Empty)) throw new TreasuryDomainException("طرف‌حساب دستمزد اجباری است.", "TREASURY_EXPENSE_PARTY_REQUIRED");
+        if (partyId is not null && partyId.Value.Value == Guid.Empty) throw new TreasuryDomainException("طرف‌حساب هزینه نامعتبر است.", "TREASURY_EXPENSE_PARTY_REQUIRED");
+        if (string.IsNullOrWhiteSpace(label)) throw new TreasuryDomainException("برچسب هزینه اجباری است.", "TREASURY_EXPENSE_LABEL_REQUIRED");
         if (amount.Rials <= 0) throw new TreasuryDomainException("مبلغ هزینه باید مثبت باشد.", "TREASURY_EXPENSE_AMOUNT_INVALID");
+        if (sourceResourceId == Guid.Empty) throw new TreasuryDomainException("منبع پرداخت هزینه اجباری است.", "TREASURY_EXPENSE_SOURCE_REQUIRED");
         Id = Guid.NewGuid();
         PartyId = partyId;
         Amount = amount;
-        Status = status;
-        SettledAmount = status == ExpenseSettlementStatus.Settled ? amount : Money.Zero;
+        Label = label.Trim();
+        IsWage = isWage;
+        SourceResourceId = sourceResourceId;
+        Status = ExpenseSettlementStatus.Settled;
+        SettledAmount = amount;
         ReferenceDocumentId = referenceDocumentId;
     }
 
-    public static Expense RecordPaid(Money amount, PartyId partyId, Guid? referenceDocumentId = null) =>
-        new(partyId, amount, ExpenseSettlementStatus.Settled, referenceDocumentId);
-
-    public static Expense RecordCredit(Money amount, PartyId partyId, Guid? referenceDocumentId = null) =>
-        new(partyId, amount, ExpenseSettlementStatus.Credit, referenceDocumentId);
-
-    public void Settle(Money amount)
-    {
-        if (Status != ExpenseSettlementStatus.Credit) throw new TreasuryDomainException("این هزینه قبلاً تسویه شده است.", "TREASURY_EXPENSE_ALREADY_SETTLED");
-        if (amount.Rials <= 0 || amount.Rials != OutstandingAmount.Rials) throw new TreasuryDomainException("مبلغ تسویه باید برابر بدهی هزینه باشد.", "TREASURY_EXPENSE_SETTLEMENT_AMOUNT_INVALID");
-        SettledAmount += amount;
-        Status = ExpenseSettlementStatus.Settled;
-    }
+    internal static Expense RecordPaid(Money amount, string label, bool isWage, PartyId? partyId, Guid sourceResourceId, Guid? referenceDocumentId) =>
+        new(partyId, amount, label, isWage, sourceResourceId, referenceDocumentId);
 }

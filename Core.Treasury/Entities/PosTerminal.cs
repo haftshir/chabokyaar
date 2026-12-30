@@ -27,5 +27,10 @@ public sealed class PosTerminal : AggregateRoot<PosTerminalId>
 
     public void Deactivate() => IsActive = false;
     public void Activate() => IsActive = true;
+    public void ChangeBankAccount(BankAccountId bankAccountId)
+    {
+        if (bankAccountId.Value == Guid.Empty) throw new TreasuryDomainException("اتصال کارتخوان به حساب بانکی اجباری است.", "TREASURY_POS_BANK_REQUIRED");
+        BankAccountId = bankAccountId;
+    }
     public void SetDefault(bool value = true) => IsDefault = value;
 }

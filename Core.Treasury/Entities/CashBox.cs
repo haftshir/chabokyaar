@@ -66,19 +66,13 @@ public sealed class CashBox : AggregateRoot<CashBoxId>
         HasOperationalHistory = true;
     }
 
-    public Expense RecordPaidExpense(Money amount, PartyId partyId, Guid? referenceDocumentId = null)
+    public Expense RecordPaidExpense(Money amount, string label, bool isWage = false, PartyId? partyId = null, Guid? referenceDocumentId = null)
     {
-        Pay(amount, partyId, referenceDocumentId);
-        return Expense.RecordPaid(amount, partyId, referenceDocumentId);
-    }
-
-    public Expense SettleCreditExpense(Expense expense)
-    {
-        if (expense.Status != Enums.ExpenseSettlementStatus.Credit)
-            throw new TreasuryDomainException("این هزینه قبلاً تسویه شده است.", "TREASURY_EXPENSE_ALREADY_SETTLED");
-        var amount = expense.OutstandingAmount;
-        Pay(amount, expense.PartyId, expense.ReferenceDocumentId);
-        expense.Settle(amount);
+        var expense = Expense.RecordPaid(amount, label, isWage, partyId, Id.Value, referenceDocumentId);
+        EnsureActive();
+        if (Balance.Rials < amount.Rials) throw new TreasuryDomainException("موجودی صندوق کافی نیست.", "TREASURY_CASHBOX_INSUFFICIENT_FUNDS");
+        Balance -= amount;
+        HasOperationalHistory = true;
         return expense;
     }
 
