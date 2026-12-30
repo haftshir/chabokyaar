@@ -2,7 +2,7 @@
 > **قانون بودجه:** این فایل را همیشه **زیر ۳۵ خط** نگه دار (تاریخچه را فقط ۱ خط در `HISTORY.md` بنویس، نه اینجا!).
 
 ## ۱. موقعیت فعال فعلی
-- **فیچر و Stage فعال:** `AIF-01 / STAGE 3B — AWAITING USER UI REVIEW & SIGN-OFF`؛ سند مشخصات: `.agent/blueprint/features/AIF-01/spec.md` و دفترچهٔ هسته: `.agent/blueprint/cores/Core.AiFragrance.md` (برش معلق قبلی: `Commerce / COM-02` در `STAGE 3B`).
+- **دامنه و Stage فعال:** بازطراحی یکپارچهٔ «مالی و حسابداری» / `STAGE 0 — THOUGHT INTAKE`؛ دفترچه‌ها: `.agent/blueprint/cores/Core.Treasury.md` و `.agent/blueprint/cores/Core.Accounting.md`؛ `TRS-01` و `ACC-01` در انتظار تعیین دامنهٔ جدید.
 - **وضعیت سامانه:** ارتقا به **Precision Pipeline v2.1** انجام شد: هم‌ترازی صفحات در چت پیش از `spec.md`، نمایش اجباری جدول ۱به‌۱ (`RouteKey ⇄ ViewModel`) و موکاپ در چت برای Gate 2، و تفکیک اجرای Stage 3 به دو نوبت مجزا (**`3A: Application + InMemory + Tests`** سپس **`3B: Modular WPF UI`**) برای تضمین کیفیت کد و حذف فشرده‌سازی.
 - **بیس‌لاین کدهای موجود در Solution (آماده و تست‌شده):**
   - `Core` + `Application` + `InMemory` + `UI` برای **`CAT-01`**، **`INV-01`** (شامل کاردکس، گزارش ارزش جایگزینی و هشدار کم‌موجودی Hub) و **`PLT-01`** (راه‌اندازی، ورود PIN و Onboarding چهارمرحله‌ای) پیاده‌سازی شده‌اند (`0 Error, 0 Warning`).
@@ -10,8 +10,9 @@
   - `Core.AiFragrance` + `Application.Modules.AiFragrance`: مدل دامنه با دقت `decimal`، موتور جستجوی ژنتیک، ۱۶ هندلر CQRS، مخازن `Singleton InMemory` (۱۲ عطر مرجع، ۱۰ اسانس کارگاه، ۶ فرمول مشتری) و همگام‌سازی اتمیک با فروش ساخته شد؛ ۶۷ تست `Application.UnitTests` و ۱۰۸ تست `Core.UnitTests` با `0 Error, 0 Warning` پاس شد.
 
 ## ۲. گام بعدی
+- دریافت جزئیات صفحات و قواعد مالی، چک و فرمول سود و زیان؛ حل تصمیم‌های باز دو هسته پیش از Stage 1. تغییر Commerce به پس از تکمیل خزانه و حسابداری موکول است.
 - گزارش ارزش جایگزینی `INV-01`: مرحلهٔ `3B` با `DashboardPageShell` و کارت‌های انبار تکمیل شد؛ در انتظار بازبینی اجرایی و تأیید کاربر است.
-- ۱) بررسی و تست اجرایی **UI فیچر `AIF-01`** با `dotnet run --project Chabokyaar.UI -- --demo` برای ثبت **`UI Sign-Off`** یا بازگشت به `COM-02` در `Stage 3B`.
+- برش‌های معلق: بازبینی اجرایی `AIF-01` و ادامهٔ `COM-02` در `Stage 3B`.
 
 ## ۳. مراجع سریع
 - **آخرین کار تکمیل‌شده:** پیاده‌سازی کامل **Stage 3A** فیچر `AIF-01` (۱۲ کوئری + ۴ فرمان اتمیک + ۲۹ DTO تخت + مخازن `InMemory` غنی فارسی و پل همگام‌سازی فرمول با `Commerce`) با `67/67` تست موفق `Application.UnitTests` (`0 Error, 0 Warning`) و سینک ۲۷۴ قرارداد در `application-contracts.md`.
