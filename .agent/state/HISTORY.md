@@ -36,3 +36,4 @@
 - 2026-12-27 | COM-02 Purchase & Return | Stage 2 Approved + Stage 3A Complete (61/61 Application.UnitTests passing, 0 Warning, 223 contracts synced)
 
 - **2026-12-28:** تکمیل Stage 1 برای `Core.AiFragrance` (تبدیل Schema به Domain Entities/Value Objects با `decimal` و اتصال به `Core.SharedKernel`؛ ۱۰۸ تست `Core.UnitTests` با `0 Error, 0 Warning` پاس شد).
+- **2026-12-30:** تأیید Gate 2 (`Spec Approval`) برای `AIF-01` (آتلیهٔ رایحه — ۷ صفحهٔ مستقل + ۲ فرم `Modal/Drawer`) ثبت شد؛ پروژه در ابتدای `Stage 3A` متوقف و آمادهٔ شروع کدنویسی لایهٔ Application است.
