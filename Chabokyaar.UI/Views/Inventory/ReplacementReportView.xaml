@@ -39,8 +39,8 @@
                     </Border>
                     <Border Style="{DynamicResource Card.Surface}" Padding="16" Margin="4">
                         <StackPanel>
-                            <TextBlock Text="ارزش جایگزینی کل" TextWrapping="Wrap" />
-                            <TextBlock Text="{Binding Value}" Style="{StaticResource Text.TabularNumber}" Margin="0,8" />
+                            <TextBlock Text="ارزش جایگزینی کل" TextWrapping="Wrap"  />
+                            <TextBlock Text="{Binding Value}" Style="{StaticResource Text.TabularNumber}" Foreground="{DynamicResource Accent}" Margin="0,8" />
                             <TextBlock Text="تومان" Foreground="{DynamicResource Text3}" />
                         </StackPanel>
                     </Border>
@@ -83,28 +83,28 @@
                                         <StackPanel Margin="0,0,8,16">
                                             <TextBlock Text="تعداد کالاهای عددی" Foreground="{DynamicResource Text2}" />
                                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                <TextBlock Text="{Binding Counted}" Style="{StaticResource Text.TabularNumber}" />
+                                                <TextBlock Text="{Binding Counted}" Style="{StaticResource Text.TabularNumber}" Foreground="{DynamicResource Accent2}" />
                                                 <TextBlock Text=" عدد" Foreground="{DynamicResource Text3}" />
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Margin="8,0,0,16">
                                             <TextBlock Text="مقدار عطر گرمی" Foreground="{DynamicResource Text2}" />
                                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                <TextBlock Text="{Binding Essence}" Style="{StaticResource Text.TabularNumber}" />
+                                                <TextBlock Text="{Binding Essence}" Style="{StaticResource Text.TabularNumber}" Foreground="{DynamicResource Accent2}" />
                                                 <TextBlock Text=" میلی‌لیتر" Foreground="{DynamicResource Text3}" />
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Margin="0,0,8,0">
                                             <TextBlock Text="ارزش جایگزینی کل" Foreground="{DynamicResource Text2}" />
                                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                <TextBlock Text="{Binding Value}" Style="{StaticResource Text.TabularNumber}" />
+                                                <TextBlock Text="{Binding Value}" Style="{StaticResource Text.TabularNumber}" Foreground="{DynamicResource Accent2}" />
                                                 <TextBlock Text=" تومان" Foreground="{DynamicResource Text3}" />
                                             </StackPanel>
                                         </StackPanel>
                                         <StackPanel Grid.Row="1" Grid.Column="1" Margin="8,0,0,0">
                                             <TextBlock Text="ارزش فروش تخمینی با سود ۲۵٪" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" />
                                             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
-                                                <TextBlock Text="{Binding EstimatedSale}" Style="{StaticResource Text.TabularNumber}" />
+                                                <TextBlock Text="{Binding EstimatedSale}" Style="{StaticResource Text.TabularNumber}" Foreground="{DynamicResource Accent}" />
                                                 <TextBlock Text=" تومان" Foreground="{DynamicResource Text3}" />
                                             </StackPanel>
                                         </StackPanel>
