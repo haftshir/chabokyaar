@@ -1,0 +1,103 @@
+<UserControl x:Class="Chabokyaar.UI.Views.Components.RemovableTagInput"
+             x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft"
+             Focusable="False">
+    <StackPanel>
+        <Border Background="{DynamicResource Surface2}"
+                BorderBrush="{DynamicResource BorderStrong}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource Radius.Sm}"
+                Padding="8,6"
+                MinHeight="{DynamicResource Control.Height.Input}">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <ItemsControl ItemsSource="{Binding Tags, ElementName=Root}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource AccentSoft}"
+                                    BorderBrush="{DynamicResource Accent}"
+                                    BorderThickness="1"
+                                    CornerRadius="{DynamicResource Radius.Full}"
+                                    Padding="10,4"
+                                    Margin="0,2,6,2">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding DisplayText}"
+                                               Style="{StaticResource Text.Caption}"
+                                               Foreground="{DynamicResource Accent}"
+                                               FontWeight="{DynamicResource Font.Weight.SemiBold}"
+                                               VerticalAlignment="Center" />
+                                    <Button Content="×"
+                                            Tag="{Binding}"
+                                            Click="OnRemoveTagClick"
+                                            Style="{StaticResource Button.Ghost}"
+                                            Padding="4,0"
+                                            Margin="4,0,0,0"
+                                            MinHeight="20"
+                                            FontWeight="{DynamicResource Font.Weight.Bold}"
+                                            Foreground="{DynamicResource Accent}"
+                                            ToolTip="حذف تگ"
+                                            AutomationProperties.Name="{Binding DisplayText}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid MinWidth="160" VerticalAlignment="Center">
+                    <TextBox x:Name="InputBox"
+                             Text="{Binding InputText, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             Foreground="{DynamicResource Text}"
+                             FontSize="{DynamicResource Font.Size.Base}"
+                             VerticalContentAlignment="Center"
+                             Padding="4,2"
+                             PreviewKeyDown="OnInputPreviewKeyDown"
+                             AutomationProperties.Name="{Binding Placeholder, ElementName=Root}" />
+                    <TextBlock Text="{Binding Placeholder, ElementName=Root}"
+                               Foreground="{DynamicResource Text3}"
+                               VerticalAlignment="Center"
+                               Margin="6,0,0,0"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=InputBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </WrapPanel>
+        </Border>
+
+        <ItemsControl x:Name="SuggestionsList"
+                      ItemsSource="{Binding FilteredSuggestions, ElementName=Root}"
+                      Margin="0,6,0,0"
+                      Visibility="Collapsed">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Content="{Binding DisplayText}"
+                            Tag="{Binding}"
+                            Click="OnSuggestionClick"
+                            Style="{StaticResource Button.Secondary.Small}"
+                            Margin="0,0,6,6" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,108 @@
+<shell:PagedDataPageShell x:Class="Chabokyaar.UI.Views.AiFragrance.CustomerFormulasView"
+                          xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                          xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                          xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                          xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
+                          Title="دفترچه فرمول‌های مشتریان"
+                          Subtitle="سوابق فرمول‌های اختصاصی مشتریان و شارژ مجدد شیشه"
+                          PrimaryActionText="+ ساخت فرمول جدید"
+                          PrimaryActionIcon="{StaticResource Icon.Plus}"
+                          PrimaryActionCommand="{Binding CreateNewFormulaCommand}"
+                          ShowPagination="True"
+                          EmptyTitle="هنوز فرمولی ثبت نشده است"
+                          EmptyMessage="از میز ترازو یا پیشنهاد هوشمند اولین فرمول مشتری را ثبت کنید."
+                          EmptyActionText="ساخت فرمول جدید"
+                          EmptyActionCommand="{Binding CreateNewFormulaCommand}">
+    <shell:PagedDataPageShell.Resources>
+        <conv:PersianNumberConverter x:Key="PersianNumber" />
+    </shell:PagedDataPageShell.Resources>
+
+    <shell:PagedDataPageShell.SummaryStripContent>
+        <comp:SummaryMetricStrip ItemsSource="{Binding Metrics}" />
+    </shell:PagedDataPageShell.SummaryStripContent>
+
+    <shell:PagedDataPageShell.FilterBarContent>
+        <DockPanel LastChildFill="True">
+            <comp:MultiSelectChipGroup DockPanel.Dock="Left"
+                                       ItemsSource="{Binding StockFilterChips}"
+                                       SelectionMode="Single"
+                                       SelectionChangedCommand="{Binding SelectStockFilterCommand}"
+                                       Margin="0,0,12,0" />
+            <comp:SearchFilterBar SearchText="{Binding SearchTerm, Mode=TwoWay}"
+                                  SearchCommand="{Binding SearchCommand}"
+                                  Placeholder="جستجوی نام مشتری، موبایل یا عنوان فرمول..." />
+        </DockPanel>
+    </shell:PagedDataPageShell.FilterBarContent>
+
+    <shell:PagedDataPageShell.DataContent>
+        <Border Style="{DynamicResource GridHost}">
+            <DataGrid ItemsSource="{Binding Items}"
+                      Style="{DynamicResource GridBase}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTemplateColumn Header="مشتری و فرمول" Width="2*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,4">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Body}" FontWeight="{DynamicResource Font.Weight.SemiBold}" />
+                                    <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}">
+                                        <Run Text="{Binding CustomerDisplayName, Mode=OneWay}" />
+                                        <Run Text="  " />
+                                        <Run Text="{Binding CustomerPhone, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="ترکیب اسانس‌ها" Binding="{Binding PartsSummaryFa}" Width="2*" />
+
+                    <DataGridTemplateColumn Header="وضعیت موجودی" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Badge.Base}" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding StockStatusBadgeFa}" Style="{StaticResource Text.Badge}" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="مبلغ پایه (ریال)" Width="*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource Text.TabularNumber}" VerticalAlignment="Center">
+                                    <Run Text="{Binding EstimatedPriceRials, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                    <Run Text=" ریال" Foreground="{DynamicResource Text3}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="دفعات شارژ" Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Style="{StaticResource Text.TabularNumber}" VerticalAlignment="Center">
+                                    <Run Text="{Binding RefillCount, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                    <Run Text=" بار" Foreground="{DynamicResource Text3}" />
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTemplateColumn Header="عملیات" Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Button.Secondary.Small}"
+                                        Content="شارژ شیشه"
+                                        Command="{Binding DataContext.OpenRefillDrawerCommand, RelativeSource={RelativeSource AncestorType=shell:PagedDataPageShell}}"
+                                        CommandParameter="{Binding}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </shell:PagedDataPageShell.DataContent>
+</shell:PagedDataPageShell>

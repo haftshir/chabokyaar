@@ -1,0 +1,55 @@
+<UserControl x:Class="Chabokyaar.UI.Views.Components.StepSlider"
+             x:Name="Root"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft"
+             Focusable="False">
+    <Grid VerticalAlignment="Center">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+
+        <Button Grid.Column="0"
+                x:Name="DecrementButton"
+                Style="{StaticResource Button.Icon.Small}"
+                Content="−"
+                Click="OnDecrementClick"
+                ToolTip="کاهش مقدار"
+                AutomationProperties.Name="کاهش مقدار"
+                Margin="0,0,6,0" />
+
+        <Slider Grid.Column="1"
+                x:Name="InnerSlider"
+                Minimum="{Binding Minimum, ElementName=Root}"
+                Maximum="{Binding Maximum, ElementName=Root}"
+                TickFrequency="{Binding Step, ElementName=Root}"
+                SmallChange="{Binding Step, ElementName=Root}"
+                LargeChange="{Binding Step, ElementName=Root}"
+                IsSnapToTickEnabled="True"
+                VerticalAlignment="Center"
+                FlowDirection="LeftToRight"
+                ValueChanged="OnSliderValueChanged" />
+
+        <Button Grid.Column="2"
+                x:Name="IncrementButton"
+                Style="{StaticResource Button.Icon.Small}"
+                Content="+"
+                Click="OnIncrementClick"
+                ToolTip="افزایش مقدار"
+                AutomationProperties.Name="افزایش مقدار"
+                Margin="6,0,8,0" />
+
+        <TextBlock Grid.Column="3"
+                   x:Name="ReadoutText"
+                   Style="{StaticResource Text.TabularNumber}"
+                   FontSize="{DynamicResource Font.Size.Base}"
+                   FontWeight="{DynamicResource Font.Weight.SemiBold}"
+                   Foreground="{DynamicResource Text}"
+                   VerticalAlignment="Center"
+                   MinWidth="44"
+                   TextAlignment="Left" />
+    </Grid>
+</UserControl>

@@ -1,0 +1,283 @@
+<shell:DocumentWorkspaceShell x:Class="Chabokyaar.UI.Views.AiFragrance.SmartProposalView"
+                              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                              xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                              xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                              xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
+                              Title="پیشنهاد هوشمند عطر"
+                              Subtitle="تنظیم سلیقه مشتری و دریافت ۳ پیشنهاد آماده وزن‌کشی از موجودی کارگاه"
+                              PrimaryActionText="دریافت پیشنهاد"
+                              PrimaryActionIcon="{StaticResource Icon.Sparkles}"
+                              PrimaryActionCommand="{Binding SearchProposalsCommand}"
+                              IsBusy="{Binding IsBusy}"
+                              Error="{Binding Error}">
+    <shell:DocumentWorkspaceShell.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <conv:PersianNumberConverter x:Key="PersianNumber" />
+        <conv:StringToVisibilityConverter x:Key="HasText" />
+    </shell:DocumentWorkspaceShell.Resources>
+
+    <shell:DocumentWorkspaceShell.DocumentHeaderContent>
+        <StackPanel>
+            <Border Style="{DynamicResource Card.Surface}"
+                    Background="{DynamicResource InfoSoft}"
+                    BorderBrush="{DynamicResource Info}"
+                    Padding="{DynamicResource Space.CardPadding.Sm}"
+                    Margin="{DynamicResource Space.Stack}"
+                    Visibility="{Binding HasBasePerfume, Converter={StaticResource BoolToVis}}">
+                <DockPanel LastChildFill="True">
+                    <Button DockPanel.Dock="Left"
+                            Style="{StaticResource Button.Ghost}"
+                            Content="حذف مرجع"
+                            Command="{Binding ClearBasePerfumeCommand}" />
+                    <TextBlock Text="{Binding BasePerfumeBannerText}"
+                               Style="{StaticResource Text.Body}"
+                               Foreground="{DynamicResource Info}"
+                               FontWeight="{DynamicResource Font.Weight.SemiBold}"
+                               VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+
+            <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="{DynamicResource Space.Stack}">
+                <StackPanel>
+                    <TextBlock Text="۱. برای چه کسی و چه زمانی؟" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <comp:FormField Grid.Column="0" Label="مخاطب" Margin="0,0,12,0">
+                            <comp:FormField.Field>
+                                <comp:MultiSelectChipGroup ItemsSource="{Binding GenderChips}" SelectionMode="Single" />
+                            </comp:FormField.Field>
+                        </comp:FormField>
+
+                        <comp:FormField Grid.Column="1" Label="فصل" Margin="0,0,12,0">
+                            <comp:FormField.Field>
+                                <comp:MultiSelectChipGroup ItemsSource="{Binding SeasonChips}" SelectionMode="Single" />
+                            </comp:FormField.Field>
+                        </comp:FormField>
+
+                        <comp:FormField Grid.Column="2" Label="زمان استفاده">
+                            <comp:FormField.Field>
+                                <comp:MultiSelectChipGroup ItemsSource="{Binding DaypartChips}" SelectionMode="Single" />
+                            </comp:FormField.Field>
+                        </comp:FormField>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="{DynamicResource Space.Stack}">
+                <StackPanel>
+                    <TextBlock Text="۲. موقعیت و حال‌وهوای رایحه" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
+                    <comp:FormField Label="موقعیت‌های استفاده" Margin="{DynamicResource Space.Stack}">
+                        <comp:FormField.Field>
+                            <comp:MultiSelectChipGroup ItemsSource="{Binding OccasionChips}" SelectionMode="Multiple" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                    <comp:FormField Label="حال‌وهوا و خانواده بویایی">
+                        <comp:FormField.Field>
+                            <comp:MultiSelectChipGroup ItemsSource="{Binding MoodFamilyChips}" SelectionMode="Multiple" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}">
+                <StackPanel>
+                    <TextBlock Text="۳. شیشه، غلظت و خط قرمزهای بویایی" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
+                    <Grid Margin="{DynamicResource Space.Stack}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <comp:FormField Grid.Column="0" Label="حجم شیشه (گرم)" Margin="0,0,12,0">
+                            <comp:FormField.Field>
+                                <StackPanel>
+                                    <comp:MultiSelectChipGroup ItemsSource="{Binding BottlePresetChips}"
+                                                               SelectionMode="Single"
+                                                               SelectionChangedCommand="{Binding SelectBottlePresetCommand}" />
+                                    <comp:NumericInputBox Value="{Binding BottleGrams, Mode=TwoWay}"
+                                                          Unit="گرم"
+                                                          AllowFraction="True"
+                                                          InputName="حجم شیشه دلخواه"
+                                                          Margin="0,4,0,0" />
+                                </StackPanel>
+                            </comp:FormField.Field>
+                        </comp:FormField>
+
+                        <comp:FormField Grid.Column="1" Label="غلظت اسانس">
+                            <comp:FormField.Field>
+                                <comp:MultiSelectChipGroup ItemsSource="{Binding ConcentrationChips}"
+                                                           SelectionMode="Single"
+                                                           SelectionChangedCommand="{Binding SelectConcentrationCommand}" />
+                            </comp:FormField.Field>
+                        </comp:FormField>
+                    </Grid>
+
+                    <comp:FormField Label="خط قرمز بویایی (آکوردهای حذف‌شده)"
+                                    HintText="نام آکورد را بنویسید و Enter بزنید تا از پیشنهادها حذف شود.">
+                        <comp:FormField.Field>
+                            <comp:RemovableTagInput Tags="{Binding ExcludedAccordTags}"
+                                                    Suggestions="{Binding AccordSuggestions}"
+                                                    InputText="{Binding ExcludedAccordInput, Mode=TwoWay}"
+                                                    Placeholder="جستجوی آکورد و Enter (مثلاً وانیل)..."
+                                                    AddTagCommand="{Binding AddExcludedAccordCommand}"
+                                                    RemoveTagCommand="{Binding RemoveExcludedAccordCommand}" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </shell:DocumentWorkspaceShell.DocumentHeaderContent>
+
+    <shell:DocumentWorkspaceShell.DocumentLinesContent>
+        <StackPanel>
+            <Border Style="{DynamicResource Card.Surface}"
+                    Background="{DynamicResource WarnSoft}"
+                    BorderBrush="{DynamicResource Warn}"
+                    Padding="{DynamicResource Space.CardPadding}"
+                    Margin="{DynamicResource Space.Stack}"
+                    Visibility="{Binding EmptyResultReason, Converter={StaticResource HasText}}">
+                <TextBlock Text="{Binding EmptyResultReason}"
+                           Style="{StaticResource Text.Body}"
+                           Foreground="{DynamicResource Warn}"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <Border Style="{DynamicResource Card.Surface}"
+                    BorderBrush="{DynamicResource Accent}"
+                    BorderThickness="1.5"
+                    Padding="{DynamicResource Space.CardPadding}"
+                    Margin="{DynamicResource Space.Stack}"
+                    Visibility="{Binding HasProposals, Converter={StaticResource BoolToVis}}">
+                <StackPanel DataContext="{Binding HeroProposal}">
+                    <DockPanel Margin="0,0,0,8">
+                        <Border DockPanel.Dock="Left" Style="{StaticResource Badge.Mint}">
+                            <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource MintText}">
+                                <Run Text="هماهنگی " />
+                                <Run Text="{Binding HarmonyPercent, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                <Run Text="٪" />
+                            </TextBlock>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="★ بهترین پیشنهاد برای این سلیقه"
+                                       Style="{StaticResource Text.Caption}"
+                                       Foreground="{DynamicResource Accent}"
+                                       FontWeight="{DynamicResource Font.Weight.SemiBold}" />
+                            <TextBlock Text="{Binding TitleFa}" Style="{StaticResource Text.PageTitle}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}" Margin="0,0,0,10">
+                        <Run Text="{Binding TemperamentSummaryFa, Mode=OneWay}" />
+                        <Run Text="  ·  " />
+                        <Run Text="{Binding LongevityLabelFa, Mode=OneWay}" />
+                        <Run Text="  ·  " />
+                        <Run Text="{Binding SillageLabelFa, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <UniformGrid Columns="3" Margin="0,0,0,12">
+                        <comp:SensoryProgressBar Label="گرما" Value="{Binding Character.WarmthPercent}" Tone="Warning" Margin="0,0,12,0" />
+                        <comp:SensoryProgressBar Label="طراوت" Value="{Binding Character.FreshnessPercent}" Tone="Info" Margin="0,0,12,0" />
+                        <comp:SensoryProgressBar Label="شیرینی" Value="{Binding Character.SweetnessPercent}" Tone="Success" />
+                    </UniformGrid>
+
+                    <ItemsControl ItemsSource="{Binding Ingredients}" Margin="0,0,0,10">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource Surface2}"
+                                        BorderBrush="{DynamicResource Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="{DynamicResource Radius.Sm}"
+                                        Padding="10,6"
+                                        Margin="0,0,8,8">
+                                    <TextBlock Style="{StaticResource Text.TabularNumber}">
+                                        <Run Text="{Binding EssenceTitleFa, Mode=OneWay}" FontWeight="SemiBold" />
+                                        <Run Text=": " />
+                                        <Run Text="{Binding SharePercent, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                        <Run Text="٪ (" />
+                                        <Run Text="{Binding Grams, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                        <Run Text=" گرم)" />
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">
+                            <Button Style="{StaticResource Button.Secondary}"
+                                    Content="تغییر درصدها در میز ترازو"
+                                    Command="{Binding DataContext.SendProposalToWorkbenchCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
+                                    CommandParameter="{Binding}"
+                                    Margin="0,0,8,0" />
+                            <Button Style="{StaticResource Button.Secondary}"
+                                    Content="ثبت فرمول"
+                                    Command="{Binding DataContext.SaveProposalCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
+                                    CommandParameter="{Binding}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Text.TabularNumber}" VerticalAlignment="Center">
+                            <Run Text="فیکساتور: " Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding FixativeGrams, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                            <Run Text=" گرم  ·  مبلغ حدودی: " Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding EstimatedPriceRials, Converter={StaticResource PersianNumber}, Mode=OneWay}" FontWeight="Bold" />
+                            <Run Text=" ریال" Foreground="{DynamicResource Text3}" />
+                        </TextBlock>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding SecondaryProposals}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="0,0,8,8">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Border DockPanel.Dock="Left" Style="{StaticResource Badge.Base}">
+                                        <TextBlock Style="{StaticResource Text.Badge}">
+                                            <Run Text="هماهنگی " />
+                                            <Run Text="{Binding HarmonyPercent, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                            <Run Text="٪" />
+                                        </TextBlock>
+                                    </Border>
+                                    <TextBlock Text="{Binding TitleFa}" Style="{StaticResource Text.SectionTitle}" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding DistinctionBadgeFa}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Accent}" Margin="0,0,0,6" />
+                                <TextBlock Style="{StaticResource Text.TabularNumber}" Margin="0,0,0,10">
+                                    <Run Text="مبلغ حدودی: " Foreground="{DynamicResource Text2}" />
+                                    <Run Text="{Binding EstimatedPriceRials, Converter={StaticResource PersianNumber}, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <Run Text=" ریال" Foreground="{DynamicResource Text3}" />
+                                </TextBlock>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource Button.Secondary.Small}"
+                                            Content="تغییر درصدها"
+                                            Command="{Binding DataContext.SendProposalToWorkbenchCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
+                                            CommandParameter="{Binding}"
+                                            Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource Button.Secondary.Small}"
+                                            Content="ثبت فرمول"
+                                            Command="{Binding DataContext.SaveProposalCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </shell:DocumentWorkspaceShell.DocumentLinesContent>
+</shell:DocumentWorkspaceShell>

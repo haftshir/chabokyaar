@@ -1,0 +1,205 @@
+<shell:DocumentWorkspaceShell x:Class="Chabokyaar.UI.Views.AiFragrance.PerfumeProfileDetailView"
+                              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                              xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                              xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                              xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
+                              Title="شناسنامه عطر و ساخت مشابه"
+                              Subtitle="تحلیل هرم رایحه‌ها، موقعیت‌های مناسب و فرمول‌های آماده وزن‌کشی"
+                              ShowBackButton="True"
+                              BackCommand="{Binding BackCommand}"
+                              PrimaryActionText="ثبت فرمول مشابه اصلی"
+                              PrimaryActionIcon="{StaticResource Icon.CheckCircle}"
+                              PrimaryActionCommand="{Binding SavePrimarySimilarCommand}"
+                              IsBusy="{Binding IsBusy}"
+                              Error="{Binding Error}">
+    <shell:DocumentWorkspaceShell.Resources>
+        <conv:PersianNumberConverter x:Key="PersianNumber" />
+        <conv:StringToVisibilityConverter x:Key="HasText" />
+    </shell:DocumentWorkspaceShell.Resources>
+
+    <shell:DocumentWorkspaceShell.DocumentHeaderContent>
+        <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}">
+            <StackPanel DataContext="{Binding Detail}">
+                <DockPanel Margin="0,0,0,8">
+                    <Border DockPanel.Dock="Left" Style="{StaticResource Badge.Mint}">
+                        <TextBlock Text="{Binding StockStatusBadgeFa}" Style="{StaticResource Text.Badge}" Foreground="{DynamicResource MintText}" />
+                    </Border>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}">
+                            <Run Text="{Binding BrandName, Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding GenderTitleFa, Mode=OneWay}" />
+                            <Run Text=" · " />
+                            <Run Text="{Binding Year, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Text="{Binding NameFa}" Style="{StaticResource Text.PageTitle}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Text="{Binding ShortNarrativeFa}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                <DockPanel LastChildFill="False">
+                    <Border DockPanel.Dock="Right" Style="{StaticResource Badge.Base}" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding TemperamentTitleFa}" Style="{StaticResource Text.Badge}" />
+                    </Border>
+                    <Border DockPanel.Dock="Right" Style="{StaticResource Badge.Base}" Margin="0,0,8,0">
+                        <TextBlock Text="{Binding BestSeasonTitleFa}" Style="{StaticResource Text.Badge}" />
+                    </Border>
+                    <Border DockPanel.Dock="Right" Style="{StaticResource Badge.Base}" Margin="0,0,8,0">
+                        <TextBlock Style="{StaticResource Text.Badge}">
+                            <Run Text="ماندگاری: " />
+                            <Run Text="{Binding LongevityOutOfTen, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                            <Run Text="/۱۰" />
+                        </TextBlock>
+                    </Border>
+                    <Border DockPanel.Dock="Right" Style="{StaticResource Badge.Base}" Margin="0,0,8,0">
+                        <TextBlock Style="{StaticResource Text.Badge}">
+                            <Run Text="پخش بو: " />
+                            <Run Text="{Binding SillageOutOfTen, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                            <Run Text="/۱۰" />
+                        </TextBlock>
+                    </Border>
+                    <Button DockPanel.Dock="Left"
+                            Style="{StaticResource Button.Secondary.Small}"
+                            Content="تغییر سلیقه بر پایه همین عطر"
+                            Command="{Binding DataContext.OpenWizardFromPerfumeCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </shell:DocumentWorkspaceShell.DocumentHeaderContent>
+
+    <shell:DocumentWorkspaceShell.DocumentLinesContent>
+        <StackPanel>
+            <Grid Margin="{DynamicResource Space.Stack}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}">
+                    <StackPanel>
+                        <TextBlock Text="این عطر برای چه موقعیت‌هایی مناسب است؟" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
+                        <ItemsControl ItemsSource="{Binding Detail.TopOccasions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <comp:SensoryProgressBar Label="{Binding TitleFa}" Value="{Binding AffinityPercent}" Tone="Success" />
+                                        <TextBlock Text="{Binding ExplanationFa}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text3}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Border Background="{DynamicResource WarnSoft}"
+                                BorderBrush="{DynamicResource Warn}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource Radius.Sm}"
+                                Padding="10,8"
+                                Margin="0,6,0,0"
+                                Visibility="{Binding Detail.UnsuitableOccasionWarningFa, Converter={StaticResource HasText}}">
+                            <TextBlock Text="{Binding Detail.UnsuitableOccasionWarningFa}"
+                                       Style="{StaticResource Text.Caption}"
+                                       Foreground="{DynamicResource Warn}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}">
+                    <StackPanel>
+                        <TextBlock Text="هرم رایحه‌ها و حس کلی" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
+                        <TextBlock Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Accent}" Margin="0,0,0,8">
+                            <Run Text="خانواده: " />
+                            <Run Text="{Binding Detail.Notes.FamilyTitleFa, Mode=OneWay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,4" TextWrapping="Wrap">
+                            <Run Text="ابتدایی: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding TopNotesText, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,4" TextWrapping="Wrap">
+                            <Run Text="قلب: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding HeartNotesText, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Body}" Margin="0,0,0,12" TextWrapping="Wrap">
+                            <Run Text="پایه: " FontWeight="SemiBold" Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding BaseNotesText, Mode=OneWay}" />
+                        </TextBlock>
+
+                        <comp:SensoryProgressBar Label="گرما" Value="{Binding Detail.Character.WarmthPercent}" Tone="Warning" />
+                        <comp:SensoryProgressBar Label="طراوت" Value="{Binding Detail.Character.FreshnessPercent}" Tone="Info" />
+                        <comp:SensoryProgressBar Label="شیرینی" Value="{Binding Detail.Character.SweetnessPercent}" Tone="Neutral" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Text="فرمول‌های مشابه و هم‌خانواده آماده ساخت با موجودی فروشگاه"
+                       Style="{StaticResource Text.SectionTitle}"
+                       Margin="0,4,0,10" />
+
+            <ItemsControl ItemsSource="{Binding Detail.SimilarReadyFormulas}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="0,0,10,10">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <Border DockPanel.Dock="Left" Style="{StaticResource Badge.Mint}">
+                                        <TextBlock Style="{StaticResource Text.Badge}" Foreground="{DynamicResource MintText}">
+                                            <Run Text="هماهنگی " />
+                                            <Run Text="{Binding HarmonyPercent, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                            <Run Text="٪" />
+                                        </TextBlock>
+                                    </Border>
+                                    <TextBlock Text="{Binding TitleFa}" Style="{StaticResource Text.SectionTitle}" />
+                                </DockPanel>
+                                <TextBlock Text="{Binding DistinctionBadgeFa}" Style="{StaticResource Text.Caption}" Foreground="{DynamicResource Text2}" Margin="0,0,0,8" />
+
+                                <ItemsControl ItemsSource="{Binding Ingredients}" Margin="0,0,0,8">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Style="{StaticResource Text.TabularNumber}" Margin="0,0,0,2">
+                                                <Run Text="• " />
+                                                <Run Text="{Binding EssenceTitleFa, Mode=OneWay}" />
+                                                <Run Text=": " />
+                                                <Run Text="{Binding SharePercent, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                                <Run Text="٪ (" />
+                                                <Run Text="{Binding Grams, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                                <Run Text=" گرم)" />
+                                            </TextBlock>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Style="{StaticResource Text.TabularNumber}" Margin="0,0,0,10">
+                                    <Run Text="فیکساتور: " Foreground="{DynamicResource Text2}" />
+                                    <Run Text="{Binding FixativeGrams, Converter={StaticResource PersianNumber}, Mode=OneWay}" />
+                                    <Run Text=" گرم  ·  مبلغ: " Foreground="{DynamicResource Text2}" />
+                                    <Run Text="{Binding EstimatedPriceRials, Converter={StaticResource PersianNumber}, Mode=OneWay}" FontWeight="SemiBold" />
+                                    <Run Text=" ریال" Foreground="{DynamicResource Text3}" />
+                                </TextBlock>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource Button.Secondary.Small}"
+                                            Content="بردن به میز ترازو"
+                                            Command="{Binding DataContext.SendSimilarToWorkbenchCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
+                                            CommandParameter="{Binding}"
+                                            Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource Button.Secondary.Small}"
+                                            Content="ثبت فرمول"
+                                            Command="{Binding DataContext.SaveSimilarFormulaCommand, RelativeSource={RelativeSource AncestorType=shell:DocumentWorkspaceShell}}"
+                                            CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </shell:DocumentWorkspaceShell.DocumentLinesContent>
+</shell:DocumentWorkspaceShell>

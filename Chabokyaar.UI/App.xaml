@@ -8,6 +8,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="Resources/DesignSystem.xaml" />
                 <ResourceDictionary Source="Views/Inventory/WarehouseInteractionTemplates.xaml" />
+                <ResourceDictionary Source="Views/AiFragrance/AiFragranceInteractionTemplates.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <DataTemplate DataType="{x:Type commerceVm:TransactionPersonPickerViewModel}">
                 <commerceView:TransactionPersonPickerView />

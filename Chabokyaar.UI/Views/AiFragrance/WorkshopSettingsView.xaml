@@ -1,0 +1,117 @@
+<shell:DocumentWorkspaceShell x:Class="Chabokyaar.UI.Views.AiFragrance.WorkshopSettingsView"
+                              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                              xmlns:shell="clr-namespace:Chabokyaar.UI.Views.Shells"
+                              xmlns:comp="clr-namespace:Chabokyaar.UI.Views.Components"
+                              xmlns:conv="clr-namespace:Chabokyaar.UI.Converters"
+                              Title="تنظیمات کارگاه"
+                              Subtitle="پیش‌فرض‌های شیشه، غلظت، دقت ترازو و سبک پیشنهاددهی هوشمند"
+                              PrimaryActionText="ذخیره تغییرات"
+                              PrimaryActionIcon="{StaticResource Icon.CheckCircle}"
+                              PrimaryActionCommand="{Binding SaveCommand}"
+                              IsBusy="{Binding IsBusy}"
+                              Error="{Binding Error}">
+    <shell:DocumentWorkspaceShell.Resources>
+        <conv:PersianNumberConverter x:Key="PersianNumber" />
+    </shell:DocumentWorkspaceShell.Resources>
+
+    <shell:DocumentWorkspaceShell.SecondaryActionsContent>
+        <Button Style="{StaticResource Button.Secondary}"
+                Content="بازگشت به پیش‌فرض"
+                Command="{Binding ResetToDefaultsCommand}" />
+    </shell:DocumentWorkspaceShell.SecondaryActionsContent>
+
+    <shell:DocumentWorkspaceShell.DocumentLinesContent>
+        <StackPanel>
+            <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="{DynamicResource Space.Stack}">
+                <StackPanel>
+                    <TextBlock Text="۱. پیش‌فرض‌های ترازو و شیشه" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <comp:FormField Grid.Row="0" Grid.Column="0" Label="حجم شیشه پیش‌فرض" Margin="0,0,12,12">
+                            <comp:FormField.Field>
+                                <comp:MultiSelectChipGroup ItemsSource="{Binding BottleChips}"
+                                                           SelectionMode="Single"
+                                                           SelectionChangedCommand="{Binding SelectBottleCommand}" />
+                            </comp:FormField.Field>
+                        </comp:FormField>
+
+                        <comp:FormField Grid.Row="0" Grid.Column="1" Label="غلظت اسانس پیش‌فرض" Margin="0,0,0,12">
+                            <comp:FormField.Field>
+                                <comp:MultiSelectChipGroup ItemsSource="{Binding ConcentrationChips}"
+                                                           SelectionMode="Single"
+                                                           SelectionChangedCommand="{Binding SelectConcentrationCommand}" />
+                            </comp:FormField.Field>
+                        </comp:FormField>
+
+                        <comp:FormField Grid.Row="1" Grid.Column="0" Label="دقت گام درصد در ترازو" Margin="0,0,12,0">
+                            <comp:FormField.Field>
+                                <comp:MultiSelectChipGroup ItemsSource="{Binding StepChips}"
+                                                           SelectionMode="Single"
+                                                           SelectionChangedCommand="{Binding SelectStepCommand}" />
+                            </comp:FormField.Field>
+                        </comp:FormField>
+
+                        <comp:FormField Grid.Row="1" Grid.Column="1" Label="حداکثر اسانس در یک ترکیب">
+                            <comp:FormField.Field>
+                                <comp:MultiSelectChipGroup ItemsSource="{Binding MaxEssencesChips}"
+                                                           SelectionMode="Single"
+                                                           SelectionChangedCommand="{Binding SelectMaxEssencesCommand}" />
+                            </comp:FormField.Field>
+                        </comp:FormField>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}" Margin="{DynamicResource Space.Stack}">
+                <StackPanel>
+                    <TextBlock Text="۲. سبک پیشنهاددهی هوشمند" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,12" />
+
+                    <comp:FormField Label="سرعت و عمق بررسی" Margin="{DynamicResource Space.Stack}">
+                        <comp:FormField.Field>
+                            <comp:MultiSelectChipGroup ItemsSource="{Binding SpeedChips}"
+                                                       SelectionMode="Single"
+                                                       SelectionChangedCommand="{Binding SelectSpeedCommand}" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+
+                    <comp:FormField Label="تفاوت بین ۳ پیشنهاد">
+                        <comp:FormField.Field>
+                            <comp:MultiSelectChipGroup ItemsSource="{Binding VarietyChips}"
+                                                       SelectionMode="Single"
+                                                       SelectionChangedCommand="{Binding SelectVarietyCommand}" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{DynamicResource Card.Surface}" Padding="{DynamicResource Space.CardPadding}">
+                <StackPanel>
+                    <TextBlock Text="۳. بانک اطلاعات عطرها و تصاویر (فقط‌خواندنی)" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
+                    <DockPanel LastChildFill="False">
+                        <Border DockPanel.Dock="Right" Style="{StaticResource Badge.Mint}" Margin="0,0,16,0">
+                            <TextBlock Text="آماده و آفلاین" Style="{StaticResource Text.Badge}" Foreground="{DynamicResource MintText}" />
+                        </Border>
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.TabularNumber}" VerticalAlignment="Center" Margin="0,0,20,0">
+                            <Run Text="عطرهای مرجع: " Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding ReferencePerfumeCount, Converter={StaticResource PersianNumber}, Mode=OneWay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.TabularNumber}" VerticalAlignment="Center">
+                            <Run Text="دارای تصویر: " Foreground="{DynamicResource Text2}" />
+                            <Run Text="{Binding ReferencePerfumesWithImageCount, Converter={StaticResource PersianNumber}, Mode=OneWay}" FontWeight="SemiBold" />
+                        </TextBlock>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </shell:DocumentWorkspaceShell.DocumentLinesContent>
+</shell:DocumentWorkspaceShell>
