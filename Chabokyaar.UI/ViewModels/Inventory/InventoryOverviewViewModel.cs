@@ -1,4 +1,6 @@
 using Chabokyaar.Application.Common;
+using Chabokyaar.Application.Abstractions;
+using Chabokyaar.Application.Modules.Catalog.Commands;
 using Chabokyaar.Application.Modules.Catalog.DTOs;
 using Chabokyaar.Application.Modules.Catalog.Queries;
 using Chabokyaar.Application.Modules.Inventory.DTOs;
@@ -16,6 +18,8 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
 {
     private readonly InitialStockSession? _session;
     private readonly INavigationService? _navigation;
+    private readonly IInteractionService? _interaction;
+    private readonly ICommandHandler<SetReplacementPriceCommand, InventoryResult<CatalogItemDto>>? _setReplacementPrice;
     private readonly Debouncer _debouncer = new(TimeSpan.FromMilliseconds(280));
     [ObservableProperty] private string search = "";
     [ObservableProperty] private string brand = "";
@@ -34,7 +38,28 @@ public partial class InventoryOverviewViewModel : PageViewModelBase
     private int _page = 1, _total;
     public InventoryOverviewViewModel() { LoadDesignData(); }
     partial void LoadDesignData();
-    public InventoryOverviewViewModel(InitialStockSession session, INavigationService navigation) { _session = session; _navigation = navigation; }
+    public InventoryOverviewViewModel(InitialStockSession session, INavigationService navigation,
+        IInteractionService interaction,
+        ICommandHandler<SetReplacementPriceCommand, InventoryResult<CatalogItemDto>> setReplacementPrice)
+    {
+        _session = session;
+        _navigation = navigation;
+        _interaction = interaction;
+        _setReplacementPrice = setReplacementPrice;
+    }
+
+    public async Task OpenReplacementPriceAsync(InventoryRow row)
+    {
+        if (_interaction is null || _setReplacementPrice is null || IsBusy || !Loaded)
+            return;
+
+        var result = await _interaction.ShowModalAsync<ReplacementPriceEditorViewModel, CatalogItemDto>(
+            "تعیین قیمت جایگزینی",
+            complete => new ReplacementPriceEditorViewModel(row.Source.Item, _setReplacementPrice, complete),
+            InteractionContentLayout.FormShell);
+        if (result.IsAccepted)
+            await ReloadAsync();
+    }
     [RelayCommand] private void Ledger(InventoryRow? row)
     {
         if (_session is null || row is null) return;

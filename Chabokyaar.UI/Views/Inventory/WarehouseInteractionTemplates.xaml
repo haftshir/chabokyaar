@@ -11,6 +11,36 @@
         </Style.Triggers>
     </Style>
 
+    <DataTemplate DataType="{x:Type vm:ReplacementPriceEditorViewModel}">
+        <shell:ModalDrawerFormShell Error="{Binding Error}"
+                                    IsBusy="{Binding IsBusy}"
+                                    PrimaryActionCommand="{Binding SaveCommand}">
+            <shell:ModalDrawerFormShell.FormContent>
+                <StackPanel Style="{StaticResource WarehouseFormFields}">
+                    <comp:FormField Label="کالا" Margin="{DynamicResource Space.Stack}">
+                        <comp:FormField.Field>
+                            <TextBlock Text="{Binding ItemName}" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                    <comp:FormField Label="قیمت فعلی (تومان)" Margin="{DynamicResource Space.Stack}">
+                        <comp:FormField.Field>
+                            <TextBlock Text="{Binding CurrentPrice}" Style="{DynamicResource Text.TabularNumber}" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                    <comp:FormField Label="قیمت جدید (تومان)" IsRequired="True"
+                                    ErrorMessage="{Binding PriceError}"
+                                    ShowValidationErrors="{Binding ShowValidationErrors}">
+                        <comp:FormField.Field>
+                            <comp:MoneyNumericBox Value="{Binding PriceTomans, Mode=TwoWay}"
+                                                  Unit="تومان" AllowNegative="False"
+                                                  InputName="قیمت جایگزینی" />
+                        </comp:FormField.Field>
+                    </comp:FormField>
+                </StackPanel>
+            </shell:ModalDrawerFormShell.FormContent>
+        </shell:ModalDrawerFormShell>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type vm:WarehouseEditorViewModel}">
         <shell:ModalDrawerFormShell Error="{Binding Error}"
                                     IsBusy="{Binding IsBusy}"

@@ -65,6 +65,7 @@
                             <Button.ContextMenu><ContextMenu>
                                 <MenuItem Header="ضایعات" Tag="Loss" Click="OnMenuOperation"/>
                                 <MenuItem Header="آستانه" Tag="Threshold" Click="OnMenuOperation"/>
+                                <MenuItem Header="تعیین قیمت جایگزینی" Click="OnReplacementPrice"/>
                             </ContextMenu></Button.ContextMenu>
                         </Button>
                     </StackPanel>

@@ -9,7 +9,7 @@ public sealed record ReplacementPriceChange(Money PreviousPrice, Money NewPrice,
 
 public sealed class CatalogItem : AggregateRoot<Guid>
 {
-    private readonly List<ReplacementPriceChange> _priceHistory = [];
+    private List<ReplacementPriceChange> _priceHistory = [];
 
     internal CatalogItem(string title, CatalogCategory category, CatalogItemSpecification specification,
         string code, string? barcode, Money replacementPrice) : base(Guid.NewGuid())
@@ -55,6 +55,14 @@ public sealed class CatalogItem : AggregateRoot<Guid>
             return;
         _priceHistory.Add(new(ReplacementPrice, newPrice, changedAt.ToUniversalTime()));
         ReplacementPrice = newPrice;
+    }
+
+    public CatalogItem WithReplacementPrice(Money newPrice, DateTimeOffset changedAt)
+    {
+        var copy = (CatalogItem)MemberwiseClone();
+        copy._priceHistory = new List<ReplacementPriceChange>(_priceHistory);
+        copy.ChangeReplacementPrice(newPrice, changedAt);
+        return copy;
     }
 
     public void Archive() => IsActive = false;

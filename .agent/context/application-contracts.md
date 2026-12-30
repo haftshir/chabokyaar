@@ -68,7 +68,7 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (49 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (50 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -78,6 +78,7 @@
 | `ResetWorkshopSettingsCommand` | `()` | `—` | `Modules/AiFragrance/Commands/AiFragranceCommands.cs` |
 | `SetCatalogItemActiveCommand` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
 | `SetGroupCatalogItemsActiveCommand` | `(ImmutableArray<CatalogItemActiveInputDto> Lines)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
+| `SetReplacementPriceCommand` | `(Guid ProductId, decimal PriceRials)` | `—` | `Modules/Catalog/Commands/SetReplacementPriceCommand.cs` |
 | `SavePurchaseDraftCommand` | `( Guid? DraftId, string InvoiceNumber, DateOnly InvoiceDate, Guid? SupplierPartyId, IReadOnlyList<PurchaseLineInputDto> Lines)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
 | `QuickCreateSupplierCommand` | `( string FullName, string PhoneNumber)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
 | `QuickCreateCatalogItemForPurchaseCommand` | `( CatalogItemKind CategoryKind, string Name, string BrandName, string? QualityGrade, decimal InitialQuantity, decimal UnitPurchasePriceRials, decimal? OptionalReplacementPriceRials, string? Barcode = null, decimal? VolumeMl = null, PerfumeEdition? Edition = null)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |

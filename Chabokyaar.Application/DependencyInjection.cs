@@ -93,6 +93,7 @@ public static class DependencyInjection
         services.AddTransient<ICommandHandler<SetGroupStockThresholdCommand, InventoryResult<IReadOnlyList<StockThresholdDto>>>, StockAlertWorkflows>();
         services.AddTransient<ICommandHandler<SetCategoryStockThresholdDefaultCommand, InventoryResult<CategoryStockThresholdDefaultDto>>, StockAlertWorkflows>();
         services.AddTransient<ICommandHandler<SetCatalogItemActiveCommand, InventoryResult<CatalogItemDto>>, StockAlertWorkflows>();
+        services.AddTransient<ICommandHandler<SetReplacementPriceCommand, InventoryResult<CatalogItemDto>>, SetReplacementPriceCommandHandler>();
         services.AddTransient<ICommandHandler<SetGroupCatalogItemsActiveCommand, InventoryResult<IReadOnlyList<CatalogItemDto>>>, StockAlertWorkflows>();
         services.AddTransient<IQueryHandler<GetStockThresholdQuery, InventoryResult<StockThresholdDto>>, StockAlertWorkflows>();
         services.AddTransient<IQueryHandler<GetInventoryAlertSummaryQuery, InventoryResult<InventoryAlertSummaryDto>>, StockAlertWorkflows>();
