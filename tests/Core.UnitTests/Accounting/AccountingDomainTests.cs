@@ -106,11 +106,12 @@ public sealed class AccountingDomainTests
 
         var reversal = original.CreateReversal(year, year.StartDate.AddDays(1), "معکوس سند");
 
-        Assert.Equal(JournalEntryStatus.Reversed, original.Status);
+        Assert.Equal(JournalEntryStatus.Posted, original.Status);
         Assert.Equal(original.Id, reversal.ReferenceDocumentId);
         Assert.Equal(100m, reversal.TotalDebitRials);
         Assert.Equal(100m, reversal.TotalCreditRials);
         reversal.Post(year);
+        Assert.Equal(JournalEntryStatus.Reversed, original.Status);
         Assert.Throws<AccountingDomainException>(() => original.AddLine(JournalLine.Debit(3, debitAccount, 1m)));
     }
 
@@ -125,10 +126,12 @@ public sealed class AccountingDomainTests
 
         var adjustment = JournalEntry.CreateAdjustment(original, year, year.StartDate.AddDays(1), "تعدیل");
 
-        Assert.Equal(JournalEntryStatus.Adjusted, original.Status);
+        Assert.Equal(JournalEntryStatus.Posted, original.Status);
         Assert.Equal(original.Id, adjustment.ReferenceDocumentId);
         Assert.Equal(250m, adjustment.TotalDebitRials);
         Assert.Equal(250m, adjustment.TotalCreditRials);
+        adjustment.Post(year);
+        Assert.Equal(JournalEntryStatus.Adjusted, original.Status);
         Assert.Throws<AccountingDomainException>(() => JournalEntry.CreateAdjustment(original, year, year.StartDate, "تعدیل دوم"));
     }
 
@@ -145,6 +148,109 @@ public sealed class AccountingDomainTests
         Assert.Equal(200m, balance.Payable.Rials);
         Assert.Throws<AccountingDomainException>(() => balance.ReduceReceivable(301m));
         Assert.Throws<AccountingDomainException>(() => balance.AddPayable(-1m));
+    }
+
+    [Fact]
+    public void OverpaymentCreatesOppositeBalanceAndMarketSummaryKeepsBothSides()
+    {
+        var first = new PartyBalance(PartyId.New());
+        first.AddReceivable(100m);
+        first.ApplyReceivablePayment(150m);
+        var second = new PartyBalance(PartyId.New());
+        second.AddReceivable(200m);
+        second.AddPayable(25m);
+
+        var summary = PartyBalanceSummary.Create([first, second]);
+
+        Assert.Equal(0m, first.Receivable.Rials);
+        Assert.Equal(50m, first.Payable.Rials);
+        Assert.Equal(200m, summary.Receivable.Rials);
+        Assert.Equal(75m, summary.Payable.Rials);
+        Assert.Equal(125m, summary.NetReceivable.Rials);
+        Assert.Throws<AccountingDomainException>(() => PartyBalanceSummary.Create([first, first]));
+    }
+
+    [Fact]
+    public void PeriodProfitUsesCurrentRateHistoricalCostAndReturnDate()
+    {
+        var from = new DateOnly(2026, 12, 1);
+        var to = new DateOnly(2026, 12, 31);
+        var transactions = new[]
+        {
+            new ProfitTransaction(from, ProfitTransactionKind.Sale, Money.FromRials(9_319_500m), Money.FromRials(4_500_000m), true),
+            new ProfitTransaction(to.AddDays(1), ProfitTransactionKind.SaleReturn, Money.FromRials(1_000m), Money.FromRials(500m), true),
+            new ProfitTransaction(from, ProfitTransactionKind.Sale, Money.FromRials(1_000m), Money.Zero, false)
+        };
+        var expenses = new[] { new ProfitExpense(to, "برق", Money.FromRials(100_000m), true) };
+
+        var report = PeriodProfitCalculator.Calculate(from, to, 9m, transactions, expenses);
+
+        Assert.Equal(8_480_745m, report.NetSalesAfterTax.Rials);
+        Assert.Equal(3_980_745m, report.GrossProfit.Rials);
+        Assert.Equal(3_880_745m, report.NetProfit.Rials);
+        Assert.Equal(100_000m, report.ExpensesByCategory["برق"].Rials);
+        Assert.Throws<AccountingDomainException>(() => PeriodProfitCalculator.Calculate(from, to, 101m, transactions, expenses));
+    }
+
+    [Fact]
+    public void ReversalHasNoEffectUntilPostedAndCancelsOriginalProfitAfterPosting()
+    {
+        var defaults = AccountingDefaults.Create();
+        var year = FiscalYear.Create("سال", new DateOnly(2026, 3, 21));
+        var original = CreatePosted(year, defaults.Accounts[SystemAccountKind.AccountsReceivable].Id,
+            defaults.Accounts[SystemAccountKind.SalesRevenue].Id, 100m);
+        var reversal = original.CreateReversal(year, year.StartDate.AddDays(1), "اصلاح");
+
+        Assert.Equal(100m, AccountingReports.CalculateProfit([original, reversal], defaults).NetSales.Rials);
+        reversal.Post(year);
+        Assert.Equal(0m, AccountingReports.CalculateProfit([original, reversal], defaults).NetSales.Rials);
+    }
+
+    [Fact]
+    public void JournalCannotBePostedAgainstAnotherFiscalYear()
+    {
+        var year = FiscalYear.Create("اول", new DateOnly(2026, 1, 1));
+        var another = FiscalYear.Create("دوم", new DateOnly(2026, 1, 1));
+        var entry = JournalEntry.Create(year, year.StartDate, "سند");
+        entry.AddLine(JournalLine.Debit(1, LedgerAccountId.New(), 10m));
+        entry.AddLine(JournalLine.Credit(2, LedgerAccountId.New(), 10m));
+
+        Assert.Throws<AccountingDomainException>(() => entry.Post(another));
+        Assert.Equal(JournalEntryStatus.Draft, entry.Status);
+    }
+
+    [Fact]
+    public void ReportIncludesReturnAndExpenseCorrectionInTheirOwnPeriod()
+    {
+        var date = new DateOnly(2026, 12, 10);
+        var transactions = new[] { new ProfitTransaction(date, ProfitTransactionKind.SaleReturn, Money.FromRials(100m), Money.FromRials(40m), true) };
+        var expenses = new[]
+        {
+            new ProfitExpense(date, "اجاره", Money.FromRials(50m), true),
+            new ProfitExpense(date, "اجاره", Money.FromRials(20m), true, ProfitExpenseKind.Reversal)
+        };
+
+        var report = PeriodProfitCalculator.Calculate(date, date, 10m, transactions, expenses);
+
+        Assert.Equal(-90m, report.NetSalesAfterTax.Rials);
+        Assert.Equal(-50m, report.GrossProfit.Rials);
+        Assert.Equal(30m, report.ExpensesByCategory["اجاره"].Rials);
+        Assert.Equal(-80m, report.NetProfit.Rials);
+        Assert.NotEmpty(report.TaxRateWarning);
+    }
+
+    [Fact]
+    public void CompetingReversalCannotBePostedAfterOriginalIsReversed()
+    {
+        var year = FiscalYear.Create("سال", new DateOnly(2026, 1, 1));
+        var original = CreatePosted(year, LedgerAccountId.New(), LedgerAccountId.New(), 100m);
+        var first = original.CreateReversal(year, year.StartDate, "اول");
+        var second = original.CreateReversal(year, year.StartDate, "دوم");
+
+        first.Post(year);
+
+        Assert.Throws<AccountingDomainException>(() => second.Post(year));
+        Assert.Equal(JournalEntryStatus.Draft, second.Status);
     }
 
     [Fact]

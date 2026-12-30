@@ -6,6 +6,8 @@ namespace Core.Accounting.Entities;
 public sealed class JournalEntry
 {
     private readonly List<JournalLine> _lines = [];
+    private JournalEntry? _originalEntry;
+    private JournalEntryStatus? _originalStatusAfterPosting;
 
     private JournalEntry(Guid id, FiscalYear fiscalYear, DateOnly entryDate, string description, Guid? referenceDocumentId)
     {
@@ -50,17 +52,16 @@ public sealed class JournalEntry
     {
         ArgumentNullException.ThrowIfNull(fiscalYear);
         EnsureDraft();
+        if (fiscalYear.Id != FiscalYearId)
+            throw new AccountingDomainException("سال مالی سند با سال مالی انتخاب‌شده یکسان نیست.");
         fiscalYear.EnsureOpen(EntryDate);
         if (_lines.Count < 2 || TotalDebitRials != TotalCreditRials || TotalDebitRials <= 0m)
             throw new AccountingDomainException("مجموع بدهکار و بستانکار سند باید برابر و بزرگ‌تر از صفر باشد.");
+        if (_originalEntry is not null && _originalEntry.Status != JournalEntryStatus.Posted)
+            throw new AccountingDomainException("سند اصلی قبلاً اصلاح یا معکوس شده است.");
         Status = JournalEntryStatus.Posted;
-    }
-
-    public void Reverse()
-    {
-        if (Status != JournalEntryStatus.Posted)
-            throw new AccountingDomainException("فقط سند قطعی قابل معکوس‌کردن است.");
-        Status = JournalEntryStatus.Reversed;
+        if (_originalEntry is not null)
+            _originalEntry.Status = _originalStatusAfterPosting!.Value;
     }
 
     public JournalEntry CreateReversal(FiscalYear fiscalYear, DateOnly entryDate, string description)
@@ -73,7 +74,8 @@ public sealed class JournalEntry
             reversal.AddLine(line.DebitRials > 0m
                 ? JournalLine.Credit(line.LineNumber, line.AccountId, line.DebitRials, line.PartyId, Id)
                 : JournalLine.Debit(line.LineNumber, line.AccountId, line.CreditRials, line.PartyId, Id));
-        Status = JournalEntryStatus.Reversed;
+        reversal._originalEntry = this;
+        reversal._originalStatusAfterPosting = JournalEntryStatus.Reversed;
         return reversal;
     }
 
@@ -88,7 +90,8 @@ public sealed class JournalEntry
             adjustment.AddLine(line.DebitRials > 0m
                 ? JournalLine.Credit(line.LineNumber, line.AccountId, line.DebitRials, line.PartyId, original.Id)
                 : JournalLine.Debit(line.LineNumber, line.AccountId, line.CreditRials, line.PartyId, original.Id));
-        original.Status = JournalEntryStatus.Adjusted;
+        adjustment._originalEntry = original;
+        adjustment._originalStatusAfterPosting = JournalEntryStatus.Adjusted;
         return adjustment;
     }
 

@@ -13,7 +13,7 @@ public static class AccountingReports
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(defaults);
 
-        var posted = entries.Where(entry => entry.Status == JournalEntryStatus.Posted).ToList();
+        var posted = entries.Where(entry => entry.Status is JournalEntryStatus.Posted or JournalEntryStatus.Reversed or JournalEntryStatus.Adjusted).ToList();
         var revenue = Amount(defaults.Accounts[SystemAccountKind.SalesRevenue], posted, AccountNature.Credit);
         var discounts = Amount(defaults.Accounts[SystemAccountKind.SalesDiscount], posted, AccountNature.Debit);
         var returns = Amount(defaults.Accounts[SystemAccountKind.SalesReturn], posted, AccountNature.Debit);
@@ -29,7 +29,9 @@ public static class AccountingReports
     {
         var amount = entries.SelectMany(entry => entry.Lines)
             .Where(line => line.AccountId == account.Id)
-            .Sum(line => nature == AccountNature.Debit ? line.DebitRials : line.CreditRials);
+            .Sum(line => nature == AccountNature.Debit
+                ? line.DebitRials - line.CreditRials
+                : line.CreditRials - line.DebitRials);
         return Money.FromRials(amount);
     }
 }
