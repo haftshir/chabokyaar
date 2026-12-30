@@ -5,7 +5,8 @@ using Chabokyaar.Application.Modules.Catalog.Ports;
 
 namespace Chabokyaar.Application.Modules.Inventory.Ports;
 
-public sealed record InventoryItemDto(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans, bool IsActive = true);
+public sealed record InventoryItemDto(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans,
+    bool IsActive = true, bool IsFragranceEssence = false);
 public sealed record InventoryItemsResult(bool Available, ImmutableArray<InventoryItemDto> Items);
 
 public interface IInventoryCatalogReader

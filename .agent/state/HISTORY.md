@@ -40,3 +40,4 @@
 - **2026-12-30:** تکمیل Stage 3A برای `AIF-01` (۱۲ Query + ۴ Command اتمیک + مخازن `InMemory` فارسی + پل همگام‌سازی فرمول با `Commerce`؛ ۶۷/۶۷ تست `Application.UnitTests` با `0 Error, 0 Warning` پاس شد و رادار قراردادها سینک گردید).
 
 - **2026-12-30:** تکمیل Stage 3B برای `AIF-01` (۴ کامپوننت جدید ChabokUI + ۷ صفحه مستقل ۱به‌۱ + ۲ فرم `Modal/Drawer` + ثبت `AiFragranceModule`؛ `verify-chabok-ui.py` و `dotnet build Chabokyaar.UI` با `0 Error, 0 Warning` پاس شد).
+- **2026-12-30:** تکمیل Stage 3A گزارش ارزش جایگزینی `INV-01` با تفکیک انبار و تخمین فروش ۲۵٪؛ ۶۹ تست Application موفق و Stage 3B رابط کاربری در انتظار است.

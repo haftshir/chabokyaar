@@ -5,7 +5,7 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (56 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (57 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -39,6 +39,7 @@
 | `SearchAiFormulasQuery` | `( Guid BottleCatalogItemId, string? SearchTerm = null)` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
 | `SearchSalesCustomersQuery` | `( string? SearchTerm = null, int Limit = 25)` | `—` | `Modules/Commerce/Queries/SalesQueries.cs` |
 | `SearchTransactionPeopleQuery` | `(string SearchText, int Limit = 25)` | `—` | `Modules/Commerce/Queries/SearchTransactionPeopleQuery.cs` |
+| `GetReplacementDashboardQuery` | `(record properties)` | `—` | `Modules/Inventory/Queries/GetReplacementDashboardQuery.cs` |
 | `GetInitialStockDraftQuery` | `(Guid BatchId)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
 | `CheckInitialStockCardQuery` | `(InitialStockCardDto Card)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
 | `GetStoreInventoryProductsQuery` | `(string? SearchTerm = null, Guid? CategoryId = null, string? Brand = null, ImmutableArray<Guid> WarehouseIds = default, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Inventory/Queries/InitialStockQueries.cs` |
@@ -125,7 +126,7 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (153 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (155 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
@@ -230,6 +231,8 @@
 | `InventoryBalanceDto` | `(Guid ProductId, string Name, StockUnit Unit, decimal Quantity, decimal? AverageUnitCostTomans, Guid? WarehouseId)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `MovementDto` | `(Guid Id, Guid ProductId, StockMovementKind Kind, Guid? WarehouseSourceId, Guid? WarehouseDestinationId, decimal Quantity, decimal? UnitCostTomans, DateTimeOffset PostedAt, Guid? ReversesMovementId, StockReversalStatus ReversalStatus, StockLossReason? LossReason, string? Description, decimal BalanceAfter = 0, decimal RemainingTransferReversalQuantity = 0)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
 | `ReplacementReportDto` | `(int ProductTypes, IReadOnlyDictionary<StockUnit, decimal> AmountsByUnit, decimal PricedValueTomans, IReadOnlyList<Guid> UnpricedProducts)` | `—` | `Modules/Inventory/DTOs/InventoryDtos.cs` |
+| `ReplacementWarehouseDto` | `( Guid WarehouseId, string WarehouseName, decimal CountedQuantity, decimal EssenceMilliliters, decimal ReplacementValueTomans, decimal EstimatedSaleValueTomans, int UnpricedProductCount)` | `—` | `Modules/Inventory/DTOs/ReplacementDashboardDtos.cs` |
+| `ReplacementDashboardDto` | `( int ProductTypes, decimal CountedQuantity, decimal LiquidMilliliters, decimal ReplacementValueTomans, int UnpricedProductCount, IReadOnlyList<ReplacementWarehouseDto> Warehouses)` | `—` | `Modules/Inventory/DTOs/ReplacementDashboardDtos.cs` |
 | `StockThresholdSettingsDto` | `(decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `StockThresholdDto` | `(Guid ProductId, StockUnit Unit, decimal? CustomQuantity, decimal? DefaultQuantity, decimal? EffectiveQuantity, ThresholdSource Source, bool IsEnabled, bool IsProductActive, decimal TotalQuantity, bool IsLowStock)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `InventoryAlertSummaryDto` | `(int LowStockCount, int OutOfStockCount)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
@@ -238,7 +241,7 @@
 | `TransferQuantityDto` | `(Guid ProductId, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `StockThresholdInputDto` | `(Guid ProductId, decimal? CustomQuantity, bool IsEnabled)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
 | `CategoryStockThresholdDefaultDto` | `(Guid CategoryId, StockUnit Unit, decimal Quantity)` | `—` | `Modules/Inventory/DTOs/StockAlertDtos.cs` |
-| `InventoryItemDto` | `(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans, bool IsActive = true)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
+| `InventoryItemDto` | `(Guid Id, string Name, StockUnit Unit, decimal? ReplacementPriceTomans, bool IsActive = true, bool IsFragranceEssence = false)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
 | `InventoryItemsResult` | `(bool Available, ImmutableArray<InventoryItemDto> Items)` | `—` | `Modules/Inventory/Ports/InventoryPorts.cs` |
 | `StartupStatusDto` | `(bool IsRegistered, string FragranceDatabasePath, DependencyHealth FragranceDatabaseHealth, StartupDestination Destination, OnboardingStep? NextOnboardingStep, string? DefaultUsername = null)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |
 | `InitializationResult` | `(StartupStatusDto Startup, DependencyHealth PocketBaseHealth, AppError? Error)` | `—` | `Modules/Platform/DTOs/PlatformDtos.cs` |

@@ -13,6 +13,46 @@ public sealed class InventoryWorkflowsTests
 {
     private static readonly Guid Product = new("8919b8c4-6914-486d-aefa-6f806ce76e02");
     private static readonly Guid Unpriced = new("8919b8c4-6914-486d-aefa-6f806ce76e05");
+    private static readonly Guid Essence = new("8919b8c4-6914-486d-aefa-6f806ce76e01");
+    private static readonly Guid Bottle = new("8919b8c4-6914-486d-aefa-6f806ce76e03");
+
+    [Fact]
+    public async Task ReplacementDashboardTotalsUnitsAndSeparatesEssenceFromOtherLiquids()
+    {
+        using var services = Build();
+        var (display, main) = await Setup(services);
+        await Post(services, StockOperation.Opening,
+            new(Product, 10, display, UnitCostTomans: 100),
+            new(Bottle, 10, display, UnitCostTomans: 100),
+            new(Essence, 50, display, UnitCostTomans: 100),
+            new(Unpriced, 20, display, UnitCostTomans: 100),
+            new(Product, 5, main, UnitCostTomans: 100),
+            new(Essence, 30, main, UnitCostTomans: 100));
+
+        var report = (await Query<GetReplacementDashboardQuery, ReplacementDashboardDto>(services, new())).Value!;
+        var displayReport = Assert.Single(report.Warehouses, warehouse => warehouse.WarehouseId == display);
+        var mainReport = Assert.Single(report.Warehouses, warehouse => warehouse.WarehouseId == main);
+        Assert.Equal(4, report.ProductTypes);
+        Assert.Equal(25, report.CountedQuantity);
+        Assert.Equal(100, report.LiquidMilliliters);
+        Assert.Equal(20, displayReport.CountedQuantity);
+        Assert.Equal(50, displayReport.EssenceMilliliters);
+        Assert.Equal(30, mainReport.EssenceMilliliters);
+        Assert.Equal(3_720_000m, displayReport.ReplacementValueTomans);
+        Assert.Equal(4_650_000m, displayReport.EstimatedSaleValueTomans);
+        Assert.Equal(5_490_000m, report.ReplacementValueTomans);
+        Assert.Equal(1, report.UnpricedProductCount);
+        Assert.Equal(1, displayReport.UnpricedProductCount);
+    }
+
+    [Fact]
+    public async Task ReplacementDashboardReportsUnavailableCatalog()
+    {
+        using var services = Build(new() { CatalogAvailable = false });
+        var result = await Query<GetReplacementDashboardQuery, ReplacementDashboardDto>(services, new());
+        Assert.Equal("INV.CATALOG_UNAVAILABLE", result.Error?.Code);
+        Assert.Null(result.Value);
+    }
 
     [Fact]
     public async Task InvalidLineRollsBackEntireDocumentAndConcurrentRetryPostsOnce()

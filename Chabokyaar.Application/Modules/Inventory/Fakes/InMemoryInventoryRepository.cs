@@ -167,7 +167,7 @@ public sealed class InMemoryInventoryCatalogReader(InMemoryInventoryOptions opti
 {
     internal static readonly System.Collections.Immutable.ImmutableArray<InventoryItemDto> Samples =
     [
-        new(new("8919b8c4-6914-486d-aefa-6f806ce76e01"), "اسانس بهارنارنج", StockUnit.Weighed, 14000),
+        new(new("8919b8c4-6914-486d-aefa-6f806ce76e01"), "اسانس بهارنارنج", StockUnit.Weighed, 14000, IsFragranceEssence: true),
         new(new("8919b8c4-6914-486d-aefa-6f806ce76e02"), "ادکلن چوب صندل", StockUnit.Counted, 270000),
         new(new("8919b8c4-6914-486d-aefa-6f806ce76e03"), "شیشه ۳۰ میلی‌لیتری", StockUnit.Counted, 32000),
         new(new("8919b8c4-6914-486d-aefa-6f806ce76e04"), "بادی اسپلش وانیل", StockUnit.Counted, 150000),

@@ -10,6 +10,7 @@
   - `Core.AiFragrance` + `Application.Modules.AiFragrance`: مدل دامنه با دقت `decimal`، موتور جستجوی ژنتیک، ۱۶ هندلر CQRS، مخازن `Singleton InMemory` (۱۲ عطر مرجع، ۱۰ اسانس کارگاه، ۶ فرمول مشتری) و همگام‌سازی اتمیک با فروش ساخته شد؛ ۶۷ تست `Application.UnitTests` و ۱۰۸ تست `Core.UnitTests` با `0 Error, 0 Warning` پاس شد.
 
 ## ۲. گام بعدی
+- گزارش ارزش جایگزینی `INV-01`: مرحلهٔ `3A` برای خلاصهٔ کل و تفکیک انبارها آماده و تست شده؛ مرحلهٔ بعد `3B` برای بازسازی صفحه با `DashboardPageShell` است.
 - ۱) بررسی و تست اجرایی **UI فیچر `AIF-01`** با `dotnet run --project Chabokyaar.UI -- --demo` برای ثبت **`UI Sign-Off`** یا بازگشت به `COM-02` در `Stage 3B`.
 
 ## ۳. مراجع سریع

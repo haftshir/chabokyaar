@@ -4,6 +4,7 @@ using Chabokyaar.Application.Modules.Inventory.DTOs;
 using Chabokyaar.Application.Modules.Inventory.Ports;
 using Chabokyaar.Application.Modules.Inventory.Queries;
 using Core.Inventory.Exceptions;
+using Core.Inventory.Enums;
 
 namespace Chabokyaar.Application.Modules.Inventory.Services;
 
@@ -103,6 +104,41 @@ public sealed class InventoryReadService(IInventoryRepository repository, IInven
                 balances.Sum(item => item.Quantity * (prices.GetValueOrDefault(item.ProductId) ?? 0)),
                 balances.Where(item => prices.GetValueOrDefault(item.ProductId) is null)
                     .Select(item => item.ProductId).ToImmutableArray());
+        }, token);
+    }
+
+    public async Task<InventoryResult<ReplacementDashboardDto>> ReplacementDashboardAsync(CancellationToken token)
+    {
+        var products = await catalog.ReadAsync(token);
+        return await Read(state =>
+        {
+            StockWorkflows.RequireCatalog(products);
+            var ledger = new InventoryLedger(state);
+            var items = KnownItems(state, products).ToArray();
+            var totalItems = items.Select(item => (Item: item,
+                Quantity: ledger.Quantity(ledger.GetLedger(item.Id, item.Unit), null)))
+                .Where(entry => entry.Quantity > 0).ToArray();
+
+            var warehouses = state.Warehouses.Values.OrderBy(warehouse => warehouse.Code)
+                .Select(warehouse =>
+                {
+                    token.ThrowIfCancellationRequested();
+                    var balances = items.Select(item => (Item: item,
+                        Quantity: ledger.Quantity(ledger.GetLedger(item.Id, item.Unit), warehouse.Id)))
+                        .Where(entry => entry.Quantity > 0).ToArray();
+                    var replacementValue = balances.Sum(entry => entry.Quantity * (entry.Item.ReplacementPriceTomans ?? 0m));
+                    return new ReplacementWarehouseDto(warehouse.Id, warehouse.Name,
+                        balances.Where(entry => entry.Item.Unit == StockUnit.Counted).Sum(entry => entry.Quantity),
+                        balances.Where(entry => entry.Item.IsFragranceEssence).Sum(entry => entry.Quantity),
+                        replacementValue, replacementValue * 1.25m,
+                        balances.Count(entry => entry.Item.ReplacementPriceTomans is null));
+                }).ToImmutableArray();
+
+            return new ReplacementDashboardDto(totalItems.Length,
+                totalItems.Where(entry => entry.Item.Unit == StockUnit.Counted).Sum(entry => entry.Quantity),
+                totalItems.Where(entry => entry.Item.Unit == StockUnit.Weighed).Sum(entry => entry.Quantity),
+                totalItems.Sum(entry => entry.Quantity * (entry.Item.ReplacementPriceTomans ?? 0m)),
+                totalItems.Count(entry => entry.Item.ReplacementPriceTomans is null), warehouses);
         }, token);
     }
 

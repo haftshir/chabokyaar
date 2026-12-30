@@ -124,6 +124,7 @@ public static class DependencyInjection
         services.AddTransient<IQueryHandler<GetInventoryBalancesQuery, InventoryResult<PagedResult<InventoryBalanceDto>>>, GetInventoryBalancesQueryHandler>();
         services.AddTransient<IQueryHandler<GetStockMovementsQuery, InventoryResult<PagedResult<MovementDto>>>, GetStockMovementsQueryHandler>();
         services.AddTransient<IQueryHandler<GetReplacementReportQuery, InventoryResult<ReplacementReportDto>>, GetReplacementReportQueryHandler>();
+        services.AddTransient<IQueryHandler<GetReplacementDashboardQuery, InventoryResult<ReplacementDashboardDto>>, GetReplacementDashboardQueryHandler>();
         services.AddTransient<ICommandHandler<CompleteFinancialOnboardingCommand, FinancialOnboardingResult<FinancialOnboardingResultDto>>, CompleteFinancialOnboardingCommandHandler>();
         services.AddTransient<ICommandHandler<RegisterOpeningBalanceCommand, FinancialOnboardingResult<OpeningBalanceResultDto>>, RegisterOpeningBalanceCommandHandler>();
         services.AddTransient<IQueryHandler<GetFinancialOnboardingReadinessQuery, FinancialOnboardingResult<FinancialOnboardingReadinessDto>>, GetFinancialOnboardingReadinessQueryHandler>();
