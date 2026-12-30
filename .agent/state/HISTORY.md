@@ -37,3 +37,4 @@
 
 - **2026-12-28:** تکمیل Stage 1 برای `Core.AiFragrance` (تبدیل Schema به Domain Entities/Value Objects با `decimal` و اتصال به `Core.SharedKernel`؛ ۱۰۸ تست `Core.UnitTests` با `0 Error, 0 Warning` پاس شد).
 - **2026-12-30:** تأیید Gate 2 (`Spec Approval`) برای `AIF-01` (آتلیهٔ رایحه — ۷ صفحهٔ مستقل + ۲ فرم `Modal/Drawer`) ثبت شد؛ پروژه در ابتدای `Stage 3A` متوقف و آمادهٔ شروع کدنویسی لایهٔ Application است.
+- **2026-12-30:** تکمیل Stage 3A برای `AIF-01` (۱۲ Query + ۴ Command اتمیک + مخازن `InMemory` فارسی + پل همگام‌سازی فرمول با `Commerce`؛ ۶۷/۶۷ تست `Application.UnitTests` با `0 Error, 0 Warning` پاس شد و رادار قراردادها سینک گردید).

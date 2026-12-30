@@ -18,6 +18,7 @@
     <ProjectReference Include="..\Core.Treasury\Core.Treasury.csproj" />
     <ProjectReference Include="..\Core.Accounting\Core.Accounting.csproj" />
     <ProjectReference Include="..\Core.Platform\Core.Platform.csproj" />
+    <ProjectReference Include="..\Core.AiFragrance\Core.AiFragrance.csproj" />
   </ItemGroup>
 
 </Project>

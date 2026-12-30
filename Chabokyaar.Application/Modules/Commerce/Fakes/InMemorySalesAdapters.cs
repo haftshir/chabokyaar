@@ -111,43 +111,60 @@ public sealed class InMemorySalesCustomerRepository : ISalesCustomerRepository
     }
 }
 
-public sealed class InMemoryAiFormulaCatalogReader(ICatalogRepository catalogRepository) : IAiFormulaCatalogReader
+public sealed class InMemoryAiFormulaCatalogReader(
+    ICatalogRepository catalogRepository,
+    Chabokyaar.Application.Modules.AiFragrance.Fakes.InMemoryAiFragranceFormulaSyncBridge? formulaSyncBridge = null) : IAiFormulaCatalogReader
 {
     public async Task<IReadOnlyList<AiFormulaDefinition>> GetAllAsync(CancellationToken cancellationToken)
     {
         var catalog = await catalogRepository.ReadAsync(cancellationToken);
         var essences = catalog.Items.Where(i => i.IsActive && i.Specification.Kind == CatalogItemKind.Essence).ToList();
-        if (essences.Count == 0)
-            return [];
+        var results = new List<AiFormulaDefinition>();
 
-        var first = essences[0];
-        var second = essences.Count > 1 ? essences[1] : essences[0];
-        var third = essences.Count > 2 ? essences[2] : essences[0];
-        var fourth = essences.Count > 3 ? essences[3] : second;
-        var fifth = essences.Count > 4 ? essences[4] : third;
-        return
-        [
-            new AiFormulaDefinition(
-                Guid.Parse("80000000-0000-0000-0000-000000000001"),
-                "ترکیب خنک و چوبی روزانه (هوش مصنوعی)",
-                "مناسب استفادهٔ چهارفصل با پخش بوی متعادل",
-                [(first.Id, first.Specification.EssenceQuality ?? "ممتاز", 60m), (second.Id, second.Specification.EssenceQuality ?? "ممتاز", 40m)]),
-            new AiFormulaDefinition(
-                Guid.Parse("80000000-0000-0000-0000-000000000002"),
-                "ترکیب غلیظ و مجلسی شبانه (هوش مصنوعی)",
-                "رایحهٔ عمیق و لوکس با ماندگاری طولانی",
-                [(fourth.Id, fourth.Specification.EssenceQuality ?? "ممتاز", 55m), (fifth.Id, fifth.Specification.EssenceQuality ?? "ممتاز", 45m)]),
-            new AiFormulaDefinition(
-                Guid.Parse("80000000-0000-0000-0000-000000000003"),
-                "ترکیب سه‌گانهٔ مدرن و اسپرت (هوش مصنوعی)",
-                "بالانس مرکبات، چوب و نت دریایی برای مصرف روزمره",
-                [(first.Id, first.Specification.EssenceQuality ?? "ممتاز", 45m), (third.Id, third.Specification.EssenceQuality ?? "ممتاز", 35m), (second.Id, second.Specification.EssenceQuality ?? "ممتاز", 20m)]),
-            new AiFormulaDefinition(
-                Guid.Parse("80000000-0000-0000-0000-000000000004"),
-                "امضای خاص چوب و زعفران (هوش مصنوعی)",
-                "پیشنهاد ویژهٔ فصل پاییز و زمستان",
-                [(fifth.Id, fifth.Specification.EssenceQuality ?? "ممتاز", 65m), (first.Id, first.Specification.EssenceQuality ?? "ممتاز", 35m)])
-        ];
+        if (essences.Count > 0)
+        {
+            var first = essences[0];
+            var second = essences.Count > 1 ? essences[1] : essences[0];
+            var third = essences.Count > 2 ? essences[2] : essences[0];
+            var fourth = essences.Count > 3 ? essences[3] : second;
+            var fifth = essences.Count > 4 ? essences[4] : third;
+            results.AddRange(
+            [
+                new AiFormulaDefinition(
+                    Guid.Parse("80000000-0000-0000-0000-000000000001"),
+                    "ترکیب خنک و چوبی روزانه (هوش مصنوعی)",
+                    "مناسب استفادهٔ چهارفصل با پخش بوی متعادل",
+                    [(first.Id, first.Specification.EssenceQuality ?? "ممتاز", 60m), (second.Id, second.Specification.EssenceQuality ?? "ممتاز", 40m)]),
+                new AiFormulaDefinition(
+                    Guid.Parse("80000000-0000-0000-0000-000000000002"),
+                    "ترکیب غلیظ و مجلسی شبانه (هوش مصنوعی)",
+                    "رایحهٔ عمیق و لوکس با ماندگاری طولانی",
+                    [(fourth.Id, fourth.Specification.EssenceQuality ?? "ممتاز", 55m), (fifth.Id, fifth.Specification.EssenceQuality ?? "ممتاز", 45m)]),
+                new AiFormulaDefinition(
+                    Guid.Parse("80000000-0000-0000-0000-000000000003"),
+                    "ترکیب سه‌گانهٔ مدرن و اسپرت (هوش مصنوعی)",
+                    "بالانس مرکبات، چوب و نت دریایی برای مصرف روزمره",
+                    [(first.Id, first.Specification.EssenceQuality ?? "ممتاز", 45m), (third.Id, third.Specification.EssenceQuality ?? "ممتاز", 35m), (second.Id, second.Specification.EssenceQuality ?? "ممتاز", 20m)]),
+                new AiFormulaDefinition(
+                    Guid.Parse("80000000-0000-0000-0000-000000000004"),
+                    "امضای خاص چوب و زعفران (هوش مصنوعی)",
+                    "پیشنهاد ویژهٔ فصل پاییز و زمستان",
+                    [(fifth.Id, fifth.Specification.EssenceQuality ?? "ممتاز", 65m), (first.Id, first.Specification.EssenceQuality ?? "ممتاز", 35m)])
+            ]);
+        }
+
+        if (formulaSyncBridge is not null)
+        {
+            foreach (var synced in formulaSyncBridge.GetSyncedDefinitions())
+            {
+                if (synced.Ingredients.Count > 0 && results.All(r => r.Id != synced.Id))
+                {
+                    results.Add(synced);
+                }
+            }
+        }
+
+        return results;
     }
 }
 

@@ -33,6 +33,14 @@ using Chabokyaar.Application.Modules.Platform.Fakes;
 using Chabokyaar.Application.Modules.Platform.Ports;
 using Chabokyaar.Application.Modules.Platform.Queries;
 using Chabokyaar.Application.Modules.Platform.Services;
+using Chabokyaar.Application.Modules.AiFragrance.Commands;
+using Chabokyaar.Application.Modules.AiFragrance.DTOs;
+using Chabokyaar.Application.Modules.AiFragrance.Fakes;
+using Chabokyaar.Application.Modules.AiFragrance.Ports;
+using Chabokyaar.Application.Modules.AiFragrance.Queries;
+using Core.AiFragrance.Engine.Search;
+using Core.AiFragrance.Mapping;
+using Core.AiFragrance.Ports;
 
 namespace Chabokyaar.Application;
 
@@ -144,6 +152,24 @@ public static class DependencyInjection
         services.AddTransient<IQueryHandler<GetStartupStatusQuery, StartupStatusDto>, GetStartupStatusQueryHandler>();
         services.AddTransient<IQueryHandler<GetCurrentSessionQuery, CurrentSessionDto?>, GetCurrentSessionQueryHandler>();
         services.AddTransient<IQueryHandler<GetPlatformDashboardQuery, PlatformDashboardDto>, GetPlatformDashboardQueryHandler>();
+        services.TryAddSingleton<IAccordMoodMapper, DefaultAccordMoodMapper>();
+        services.TryAddSingleton<IBlendingEngine, BlendSearchEngine>();
+        services.AddTransient<IQueryHandler<GetAtelierDashboardQuery, AtelierDashboardDto>, GetAtelierDashboardQueryHandler>();
+        services.AddTransient<IQueryHandler<GetSmartProposalBootstrapQuery, SmartProposalBootstrapDto>, GetSmartProposalBootstrapQueryHandler>();
+        services.AddTransient<IQueryHandler<SearchSmartBlendsQuery, AiFragranceResult<SmartBlendSearchResultDto>>, SearchSmartBlendsQueryHandler>();
+        services.AddTransient<IQueryHandler<GetWorkbenchBootstrapQuery, WorkbenchBootstrapDto>, GetWorkbenchBootstrapQueryHandler>();
+        services.AddTransient<IQueryHandler<AnalyzeManualBlendQuery, AiFragranceResult<ManualBlendAnalysisDto>>, AnalyzeManualBlendQueryHandler>();
+        services.AddTransient<IQueryHandler<NormalizeWorkbenchSharesQuery, IReadOnlyList<int>>, NormalizeWorkbenchSharesQueryHandler>();
+        services.AddTransient<IQueryHandler<GetPerfumeShowcaseFilterOptionsQuery, PerfumeShowcaseFilterOptionsDto>, GetPerfumeShowcaseFilterOptionsQueryHandler>();
+        services.AddTransient<IQueryHandler<GetPerfumeShowcaseQuery, PagedResult<PerfumeShowcaseCardDto>>, GetPerfumeShowcaseQueryHandler>();
+        services.AddTransient<IQueryHandler<GetPerfumeProfileDetailQuery, AiFragranceResult<PerfumeProfileDetailDto>>, GetPerfumeProfileDetailQueryHandler>();
+        services.AddTransient<IQueryHandler<GetCustomerFormulasQuery, PagedResult<CustomerFormulaRowDto, CustomerFormulasSummaryDto>>, GetCustomerFormulasQueryHandler>();
+        services.AddTransient<IQueryHandler<CalculateFormulaRefillPreviewQuery, AiFragranceResult<FormulaRefillPreviewDto>>, CalculateFormulaRefillPreviewQueryHandler>();
+        services.AddTransient<IQueryHandler<GetWorkshopSettingsQuery, WorkshopSettingsDto>, GetWorkshopSettingsQueryHandler>();
+        services.AddTransient<ICommandHandler<SaveCustomerFormulaCommand, AiFragranceResult<CustomerFormulaRowDto>>, SaveCustomerFormulaCommandHandler>();
+        services.AddTransient<ICommandHandler<RecordFormulaRefillCommand, AiFragranceResult<CustomerFormulaRowDto>>, RecordFormulaRefillCommandHandler>();
+        services.AddTransient<ICommandHandler<SaveWorkshopSettingsCommand, AiFragranceResult<WorkshopSettingsDto>>, SaveWorkshopSettingsCommandHandler>();
+        services.AddTransient<ICommandHandler<ResetWorkshopSettingsCommand, AiFragranceResult<WorkshopSettingsDto>>, ResetWorkshopSettingsCommandHandler>();
         return services;
     }
 
@@ -197,6 +223,12 @@ public static class DependencyInjection
         services.TryAddSingleton<IInventoryOnboardingPort, InMemoryInventoryOnboarding>();
         services.TryAddSingleton<IAccountingOnboardingPort, InMemoryAccountingOnboarding>();
         services.TryAddSingleton<ICatalogProductCountReader>(provider => provider.GetRequiredService<CatalogInventoryReader>());
+        services.TryAddSingleton<IAiFragranceReferenceRepository, InMemoryAiFragranceReferenceRepository>();
+        services.TryAddSingleton<IAiFragranceInventoryPort, InMemoryAiFragranceInventoryPort>();
+        services.TryAddSingleton<ICustomerFormulaRepository, InMemoryCustomerFormulaRepository>();
+        services.TryAddSingleton<IWorkshopSettingsRepository, InMemoryWorkshopSettingsRepository>();
+        services.TryAddSingleton<InMemoryAiFragranceFormulaSyncBridge>();
+        services.TryAddSingleton<IAiFragranceFormulaSyncPort>(provider => provider.GetRequiredService<InMemoryAiFragranceFormulaSyncBridge>());
         return services;
     }
 }

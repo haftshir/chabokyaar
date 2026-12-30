@@ -5,10 +5,22 @@
 
 ---
 
-## ۱. کوئری‌های خواندن داده (`Queries`) (44 مورد)
+## ۱. کوئری‌های خواندن داده (`Queries`) (56 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
+| `GetAtelierDashboardQuery` | `()` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `GetSmartProposalBootstrapQuery` | `(int? BasePerfumeId = null)` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `SearchSmartBlendsQuery` | `(SmartBlendRequestDto Request)` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `GetWorkbenchBootstrapQuery` | `()` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `AnalyzeManualBlendQuery` | `(AnalyzeManualBlendRequestDto Request)` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `NormalizeWorkbenchSharesQuery` | `( IReadOnlyList<int> Shares, int? StepPercent = null)` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `GetPerfumeShowcaseFilterOptionsQuery` | `()` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `GetPerfumeShowcaseQuery` | `( PageRequest Page, IReadOnlyList<string>? Brands = null, IReadOnlyList<string>? NoteSlugs = null, IReadOnlyList<string>? AccordSlugs = null, bool PopularWithImageOnly = true, bool InStockOnly = false, Gender? GenderFilter = null)` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `GetPerfumeProfileDetailQuery` | `( int PerfumeId, decimal? DefaultBottleGrams = null, decimal? DefaultConcentrationPercent = null)` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `GetCustomerFormulasQuery` | `( PageRequest Page, FormulaStockFilter StockFilter = FormulaStockFilter.All)` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `CalculateFormulaRefillPreviewQuery` | `( Guid FormulaId, decimal BottleGrams, decimal ConcentrationPercent)` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
+| `GetWorkshopSettingsQuery` | `()` | `—` | `Modules/AiFragrance/Queries/AiFragranceQueries.cs` |
 | `SearchReferenceFragrancesQuery` | `(string? SearchTerm = null, int PageNumber = 1, int PageSize = 20)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
 | `GetReferenceFragranceDetailsQuery` | `(long Id)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
 | `GetCatalogImageQuery` | `(string ImageKey)` | `—` | `Modules/Catalog/Queries/CatalogQueries.cs` |
@@ -56,15 +68,19 @@
 
 ---
 
-## ۲. فرمان‌های تغییر وضعیت (`Commands`) (45 مورد)
+## ۲. فرمان‌های تغییر وضعیت (`Commands`) (49 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
+| `SaveCustomerFormulaCommand` | `( Guid? FormulaId, string Title, Guid? CustomerPartyId, string? CustomerName, string? CustomerPhone, decimal DefaultBottleGrams, decimal DefaultConcentrationPercent, IReadOnlyList<FormulaPartInputDto> Parts, string? SellerNote = null)` | `—` | `Modules/AiFragrance/Commands/AiFragranceCommands.cs` |
+| `RecordFormulaRefillCommand` | `( Guid FormulaId, decimal BottleGrams, decimal ConcentrationPercent)` | `—` | `Modules/AiFragrance/Commands/AiFragranceCommands.cs` |
+| `SaveWorkshopSettingsCommand` | `( WorkshopSettingsInputDto Input)` | `—` | `Modules/AiFragrance/Commands/AiFragranceCommands.cs` |
+| `ResetWorkshopSettingsCommand` | `()` | `—` | `Modules/AiFragrance/Commands/AiFragranceCommands.cs` |
 | `SetCatalogItemActiveCommand` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
 | `SetGroupCatalogItemsActiveCommand` | `(ImmutableArray<CatalogItemActiveInputDto> Lines)` | `—` | `Modules/Catalog/Commands/CatalogItemCommands.cs` |
 | `SavePurchaseDraftCommand` | `( Guid? DraftId, string InvoiceNumber, DateOnly InvoiceDate, Guid? SupplierPartyId, IReadOnlyList<PurchaseLineInputDto> Lines)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
 | `QuickCreateSupplierCommand` | `( string FullName, string PhoneNumber)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
-| `QuickCreateCatalogItemForPurchaseCommand` | `( CatalogItemKind CategoryKind, string Name, string BrandName, string? QualityGrade, decimal InitialQuantity, decimal UnitPurchasePriceRials, decimal? OptionalReplacementPriceRials, string? Barcode = null)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
+| `QuickCreateCatalogItemForPurchaseCommand` | `( CatalogItemKind CategoryKind, string Name, string BrandName, string? QualityGrade, decimal InitialQuantity, decimal UnitPurchasePriceRials, decimal? OptionalReplacementPriceRials, string? Barcode = null, decimal? VolumeMl = null, PerfumeEdition? Edition = null)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
 | `FinalizePurchaseInvoiceCommand` | `( string InvoiceNumber, DateOnly InvoiceDate, Guid SupplierPartyId, IReadOnlyList<PurchaseLineInputDto> Lines, IReadOnlyList<PurchasePaymentLineDto> Payments, bool AllowAdvancePrepayment = false)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
 | `RecordPartialReturnCommand` | `( Guid SourceInvoiceId, IReadOnlyList<ReturnLineInputDto> Lines, ReturnSettlementMode SettlementMode, decimal CashOrBankRefundedRials, Guid? RefundTreasuryResourceId = null)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
 | `RecordFullReturnCommand` | `( Guid SourceInvoiceId, IReadOnlyList<ReturnLineInputDto> Lines, ReturnSettlementMode SettlementMode, decimal CashOrBankRefundedRials, Guid? RefundTreasuryResourceId = null)` | `—` | `Modules/Commerce/Commands/PurchaseAndReturnCommands.cs` |
@@ -108,13 +124,45 @@
 
 ---
 
-## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (121 مورد)
+## ۳. مدل‌های انتقال داده و خروجی‌ها (`DTOs & Results`) (153 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
 | `PagedResult<T>` | `( IReadOnlyList<T> Items, int TotalCount, int PageNumber, int PageSize)` | `—` | `Common/Pagination/PagedResult.cs` |
 | `PagedResult<TItem, TSummary>` | `( IReadOnlyList<TItem> Items, int TotalCount, int PageNumber, int PageSize, TSummary Summary) : PagedResult<TItem>(Items, TotalCount, PageNumber, PageSize)` | `—` | `Common/Pagination/PagedResult.cs` |
 | `PageRequest` | `( int PageNumber = 1, int PageSize = 25, string? SearchTerm = null, string? SortBy = null, bool SortDescending = false)` | `—` | `Common/Pagination/PageRequest.cs` |
+| `AiFragranceResult<T>` | `(T? Value, AppError? Error = null)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `AtelierDashboardDto` | `( int ReadyEssenceCount, int PerfumesWithImageCount, int SavedFormulasCount, int TotalReferencePerfumesCount = 0, int FormulasWithShortageCount = 0)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `WorkshopSettingsDto` | `( decimal DefaultBottleGrams, decimal DefaultConcentrationPercent, int ShareStepPercent, int MaxEssencesInBlend, SearchSpeedMode SearchSpeed, ProposalVarietyMode ProposalVariety, bool IsOfflineDatabaseReady, int ReferencePerfumeCount, int ReferencePerfumesWithImageCount)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `WorkshopSettingsInputDto` | `( decimal DefaultBottleGrams, decimal DefaultConcentrationPercent, int ShareStepPercent, int MaxEssencesInBlend, SearchSpeedMode SearchSpeed, ProposalVarietyMode ProposalVariety)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `AccordOptionDto` | `( string Slug, string TitleFa)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `OccasionOptionDto` | `( Occasion Occasion, string TitleFa, string SubtitleFa)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `MoodFamilyOptionDto` | `( string Key, string TitleFa, FragranceFamily? Family, Mood? Mood)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `BasePerfumeBannerDto` | `( int PerfumeId, string NameFa, string BrandName, Gender Gender, Season RecommendedSeason, Daypart RecommendedDaypart, IReadOnlyList<Occasion> SuggestedOccasions, IReadOnlyList<FragranceFamily> SuggestedFamilies, IReadOnlyList<Mood> SuggestedMoods)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `SmartProposalBootstrapDto` | `( WorkshopSettingsDto Settings, IReadOnlyList<AccordOptionDto> AvailableAccords, BasePerfumeBannerDto? BasePerfume, IReadOnlyList<OccasionOptionDto> AvailableOccasions, IReadOnlyList<MoodFamilyOptionDto> AvailableMoodFamilies)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `SmartBlendRequestDto` | `( Gender? Gender, Season? Season, Daypart? Daypart, IReadOnlyList<Occasion> TargetOccasions, IReadOnlyList<FragranceFamily> PreferredFamilies, IReadOnlyList<Mood> TargetMoods, decimal BottleGrams, decimal ConcentrationPercent, IReadOnlyList<string> ExcludedAccordSlugs, int? BasePerfumeId = null, int ProposalCount = 3)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `SensoryCharacterDto` | `( int WarmthPercent, int FreshnessPercent, int SweetnessPercent, string LongevityLabelFa, string SillageLabelFa, int LongevityOutOfTen, int SillageOutOfTen, string TemperamentTitleFa)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `NotePyramidSummaryDto` | `( IReadOnlyList<string> TopNotesFa, IReadOnlyList<string> HeartNotesFa, IReadOnlyList<string> BaseNotesFa, string FamilyTitleFa)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `OccasionChipDto` | `( Occasion Occasion, string TitleFa, int AffinityPercent, string ExplanationFa)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `BlendProposalIngredientDto` | `( int EssencePerfumeId, Guid? CatalogItemId, string EssenceTitleFa, string BrandName, int SharePercent, decimal Grams, decimal AvailableGrams, decimal PricePerGramRials, decimal LinePriceRials)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `BlendProposalCardDto` | `( int Rank, bool IsHero, string TitleFa, string DistinctionBadgeFa, int HarmonyPercent, string TemperamentSummaryFa, string LongevityLabelFa, string SillageLabelFa, decimal BottleGrams, decimal ConcentrationPercent, decimal TotalEssenceGrams, decimal FixativeGrams, decimal EstimatedPriceRials, SensoryCharacterDto Character, IReadOnlyList<BlendProposalIngredientDto> Ingredients)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `SmartBlendSearchResultDto` | `( IReadOnlyList<BlendProposalCardDto> Proposals, string? EmptyReason)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `ShopEssenceOptionDto` | `( int EssencePerfumeId, Guid? CatalogItemId, string TitleFa, string BrandName, string DominantAccordFa, decimal AvailableGrams, decimal PricePerGramRials, bool IsInStock)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `WorkbenchBootstrapDto` | `( WorkshopSettingsDto Settings, IReadOnlyList<ShopEssenceOptionDto> AvailableEssences)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `WorkbenchPartInputDto` | `( int EssencePerfumeId, int SharePercent)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `AnalyzeManualBlendRequestDto` | `( IReadOnlyList<WorkbenchPartInputDto> Parts, decimal BottleGrams, decimal ConcentrationPercent)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `WorkbenchLineCalculatedDto` | `( int EssencePerfumeId, Guid? CatalogItemId, string EssenceTitleFa, string BrandName, int SharePercent, decimal Grams, decimal AvailableGrams, decimal PricePerGramRials, decimal LinePriceRials, bool HasSufficientStock)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `ManualBlendAnalysisDto` | `( bool IsBalanced, int TotalPercent, string? BalanceWarningFa, decimal BottleGrams, decimal ConcentrationPercent, decimal TotalEssenceGrams, decimal FixativeGrams, decimal EstimatedPriceRials, int HarmonyPercent, IReadOnlyList<WorkbenchLineCalculatedDto> Lines, SensoryCharacterDto Character, NotePyramidSummaryDto Notes, IReadOnlyList<OccasionChipDto> BestOccasions)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `TagFilterOptionDto` | `( string Slug, string TitleFa)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `PerfumeShowcaseFilterOptionsDto` | `( IReadOnlyList<string> Brands, IReadOnlyList<TagFilterOptionDto> Notes, IReadOnlyList<TagFilterOptionDto> Accords)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `PerfumeShowcaseCardDto` | `( int PerfumeId, string NameFa, string LatinName, string BrandName, Gender Gender, string GenderTitleFa, int? Year, string TemperamentAndKeyNoteFa, bool HasImage, string? ImageKey, bool IsEssenceInStock, decimal AvailableEssenceGrams, string StockBadgeFa, IReadOnlyList<string> TopAccordTitlesFa)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `PerfumeProfileDetailDto` | `( int PerfumeId, string NameFa, string LatinName, string BrandName, Gender Gender, string GenderTitleFa, int? Year, string ShortNarrativeFa, bool HasImage, string? ImageKey, bool IsEssenceInStock, int? DirectShopEssencePerfumeId, decimal AvailableEssenceGrams, string StockStatusBadgeFa, string TemperamentTitleFa, string BestSeasonTitleFa, int LongevityOutOfTen, int SillageOutOfTen, SensoryCharacterDto Character, NotePyramidSummaryDto Notes, IReadOnlyList<OccasionChipDto> TopOccasions, string? UnsuitableOccasionWarningFa, decimal PreviewBottleGrams, decimal PreviewConcentrationPercent, IReadOnlyList<BlendProposalCardDto> SimilarReadyFormulas)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `FormulaPartInputDto` | `( int EssencePerfumeId, int SharePercent)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `CustomerFormulaPartDto` | `( int EssencePerfumeId, Guid? CatalogItemId, string EssenceTitleFa, int SharePercent, decimal DefaultGrams, decimal AvailableGrams, bool HasSufficientStock)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `CustomerFormulaRowDto` | `( Guid FormulaId, string Title, Guid? CustomerPartyId, string CustomerDisplayName, string? CustomerPhone, bool IsPublicShowcase, decimal DefaultBottleGrams, decimal DefaultConcentrationPercent, decimal DefaultEssenceGrams, decimal DefaultFixativeGrams, decimal EstimatedPriceRials, IReadOnlyList<CustomerFormulaPartDto> Parts, string PartsSummaryFa, bool AllInStock, string StockStatusBadgeFa, IReadOnlyList<string> ShortageItems, int RefillCount, DateOnly? LastRefilledOn, DateTimeOffset UpdatedAt, string? SellerNote)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `CustomerFormulasSummaryDto` | `( int TotalFormulasCount, int ReadyToRefillCount, int ShortageCount)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `RefillIngredientLineDto` | `( int EssencePerfumeId, Guid? CatalogItemId, string EssenceTitleFa, int SharePercent, decimal RequiredGrams, decimal AvailableGrams, decimal PricePerGramRials, decimal LinePriceRials, bool HasSufficientStock)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
+| `FormulaRefillPreviewDto` | `( Guid FormulaId, string FormulaTitle, IReadOnlyList<RefillIngredientLineDto> Lines, decimal TotalEssenceGrams, decimal FixativeGrams, decimal TotalBottleGrams, decimal ConcentrationPercent, decimal EstimatedPriceRials, bool AllInStock, IReadOnlyList<string> ShortageItems)` | `—` | `Modules/AiFragrance/DTOs/AiFragranceDtos.cs` |
 | `CatalogItemActiveInputDto` | `(Guid ProductId, bool IsActive)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `ReferenceFragranceDto` | `(long Id, string Name, string Brand, string? ImageKey)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
 | `ReferenceFragranceDetailsDto` | `(ReferenceFragranceDto Summary, FragranceSource Source, FragranceDetails Details, ImmutableArray<FragranceNote> Notes, ImmutableArray<FragranceAccord> Accords, ImmutableArray<SimilarFragrance> Similar)` | `—` | `Modules/Catalog/DTOs/CatalogDtos.cs` |
@@ -236,10 +284,13 @@
 
 ---
 
-## ۴. شمارش‌ها (`Enums`) (13 مورد)
+## ۴. شمارش‌ها (`Enums`) (16 مورد)
 
 | نام قرارداد | فیلدها / امضا | ارث‌بری / خروجی | فایل منبع |
 |---|---|---|---|
+| `SearchSpeedMode` | `Fast \| Balanced \| Deep` | `enum` | `Modules/AiFragrance/DTOs/AiFragranceEnums.cs` |
+| `ProposalVarietyMode` | `Close \| BalancedVariety \| Distinct` | `enum` | `Modules/AiFragrance/DTOs/AiFragranceEnums.cs` |
+| `FormulaStockFilter` | `All \| ReadyToRefill \| HasShortage` | `enum` | `Modules/AiFragrance/DTOs/AiFragranceEnums.cs` |
 | `PurchasePaymentMethodKind` | `Pos \| Cash \| CardToCard \| BankTransfer \| PayableCheque` | `enum` | `Modules/Commerce/DTOs/PurchaseAndReturnDtos.cs` |
 | `SalesCatalogGroup` | `Essence \| Cologne \| StandardItem \| Bottle \| Fixative` | `enum` | `Modules/Commerce/DTOs/SalesDtos.cs` |
 | `SalesPaymentMethodKind` | `Pos \| Cash \| CardToCard \| Cheque \| Transfer` | `enum` | `Modules/Commerce/DTOs/SalesDtos.cs` |
