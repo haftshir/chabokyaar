@@ -56,5 +56,20 @@ dialog .panel { margin: 0; box-shadow: none; }
 .field { display: grid; gap: 5px; margin-bottom: 14px; }
 .field input, .field select { width: 100%; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.summary-strip { display: flex; flex-wrap: wrap; gap: 26px; padding: 15px 20px; color: #71828e; border-bottom: 1px solid #eef2f4; }
+.summary-strip b { display: block; color: #173b41; font-variant-numeric: tabular-nums; }
+.ledger-filters label { display: grid; gap: 4px; color: #71828e; font-size: 12px; }
+.ledger-filters input, .ledger-filters select { min-width: 140px; }
+.pagination { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; color: #71828e; }
+.button:disabled { opacity: .45; cursor: not-allowed; }
+dialog { max-height: 90vh; overflow: auto; }
+.field input[type="checkbox"], .field input[type="radio"] { width: auto; min-width: auto; }
+fieldset.field { border: 0; padding: 0; }
+.radio-row { display: flex; gap: 25px; }
+.balance-box { background: #edf8f5; padding: 12px; border-radius: 9px; margin-bottom: 15px; color: #126a5e; }
+.method-section { padding: 14px; background: #f7fafb; border-radius: 10px; margin-bottom: 14px; }
+.toast { position: fixed; left: 24px; bottom: 24px; max-width: 450px; padding: 15px; border-radius: 10px; background: #126a5e; color: white; z-index: 10; }
+[hidden] { display: none !important; }
 @media (max-width: 900px) { .sidebar { width: 180px; flex-basis: 180px; } .cards { grid-template-columns: repeat(2, 1fr); } .grid-two { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .layout { display: block; } .sidebar { width: 100%; padding: 14px; } .sidebar nav { display: flex; overflow-x: auto; } .nav-link { white-space: nowrap; } .brand { margin: 0 0 10px; } .nav-label { display: none; } .content { padding: 20px 14px; } .topbar { padding: 12px 14px; } .heading { flex-wrap: wrap; } }
