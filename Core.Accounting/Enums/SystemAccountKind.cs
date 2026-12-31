@@ -12,5 +12,7 @@ public enum SystemAccountKind
     SalesDiscount,
     SalesReturn,
     CostOfGoodsSold,
-    OperatingExpense
+    OperatingExpense,
+    OwnerContribution,
+    OwnerWithdrawal
 }

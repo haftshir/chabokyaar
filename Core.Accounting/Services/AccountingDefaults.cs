@@ -31,6 +31,8 @@ public sealed class AccountingDefaults
             [SystemAccountKind.Inventory] = Account.CreateSystem("1301", "موجودی کالا", AccountType.Asset, AccountNature.Debit),
             [SystemAccountKind.AccountsPayable] = Account.CreateSystem("2101", "حساب‌های پرداختنی", AccountType.Liability, AccountNature.Credit),
             [SystemAccountKind.Capital] = Account.CreateSystem("3101", "سرمایه", AccountType.Equity, AccountNature.Credit),
+            [SystemAccountKind.OwnerContribution] = Account.CreateSystem("3102", "آورده مالک", AccountType.Equity, AccountNature.Credit),
+            [SystemAccountKind.OwnerWithdrawal] = Account.CreateSystem("3103", "برداشت مالک", AccountType.Equity, AccountNature.Debit),
             [SystemAccountKind.SalesRevenue] = Account.CreateSystem("4101", "درآمد فروش", AccountType.Revenue, AccountNature.Credit),
             [SystemAccountKind.SalesDiscount] = Account.CreateSystem("4201", "تخفیف فروش", AccountType.ContraRevenue, AccountNature.Debit),
             [SystemAccountKind.SalesReturn] = Account.CreateSystem("4202", "برگشت از فروش", AccountType.ContraRevenue, AccountNature.Debit),

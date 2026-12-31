@@ -78,6 +78,23 @@ public sealed class BankAccount : AggregateRoot<BankAccountId>
         DebitForOutgoingCheque(amount);
     }
 
+    internal void WithdrawForOwner(Money amount)
+    {
+        EnsureActive();
+        EnsurePositive(amount);
+        if (Balance.Rials < amount.Rials) throw new TreasuryDomainException("موجودی حساب بانکی کافی نیست.", "TREASURY_BANK_INSUFFICIENT_FUNDS");
+        Balance -= amount;
+        HasOperationalHistory = true;
+    }
+
+    internal void ReceiveFromOwner(Money amount)
+    {
+        EnsureActive();
+        EnsurePositive(amount);
+        Balance += amount;
+        HasOperationalHistory = true;
+    }
+
     public Expense RecordPaidExpense(Money amount, string label, bool isWage = false, PartyId? partyId = null, Guid? referenceDocumentId = null)
     {
         var expense = Expense.RecordPaid(amount, label, isWage, partyId, Id.Value, referenceDocumentId);
