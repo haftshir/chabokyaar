@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>منابع مالی | چابک‌یار</title>
+    <script src="tailwind.js" > </script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="prototype.js" defer></script>
+</head>
+<body>
+    <div class="layout min-h-screen flex">
+        <aside class="sidebar">
+            <div class="brand">چابک‌یار <small>مدیریت هوشمند کسب‌وکار</small></div>
+            <div class="nav-label">مالی و حسابداری</div>
+            <nav aria-label="صفحات مالی">
+                <a class="nav-link" href="dashboard.html">داشبورد مالی</a>
+                <a class="nav-link active" href="resources.html" aria-current="page">منابع مالی</a>
+                <a class="nav-link" href="ledger.html">گردش منابع</a>
+                <a class="nav-link" href="payments.html">دریافت و پرداخت</a>
+                <a class="nav-link" href="cheques.html">مدیریت چک‌ها</a>
+                <a class="nav-link" href="expenses.html">هزینه‌ها</a>
+                <a class="nav-link" href="parties.html">طرف‌حساب‌ها</a>
+                <a class="nav-link" href="profit.html">سود و زیان</a>
+                <a class="nav-link" href="accounting.html">حسابداری</a>
+                <a class="nav-link" href="owner.html">حساب مالک</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar"><span>خانه / مالی و حسابداری / منابع مالی</span><span>نمونهٔ طراحی · داده‌های فرضی</span></header>
+            <main class="content mx-auto">
+                <div class="heading">
+                    <div><div class="eyebrow">مالی و حسابداری</div><h1>منابع مالی</h1><p class="muted">مدیریت صندوق‌ها، حساب‌های بانکی و مسیرهای دریافت</p></div>
+                    <button class="button primary" data-dialog="form-0">＋ تعریف منبع</button>
+                </div>
+                <div class="cards grid gap-4">
+                <article class="card"><div class="card-label">کل موجودی منابع</div><strong class="card-value">۴۸۵٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان · فقط صندوق و بانک</div></article>
+                <article class="card"><div class="card-label">صندوق‌ها</div><strong class="card-value">۸۵٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان · ۱ صندوق فعال</div></article>
+                <article class="card"><div class="card-label">حساب‌های بانکی</div><strong class="card-value">۴۰۰٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان · ۲ حساب فعال</div></article>
+                <article class="card"><div class="card-label">مسیرهای دریافت</div><strong class="card-value">۳</strong><div class="card-note">کارت‌خوان و درگاه</div></article>
+                </div>
+                <div class="notice">کارت‌خوان و درگاه موجودی مستقل ندارند و دریافت آن‌ها به حساب بانکی متصل منظور می‌شود.</div>
+                <div class="filters" aria-label="فرم‌های پیشنهادی"><button class="button" data-dialog="form-0">تعریف صندوق</button> <button class="button" data-dialog="form-1">تعریف حساب بانکی</button> <button class="button" data-dialog="form-2">تعریف کارت‌خوان</button> <button class="button" data-dialog="form-3">تعریف درگاه</button></div>
+                <section class="panel"><div class="panel-head"><h2>فهرست منابع مالی</h2><span class="muted">داده‌های نمونه</span></div><div class="filters"><input type="search" data-search="main-table" placeholder="جستجو در فهرست..." aria-label="جستجو"><select aria-label="فیلتر بازه"><option>بازه: ماه جاری</option><option>همه بازه‌ها</option></select><select aria-label="فیلتر وضعیت"><option>همه وضعیت‌ها</option></select></div><div class="table-wrap"><table id="main-table"><thead><tr><th>عنوان</th><th>نوع</th><th>حساب متصل</th><th>موجودی (تومان)</th><th>وضعیت</th></tr></thead><tbody><tr><td>صندوق فروشگاه</td><td>صندوق</td><td>—</td><td>۸۵٬۰۰۰٬۰۰۰</td><td>پیش‌فرض</td></tr><tr><td>بانک ملت</td><td>حساب بانکی</td><td>—</td><td>۲۴۰٬۰۰۰٬۰۰۰</td><td>فعال</td></tr><tr><td>کارت‌خوان فروشگاه</td><td>کارت‌خوان</td><td>بانک ملت</td><td>—</td><td>فعال</td></tr><tr><td>درگاه آنلاین</td><td>درگاه</td><td>بانک سامان</td><td>—</td><td>فعال</td></tr></tbody></table></div></section>
+                <p class="footnote">این صفحه یک پیشنهاد برای گفتگو است؛ ارقام، فرم‌ها و جزئیات قابل تغییرند. واحد مبالغ نمایشی تومان است.</p>
+            </main>
+        </div>
+    </div>
+    <dialog id="form-0"><div class="panel"><div class="panel-head"><h2>تعریف صندوق</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>عنوان صندوق</span><input placeholder="عنوان صندوق"></label><label class="field"><span>موجودی اولیه (تومان)</span><input placeholder="موجودی اولیه (تومان)"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+    <dialog id="form-1"><div class="panel"><div class="panel-head"><h2>تعریف حساب بانکی</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>عنوان حساب</span><input placeholder="عنوان حساب"></label><label class="field"><span>نام بانک</span><input placeholder="نام بانک"></label><label class="field"><span>شماره کارت</span><input placeholder="شماره کارت"></label><label class="field"><span>شماره حساب (اختیاری)</span><input placeholder="شماره حساب (اختیاری)"></label><label class="field"><span>شبا (اختیاری)</span><input placeholder="شبا (اختیاری)"></label><label class="field"><span>موجودی اولیه (تومان)</span><input placeholder="موجودی اولیه (تومان)"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+    <dialog id="form-2"><div class="panel"><div class="panel-head"><h2>تعریف کارت‌خوان</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>عنوان</span><input placeholder="عنوان"></label><label class="field"><span>شماره پایانه</span><input placeholder="شماره پایانه"></label><label class="field"><span>حساب بانکی متصل</span><input placeholder="حساب بانکی متصل"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+    <dialog id="form-3"><div class="panel"><div class="panel-head"><h2>تعریف درگاه</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>عنوان</span><input placeholder="عنوان"></label><label class="field"><span>شناسه درگاه</span><input placeholder="شناسه درگاه"></label><label class="field"><span>حساب بانکی متصل</span><input placeholder="حساب بانکی متصل"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+</body>
+</html>

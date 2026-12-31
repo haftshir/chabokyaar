@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>دریافت و پرداخت | چابک‌یار</title>
+    <script src="tailwind.js" > </script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="prototype.js" defer></script>
+</head>
+<body>
+    <div class="layout min-h-screen flex">
+        <aside class="sidebar">
+            <div class="brand">چابک‌یار <small>مدیریت هوشمند کسب‌وکار</small></div>
+            <div class="nav-label">مالی و حسابداری</div>
+            <nav aria-label="صفحات مالی">
+                <a class="nav-link" href="dashboard.html">داشبورد مالی</a>
+                <a class="nav-link" href="resources.html">منابع مالی</a>
+                <a class="nav-link" href="ledger.html">گردش منابع</a>
+                <a class="nav-link active" href="payments.html" aria-current="page">دریافت و پرداخت</a>
+                <a class="nav-link" href="cheques.html">مدیریت چک‌ها</a>
+                <a class="nav-link" href="expenses.html">هزینه‌ها</a>
+                <a class="nav-link" href="parties.html">طرف‌حساب‌ها</a>
+                <a class="nav-link" href="profit.html">سود و زیان</a>
+                <a class="nav-link" href="accounting.html">حسابداری</a>
+                <a class="nav-link" href="owner.html">حساب مالک</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar"><span>خانه / مالی و حسابداری / دریافت و پرداخت</span><span>نمونهٔ طراحی · داده‌های فرضی</span></header>
+            <main class="content mx-auto">
+                <div class="heading">
+                    <div><div class="eyebrow">مالی و حسابداری</div><h1>دریافت و پرداخت</h1><p class="muted">ثبت و پیگیری مبادلات مالی با طرف‌حساب‌ها</p></div>
+                    <button class="button primary" data-dialog="form-0">＋ ثبت دریافت یا پرداخت</button>
+                </div>
+                <div class="cards grid gap-4">
+                <article class="card"><div class="card-label">دریافت‌های بازه</div><strong class="card-value">۱۲۸٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">پرداخت‌های بازه</div><strong class="card-value">۷۲٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">تعداد دریافت</div><strong class="card-value">۱۸</strong><div class="card-note">عملیات</div></article>
+                <article class="card"><div class="card-label">تعداد پرداخت</div><strong class="card-value">۹</strong><div class="card-note">عملیات</div></article>
+                </div>
+                <div class="notice">برای دریافت یا پرداخت، طرف‌حساب، تاریخ، مبلغ و روش الزامی است؛ چک چرخهٔ مستقل دارد.</div>
+                <div class="filters" aria-label="فرم‌های پیشنهادی"><button class="button" data-dialog="form-0">ثبت دریافت</button> <button class="button" data-dialog="form-1">ثبت پرداخت</button></div>
+                <section class="panel"><div class="panel-head"><h2>فهرست دریافت و پرداخت</h2><span class="muted">داده‌های نمونه</span></div><div class="filters"><input type="search" data-search="main-table" placeholder="جستجو در فهرست..." aria-label="جستجو"><select aria-label="فیلتر بازه"><option>بازه: ماه جاری</option><option>همه بازه‌ها</option></select><select aria-label="فیلتر وضعیت"><option>همه وضعیت‌ها</option></select></div><div class="table-wrap"><table id="main-table"><thead><tr><th>تاریخ</th><th>نوع</th><th>طرف‌حساب</th><th>روش</th><th>منبع / مسیر</th><th>مبلغ</th></tr></thead><tbody><tr><td>۱۴۰۵/۱۰/۱۰</td><td>دریافت</td><td>فروشگاه آریا</td><td>کارت‌خوان</td><td>بانک ملت</td><td>۲۴٬۰۰۰٬۰۰۰</td></tr><tr><td>۱۴۰۵/۱۰/۰۹</td><td>پرداخت</td><td>شرکت نگین</td><td>کارت‌به‌کارت</td><td>بانک سامان</td><td>۱۸٬۰۰۰٬۰۰۰</td></tr><tr><td>۱۴۰۵/۱۰/۰۸</td><td>دریافت</td><td>مریم محمدی</td><td>نقدی</td><td>صندوق فروشگاه</td><td>۶٬۰۰۰٬۰۰۰</td></tr></tbody></table></div></section>
+                <p class="footnote">این صفحه یک پیشنهاد برای گفتگو است؛ ارقام، فرم‌ها و جزئیات قابل تغییرند. واحد مبالغ نمایشی تومان است.</p>
+            </main>
+        </div>
+    </div>
+    <dialog id="form-0"><div class="panel"><div class="panel-head"><h2>ثبت دریافت</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>طرف‌حساب</span><input placeholder="طرف‌حساب"></label><label class="field"><span>مبلغ (تومان)</span><input placeholder="مبلغ (تومان)"></label><label class="field"><span>تاریخ</span><input placeholder="تاریخ"></label><label class="field"><span>روش دریافت</span><input placeholder="روش دریافت"></label><label class="field"><span>صندوق، بانک یا دستگاه مرتبط</span><input placeholder="صندوق، بانک یا دستگاه مرتبط"></label><label class="field"><span>شماره پیگیری (اختیاری)</span><input placeholder="شماره پیگیری (اختیاری)"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+    <dialog id="form-1"><div class="panel"><div class="panel-head"><h2>ثبت پرداخت</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>طرف‌حساب</span><input placeholder="طرف‌حساب"></label><label class="field"><span>مبلغ (تومان)</span><input placeholder="مبلغ (تومان)"></label><label class="field"><span>تاریخ</span><input placeholder="تاریخ"></label><label class="field"><span>روش پرداخت</span><input placeholder="روش پرداخت"></label><label class="field"><span>منبع یا مسیر مرتبط</span><input placeholder="منبع یا مسیر مرتبط"></label><label class="field"><span>شماره پیگیری (اختیاری)</span><input placeholder="شماره پیگیری (اختیاری)"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+</body>
+</html>

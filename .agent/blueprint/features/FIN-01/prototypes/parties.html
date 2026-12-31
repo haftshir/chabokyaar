@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>طرف‌حساب‌ها | چابک‌یار</title>
+    <script src="tailwind.js" > </script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="prototype.js" defer></script>
+</head>
+<body>
+    <div class="layout min-h-screen flex">
+        <aside class="sidebar">
+            <div class="brand">چابک‌یار <small>مدیریت هوشمند کسب‌وکار</small></div>
+            <div class="nav-label">مالی و حسابداری</div>
+            <nav aria-label="صفحات مالی">
+                <a class="nav-link" href="dashboard.html">داشبورد مالی</a>
+                <a class="nav-link" href="resources.html">منابع مالی</a>
+                <a class="nav-link" href="ledger.html">گردش منابع</a>
+                <a class="nav-link" href="payments.html">دریافت و پرداخت</a>
+                <a class="nav-link" href="cheques.html">مدیریت چک‌ها</a>
+                <a class="nav-link" href="expenses.html">هزینه‌ها</a>
+                <a class="nav-link active" href="parties.html" aria-current="page">طرف‌حساب‌ها</a>
+                <a class="nav-link" href="profit.html">سود و زیان</a>
+                <a class="nav-link" href="accounting.html">حسابداری</a>
+                <a class="nav-link" href="owner.html">حساب مالک</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar"><span>خانه / مالی و حسابداری / طرف‌حساب‌ها</span><span>نمونهٔ طراحی · داده‌های فرضی</span></header>
+            <main class="content mx-auto">
+                <div class="heading">
+                    <div><div class="eyebrow">مالی و حسابداری</div><h1>طرف‌حساب‌ها</h1><p class="muted">نمای بدهکاری، بستانکاری و گردش هر طرف‌حساب</p></div>
+                    
+                </div>
+                <div class="cards grid gap-4">
+                <article class="card"><div class="card-label">جمع طلب از دیگران</div><strong class="card-value">۱۸۲٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">جمع بدهی به دیگران</div><strong class="card-value">۹۶٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">خالص بازار</div><strong class="card-value">۸۶٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان · به نفع ما</div></article>
+                <article class="card"><div class="card-label">طرف‌حساب‌های دارای مانده</div><strong class="card-value">۲۴</strong><div class="card-note">شخص</div></article>
+                </div>
+                
+                
+                <section class="panel"><div class="panel-head"><h2>فهرست طرف‌حساب‌ها</h2><span class="muted">داده‌های نمونه</span></div><div class="filters"><input type="search" data-search="main-table" placeholder="جستجو در فهرست..." aria-label="جستجو"><select aria-label="فیلتر بازه"><option>بازه: ماه جاری</option><option>همه بازه‌ها</option></select><select aria-label="فیلتر وضعیت"><option>همه وضعیت‌ها</option></select></div><div class="table-wrap"><table id="main-table"><thead><tr><th>طرف‌حساب</th><th>نقش</th><th>طلب ما</th><th>بدهی ما</th><th>خالص</th></tr></thead><tbody><tr><td>فروشگاه آریا</td><td>مشتری</td><td>۵۴٬۰۰۰٬۰۰۰</td><td>۰</td><td>۵۴٬۰۰۰٬۰۰۰ طلب</td></tr><tr><td>شرکت نگین</td><td>تأمین‌کننده</td><td>۰</td><td>۳۲٬۰۰۰٬۰۰۰</td><td>۳۲٬۰۰۰٬۰۰۰ بدهی</td></tr><tr><td>مریم محمدی</td><td>مشتری / همکار</td><td>۱۲٬۰۰۰٬۰۰۰</td><td>۴٬۰۰۰٬۰۰۰</td><td>۸٬۰۰۰٬۰۰۰ طلب</td></tr></tbody></table></div></section>
+                <p class="footnote">این صفحه یک پیشنهاد برای گفتگو است؛ ارقام، فرم‌ها و جزئیات قابل تغییرند. واحد مبالغ نمایشی تومان است.</p>
+            </main>
+        </div>
+    </div>
+    <dialog id="form-0"><div class="panel"><div class="panel-head"><h2>گردش طرف‌حساب</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>طرف‌حساب</span><input placeholder="طرف‌حساب"></label><label class="field"><span>از تاریخ</span><input placeholder="از تاریخ"></label><label class="field"><span>تا تاریخ</span><input placeholder="تا تاریخ"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+</body>
+</html>

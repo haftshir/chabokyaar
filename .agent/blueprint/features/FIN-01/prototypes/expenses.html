@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>هزینه‌ها | چابک‌یار</title>
+    <script src="tailwind.js" > </script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="prototype.js" defer></script>
+</head>
+<body>
+    <div class="layout min-h-screen flex">
+        <aside class="sidebar">
+            <div class="brand">چابک‌یار <small>مدیریت هوشمند کسب‌وکار</small></div>
+            <div class="nav-label">مالی و حسابداری</div>
+            <nav aria-label="صفحات مالی">
+                <a class="nav-link" href="dashboard.html">داشبورد مالی</a>
+                <a class="nav-link" href="resources.html">منابع مالی</a>
+                <a class="nav-link" href="ledger.html">گردش منابع</a>
+                <a class="nav-link" href="payments.html">دریافت و پرداخت</a>
+                <a class="nav-link" href="cheques.html">مدیریت چک‌ها</a>
+                <a class="nav-link active" href="expenses.html" aria-current="page">هزینه‌ها</a>
+                <a class="nav-link" href="parties.html">طرف‌حساب‌ها</a>
+                <a class="nav-link" href="profit.html">سود و زیان</a>
+                <a class="nav-link" href="accounting.html">حسابداری</a>
+                <a class="nav-link" href="owner.html">حساب مالک</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar"><span>خانه / مالی و حسابداری / هزینه‌ها</span><span>نمونهٔ طراحی · داده‌های فرضی</span></header>
+            <main class="content mx-auto">
+                <div class="heading">
+                    <div><div class="eyebrow">مالی و حسابداری</div><h1>هزینه‌ها</h1><p class="muted">ثبت هزینه‌های پرداخت‌شده و دسته‌بندی آن‌ها</p></div>
+                    <button class="button primary" data-dialog="form-0">＋ ثبت هزینه</button>
+                </div>
+                <div class="cards grid gap-4">
+                <article class="card"><div class="card-label">هزینه‌های بازه</div><strong class="card-value">۴۶٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">دستمزد</div><strong class="card-value">۲۴٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">اجاره</div><strong class="card-value">۱۵٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">سایر هزینه‌ها</div><strong class="card-value">۷٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                </div>
+                <div class="notice">هزینه‌ها پرداخت فوری دارند؛ تعیین طرف‌حساب برای دستمزد الزامی است.</div>
+                <div class="filters" aria-label="فرم‌های پیشنهادی"><button class="button" data-dialog="form-0">ثبت هزینه</button> <button class="button" data-dialog="form-1">مدیریت دسته‌های هزینه</button></div>
+                <section class="panel"><div class="panel-head"><h2>فهرست هزینه‌ها</h2><span class="muted">داده‌های نمونه</span></div><div class="filters"><input type="search" data-search="main-table" placeholder="جستجو در فهرست..." aria-label="جستجو"><select aria-label="فیلتر بازه"><option>بازه: ماه جاری</option><option>همه بازه‌ها</option></select><select aria-label="فیلتر وضعیت"><option>همه وضعیت‌ها</option></select></div><div class="table-wrap"><table id="main-table"><thead><tr><th>تاریخ</th><th>عنوان</th><th>دسته / برچسب</th><th>طرف‌حساب</th><th>منبع</th><th>مبلغ</th></tr></thead><tbody><tr><td>۱۴۰۵/۱۰/۰۸</td><td>اجاره فروشگاه</td><td>اجاره</td><td>—</td><td>بانک ملت</td><td>۱۵٬۰۰۰٬۰۰۰</td></tr><tr><td>۱۴۰۵/۱۰/۰۵</td><td>دستمزد دی</td><td>دستمزد</td><td>مریم محمدی</td><td>بانک سامان</td><td>۲۴٬۰۰۰٬۰۰۰</td></tr><tr><td>۱۴۰۵/۱۰/۰۳</td><td>قبض برق</td><td>برق</td><td>—</td><td>صندوق فروشگاه</td><td>۲٬۰۰۰٬۰۰۰</td></tr></tbody></table></div></section>
+                <p class="footnote">این صفحه یک پیشنهاد برای گفتگو است؛ ارقام، فرم‌ها و جزئیات قابل تغییرند. واحد مبالغ نمایشی تومان است.</p>
+            </main>
+        </div>
+    </div>
+    <dialog id="form-0"><div class="panel"><div class="panel-head"><h2>ثبت هزینه</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>عنوان</span><input placeholder="عنوان"></label><label class="field"><span>دسته و برچسب</span><input placeholder="دسته و برچسب"></label><label class="field"><span>مبلغ (تومان)</span><input placeholder="مبلغ (تومان)"></label><label class="field"><span>تاریخ</span><input placeholder="تاریخ"></label><label class="field"><span>منبع پرداخت</span><input placeholder="منبع پرداخت"></label><label class="field"><span>طرف‌حساب (برای دستمزد الزامی)</span><input placeholder="طرف‌حساب (برای دستمزد الزامی)"></label><label class="field"><span>شرح</span><input placeholder="شرح"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+    <dialog id="form-1"><div class="panel"><div class="panel-head"><h2>مدیریت دسته‌های هزینه</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>عنوان دسته</span><input placeholder="عنوان دسته"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+</body>
+</html>

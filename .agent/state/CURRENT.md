@@ -2,7 +2,7 @@
 > **قانون بودجه:** این فایل را همیشه **زیر ۳۵ خط** نگه دار (تاریخچه را فقط ۱ خط در `HISTORY.md` بنویس، نه اینجا!).
 
 ## ۱. موقعیت فعال فعلی
-- **فیچر و Stage فعال:** `FIN-01`، بازطراحی مشترک «مالی و حسابداری» / `STAGE 2.1 — TOPOLOGY ALIGNMENT`؛ مرجع قواعد: `.agent/blueprint/cores/Core.Treasury.md` و `.agent/blueprint/cores/Core.Accounting.md`؛ مسیر آتی مشخصات: `.agent/blueprint/features/FIN-01/spec.md`.
+- **فیچر و Stage فعال:** `FIN-01`، بازطراحی مشترک «مالی و حسابداری» / `STAGE 2.2 — FEATURE SPEC`؛ توپولوژی تأیید شده و شناخت رفتار صفحات در جریان است؛ مرجع قواعد: `.agent/blueprint/cores/Core.Treasury.md` و `.agent/blueprint/cores/Core.Accounting.md`؛ مسیر آتی مشخصات: `.agent/blueprint/features/FIN-01/spec.md`.
 - **وضعیت سامانه:** ارتقا به **Precision Pipeline v2.1** انجام شد: هم‌ترازی صفحات در چت پیش از `spec.md`، نمایش اجباری جدول ۱به‌۱ (`RouteKey ⇄ ViewModel`) و موکاپ در چت برای Gate 2، و تفکیک اجرای Stage 3 به دو نوبت مجزا (**`3A: Application + InMemory + Tests`** سپس **`3B: Modular WPF UI`**) برای تضمین کیفیت کد و حذف فشرده‌سازی.
 - **بیس‌لاین کدهای موجود در Solution (آماده و تست‌شده):**
   - `Core` + `Application` + `InMemory` + `UI` برای **`CAT-01`**، **`INV-01`** (شامل کاردکس، گزارش ارزش جایگزینی و هشدار کم‌موجودی Hub) و **`PLT-01`** (راه‌اندازی، ورود PIN و Onboarding چهارمرحله‌ای) پیاده‌سازی شده‌اند (`0 Error, 0 Warning`).
@@ -10,7 +10,7 @@
   - `Core.AiFragrance` + `Application.Modules.AiFragrance`: مدل دامنه با دقت `decimal`، موتور جستجوی ژنتیک، ۱۶ هندلر CQRS، مخازن `Singleton InMemory` (۱۲ عطر مرجع، ۱۰ اسانس کارگاه، ۶ فرمول مشتری) و همگام‌سازی اتمیک با فروش ساخته شد؛ ۶۷ تست `Application.UnitTests` و ۱۰۸ تست `Core.UnitTests` با `0 Error, 0 Warning` پاس شد.
 
 ## ۲. گام بعدی
-- توپولوژی `FIN-01` تأیید مشروط و قابل تغییر است: `finance/dashboard`, `resources`, `ledger`, `payments`, `cheques`, `expenses`, `parties`, `profit`, `accounting`, `owner` (همگی با پیشوند `finance/` و ViewModel مستقل). مشخصات هنوز نوشته یا تصویب نشده است.
+- توپولوژی `FIN-01` تأیید شد: `finance/dashboard`, `resources`, `ledger`, `payments`, `cheques`, `expenses`, `parties`, `profit`, `accounting`, `owner` (همگی با پیشوند `finance/` و ViewModel مستقل). ده نمونهٔ پیشنهادی در `features/FIN-01/prototypes/` و خواسته‌های داشبورد در پیش‌نویس `spec.md` ثبت شد؛ رفتار صفحات و تأیید مشخصات باقی است.
 - قواعد مالک در Core پیاده‌سازی و با ۱۲۸ آزمون Core بررسی شد؛ سقف برداشت موجودی منبع است و مازاد بر حقوق مالکانه هشدار دارد. نمایش هشدار، محاسبهٔ حقوق مالکانه، اتصال اتمیک دو دامنه و نمایش افتتاحیه با ارجاع معتبر در Application و UI آینده باقی است.
 - ترتیب تأییدشده: پس از تصویب spec، بازسازی Application مالی و سپس UI در نوبت جداگانه؛ هماهنگی Commerce در پایان.
 - گزارش ارزش جایگزینی `INV-01`: مرحلهٔ `3B` با `DashboardPageShell` و کارت‌های انبار تکمیل شد؛ در انتظار بازبینی اجرایی و تأیید کاربر است.

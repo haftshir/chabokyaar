@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>حسابداری | چابک‌یار</title>
+    <script src="tailwind.js" > </script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="prototype.js" defer></script>
+</head>
+<body>
+    <div class="layout min-h-screen flex">
+        <aside class="sidebar">
+            <div class="brand">چابک‌یار <small>مدیریت هوشمند کسب‌وکار</small></div>
+            <div class="nav-label">مالی و حسابداری</div>
+            <nav aria-label="صفحات مالی">
+                <a class="nav-link" href="dashboard.html">داشبورد مالی</a>
+                <a class="nav-link" href="resources.html">منابع مالی</a>
+                <a class="nav-link" href="ledger.html">گردش منابع</a>
+                <a class="nav-link" href="payments.html">دریافت و پرداخت</a>
+                <a class="nav-link" href="cheques.html">مدیریت چک‌ها</a>
+                <a class="nav-link" href="expenses.html">هزینه‌ها</a>
+                <a class="nav-link" href="parties.html">طرف‌حساب‌ها</a>
+                <a class="nav-link" href="profit.html">سود و زیان</a>
+                <a class="nav-link active" href="accounting.html" aria-current="page">حسابداری</a>
+                <a class="nav-link" href="owner.html">حساب مالک</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar"><span>خانه / مالی و حسابداری / حسابداری</span><span>نمونهٔ طراحی · داده‌های فرضی</span></header>
+            <main class="content mx-auto">
+                <div class="heading">
+                    <div><div class="eyebrow">مالی و حسابداری</div><h1>حسابداری</h1><p class="muted">مرور اسناد، حساب‌های سیستمی و سال‌های مالی</p></div>
+                    <button class="button primary" data-dialog="form-0">＋ بررسی سال مالی</button>
+                </div>
+                <div class="cards grid gap-4">
+                <article class="card"><div class="card-label">سال مالی جاری</div><strong class="card-value">۱۴۰۵</strong><div class="card-note">باز</div></article>
+                <article class="card"><div class="card-label">اسناد قطعی</div><strong class="card-value">۲۴۸</strong><div class="card-note">سند</div></article>
+                <article class="card"><div class="card-label">جمع بدهکار</div><strong class="card-value">۲٬۸۴۰٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">جمع بستانکار</div><strong class="card-value">۲٬۸۴۰٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                </div>
+                <div class="notice">حساب‌های دفترکل سیستمی‌اند؛ سند قطعی ویرایش یا حذف نمی‌شود و اصلاح آن در دورهٔ باز انجام می‌شود.</div>
+                <div class="filters" aria-label="فرم‌های پیشنهادی"><button class="button" data-dialog="form-0">سال مالی</button> <button class="button" data-dialog="form-1">مشاهده سند حسابداری</button></div>
+                <section class="panel"><div class="panel-head"><h2>فهرست حسابداری</h2><span class="muted">داده‌های نمونه</span></div><div class="filters"><input type="search" data-search="main-table" placeholder="جستجو در فهرست..." aria-label="جستجو"><select aria-label="فیلتر بازه"><option>بازه: ماه جاری</option><option>همه بازه‌ها</option></select><select aria-label="فیلتر وضعیت"><option>همه وضعیت‌ها</option></select></div><div class="table-wrap"><table id="main-table"><thead><tr><th>شماره سند</th><th>تاریخ</th><th>شرح</th><th>بدهکار</th><th>بستانکار</th><th>وضعیت</th></tr></thead><tbody><tr><td>۱۰۲۴</td><td>۱۴۰۵/۱۰/۱۰</td><td>دریافت از فروشگاه آریا</td><td>۲۴٬۰۰۰٬۰۰۰</td><td>۲۴٬۰۰۰٬۰۰۰</td><td>قطعی</td></tr><tr><td>۱۰۲۳</td><td>۱۴۰۵/۱۰/۰۹</td><td>پرداخت هزینه اجاره</td><td>۱۵٬۰۰۰٬۰۰۰</td><td>۱۵٬۰۰۰٬۰۰۰</td><td>قطعی</td></tr><tr><td>۱۰۲۲</td><td>۱۴۰۵/۱۰/۰۸</td><td>برداشت مالک</td><td>۱۰٬۰۰۰٬۰۰۰</td><td>۱۰٬۰۰۰٬۰۰۰</td><td>قطعی</td></tr></tbody></table></div></section>
+                <p class="footnote">این صفحه یک پیشنهاد برای گفتگو است؛ ارقام، فرم‌ها و جزئیات قابل تغییرند. واحد مبالغ نمایشی تومان است.</p>
+            </main>
+        </div>
+    </div>
+    <dialog id="form-0"><div class="panel"><div class="panel-head"><h2>سال مالی</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>سال مالی</span><input placeholder="سال مالی"></label><label class="field"><span>تاریخ شروع</span><input placeholder="تاریخ شروع"></label><label class="field"><span>تاریخ پایان</span><input placeholder="تاریخ پایان"></label><label class="field"><span>وضعیت</span><input placeholder="وضعیت"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+    <dialog id="form-1"><div class="panel"><div class="panel-head"><h2>مشاهده سند حسابداری</h2><button class="button" data-close aria-label="بستن">✕</button></div><div class="panel-body"><p class="muted">نمونهٔ پیشنهادی برای گفتگو؛ اطلاعات ذخیره نمی‌شود.</p><br><label class="field"><span>شماره سند</span><input placeholder="شماره سند"></label><label class="field"><span>تاریخ</span><input placeholder="تاریخ"></label><label class="field"><span>شرح و ردیف‌های بدهکار / بستانکار</span><input placeholder="شرح و ردیف‌های بدهکار / بستانکار"></label><div class="dialog-actions"><button class="button" data-close>بستن</button></div></div></div></dialog>
+</body>
+</html>

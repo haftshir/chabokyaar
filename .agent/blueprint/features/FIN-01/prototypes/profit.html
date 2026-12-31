@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>سود و زیان | چابک‌یار</title>
+    <script src="tailwind.js" > </script>
+    <link rel="stylesheet" href="styles.css">
+    <script src="prototype.js" defer></script>
+</head>
+<body>
+    <div class="layout min-h-screen flex">
+        <aside class="sidebar">
+            <div class="brand">چابک‌یار <small>مدیریت هوشمند کسب‌وکار</small></div>
+            <div class="nav-label">مالی و حسابداری</div>
+            <nav aria-label="صفحات مالی">
+                <a class="nav-link" href="dashboard.html">داشبورد مالی</a>
+                <a class="nav-link" href="resources.html">منابع مالی</a>
+                <a class="nav-link" href="ledger.html">گردش منابع</a>
+                <a class="nav-link" href="payments.html">دریافت و پرداخت</a>
+                <a class="nav-link" href="cheques.html">مدیریت چک‌ها</a>
+                <a class="nav-link" href="expenses.html">هزینه‌ها</a>
+                <a class="nav-link" href="parties.html">طرف‌حساب‌ها</a>
+                <a class="nav-link active" href="profit.html" aria-current="page">سود و زیان</a>
+                <a class="nav-link" href="accounting.html">حسابداری</a>
+                <a class="nav-link" href="owner.html">حساب مالک</a>
+            </nav>
+        </aside>
+        <div class="workspace">
+            <header class="topbar"><span>خانه / مالی و حسابداری / سود و زیان</span><span>نمونهٔ طراحی · داده‌های فرضی</span></header>
+            <main class="content mx-auto">
+                <div class="heading">
+                    <div><div class="eyebrow">مالی و حسابداری</div><h1>سود و زیان</h1><p class="muted">گزارش عملکرد مالی در بازهٔ انتخاب‌شده</p></div>
+                    
+                </div>
+                <div class="cards grid gap-4">
+                <article class="card"><div class="card-label">فروش نهایی</div><strong class="card-value">۳۵۰٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">سود اقلام</div><strong class="card-value">۱۴۶٬۰۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">هزینه‌ها و ضایعات</div><strong class="card-value">۵۲٬۵۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                <article class="card"><div class="card-label">سود نهایی بازه</div><strong class="card-value">۷۸٬۵۰۰٬۰۰۰</strong><div class="card-note">تومان</div></article>
+                </div>
+                <div class="notice">گزارش از نرخ فعلی تنظیمات استفاده می‌کند؛ تغییر نرخ می‌تواند باعث تفاوت در نتیجهٔ دوره‌های گذشته شود.</div>
+                
+                <section class="panel"><div class="panel-head"><h2>فهرست سود و زیان</h2><span class="muted">داده‌های نمونه</span></div><div class="filters"><input type="search" data-search="main-table" placeholder="جستجو در فهرست..." aria-label="جستجو"><select aria-label="فیلتر بازه"><option>بازه: ماه جاری</option><option>همه بازه‌ها</option></select><select aria-label="فیلتر وضعیت"><option>همه وضعیت‌ها</option></select></div><div class="table-wrap"><table id="main-table"><thead><tr><th>شرح</th><th>مبلغ (تومان)</th><th>توضیح</th></tr></thead><tbody><tr><td>سود اقلام فروش</td><td>۱۴۶٬۰۰۰٬۰۰۰</td><td>بر پایه بهای تاریخی فروش</td></tr><tr><td>اثر نرخ گزارش و تخفیف</td><td>۱۵٬۰۰۰٬۰۰۰-</td><td>بر مبلغ نهایی فاکتور</td></tr><tr><td>هزینه‌ها</td><td>۴۶٬۰۰۰٬۰۰۰-</td><td>در تاریخ ثبت</td></tr><tr><td>ضایعات و اصلاحات</td><td>۶٬۵۰۰٬۰۰۰-</td><td>در تاریخ ثبت</td></tr><tr><td>سود نهایی</td><td>۷۸٬۵۰۰٬۰۰۰</td><td>پس از همه کسورات</td></tr></tbody></table></div></section>
+                <p class="footnote">این صفحه یک پیشنهاد برای گفتگو است؛ ارقام، فرم‌ها و جزئیات قابل تغییرند. واحد مبالغ نمایشی تومان است.</p>
+            </main>
+        </div>
+    </div>
+    
+</body>
+</html>
